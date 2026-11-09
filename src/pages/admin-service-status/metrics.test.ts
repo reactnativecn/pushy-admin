@@ -62,7 +62,7 @@ describe('sumCounters', () => {
 });
 
 describe('service status targets', () => {
-  it('includes all eight production origins', () => {
+  it('includes all seven production origins', () => {
     expect(SERVICE_STATUS_TARGETS.map((target) => target.key)).toEqual([
       'jd1',
       'jd2',
@@ -70,7 +70,6 @@ describe('service status targets', () => {
       'jd4',
       's1',
       'p',
-      'xa',
       'zj',
     ]);
   });

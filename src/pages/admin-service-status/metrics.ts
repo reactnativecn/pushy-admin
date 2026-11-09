@@ -82,12 +82,6 @@ export const SERVICE_STATUS_TARGETS = [
     baseUrl: 'https://p.reactnative.cn/api',
   },
   {
-    key: 'xa',
-    label: 'xa',
-    host: 'xa.reactnative.cn',
-    baseUrl: 'https://xa.reactnative.cn/api',
-  },
-  {
     key: 'zj',
     label: 'zj',
     host: 'zj.reactnative.cn',
