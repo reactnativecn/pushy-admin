@@ -161,10 +161,28 @@ export interface Binding {
 
 export type DiffPairStatus = 'pending' | 'done' | 'failed';
 
+/** 补丁生成失败的原因，只在 status === 'failed' 时由服务端给出 */
+export interface DiffFailure {
+  /** 稳定标签，如 archive_entry_bytes、source_missing；旧数据可能缺省或不认识 */
+  kind: string;
+  /** 已脱敏的英文错误摘要（长数字替换为 <num>），可能缺省 */
+  detail?: string;
+  /** 超过大小上限时的上限（字节） */
+  limitBytes?: number;
+  /** 超过大小上限时的实际大小（字节），读取中途发现时可能缺省 */
+  actualBytes?: number;
+}
+
 export interface BindingDiffStatus {
   packageId: number;
   versionId: number;
   status: DiffPairStatus;
+  failure?: DiffFailure;
+}
+
+export interface VersionDiffFailureItem {
+  packageId: number;
+  failure?: DiffFailure;
 }
 
 export interface VersionDiffSummary {
@@ -172,6 +190,8 @@ export interface VersionDiffSummary {
   done: number;
   failed: number;
   total: number;
+  /** 每个失败原生包一条，保持接口返回顺序 */
+  failures: VersionDiffFailureItem[];
 }
 
 export interface AuditLog {
