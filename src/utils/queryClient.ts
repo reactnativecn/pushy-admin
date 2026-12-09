@@ -1,16 +1,5 @@
 import { MutationCache, QueryClient } from '@tanstack/react-query';
-import { message } from 'antd';
-
-/** 变更失败的兜底提示：请求层没弹过的错误在这里统一弹一次。 */
-const notifyMutationError = (error: unknown) => {
-  if ((error as { handled?: boolean } | null)?.handled) {
-    return;
-  }
-  const text = error instanceof Error ? error.message : String(error);
-  if (text) {
-    message.error(text);
-  }
-};
+import { notifyError } from './notify-error';
 
 export const queryClient = new QueryClient({
   mutationCache: new MutationCache({
@@ -19,7 +8,8 @@ export const queryClient = new QueryClient({
       if (mutation.meta?.silentError) {
         return;
       }
-      notifyMutationError(error);
+      // 变更失败的兜底提示：请求层没弹过的错误在这里统一弹一次。
+      notifyError(error);
     },
   }),
   defaultOptions: {

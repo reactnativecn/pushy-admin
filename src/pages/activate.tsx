@@ -1,6 +1,6 @@
 import { LoadingOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Button, Form, Input, message, Result } from 'antd';
+import { Button, Form, Input, Result } from 'antd';
 import { md5 } from 'hash-wasm';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { rootRouterPath } from '@/router';
 import { api } from '@/services/api';
 import { RequestError } from '@/services/response';
+import { notifyError } from '@/utils/notify-error';
 import {
   confirmPasswordRule,
   passwordFormatRule,
@@ -59,7 +60,7 @@ const Activate = () => {
                 await api.activate({ token, pwd: await md5(values.pwd) });
                 setActivated(true);
               } catch (e) {
-                message.error((e as Error).message);
+                notifyError(e);
               }
               setSubmitting(false);
             }}

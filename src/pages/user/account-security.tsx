@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/services/api';
 import { setToken } from '@/services/session';
+import { notifyError } from '@/utils/notify-error';
 import {
   confirmPasswordRule,
   passwordFormatRule,
@@ -18,10 +19,6 @@ interface PasswordChangeValues {
   currentPassword: string;
   newPassword: string;
   confirmPassword: string;
-}
-
-function getErrorMessage(error: unknown, fallback: string) {
-  return error instanceof Error ? error.message : fallback;
 }
 
 export function EmailChangeButton({ currentEmail }: { currentEmail: string }) {
@@ -45,7 +42,9 @@ export function EmailChangeButton({ currentEmail }: { currentEmail: string }) {
       message.success(t('user.email_change_sent'));
       close();
     } catch (error) {
-      message.error(getErrorMessage(error, t('user.email_change_failed')));
+      notifyError(
+        error instanceof Error ? error : t('user.email_change_failed'),
+      );
     } finally {
       setSubmitting(false);
     }
@@ -124,7 +123,9 @@ export function PasswordChangeButton() {
       message.success(t('user.password_changed'));
       close();
     } catch (error) {
-      message.error(getErrorMessage(error, t('user.password_change_failed')));
+      notifyError(
+        error instanceof Error ? error : t('user.password_change_failed'),
+      );
     } finally {
       setSubmitting(false);
     }

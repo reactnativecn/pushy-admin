@@ -11,6 +11,7 @@ import {
   setToken,
   usesCookieSession,
 } from '@/services/session';
+import { notifyError } from '@/utils/notify-error';
 import { resolveLoginRedirect } from '@/utils/safe-redirect';
 import { clearWorkspace } from './workspace';
 
@@ -47,9 +48,7 @@ export async function login(email: string, password: string) {
     if (err instanceof RequestError && err.status === 423) {
       router.navigate(rootRouterPath.inactivated);
     } else {
-      const errorMessage =
-        err instanceof Error ? err.message : i18n.t('login.failed');
-      message.error(errorMessage);
+      notifyError(err instanceof Error ? err : i18n.t('login.failed'));
     }
   }
 }

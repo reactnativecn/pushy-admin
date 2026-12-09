@@ -18,6 +18,7 @@ import { api } from '@/services/api';
 import { useDeleteApp, useUpdateApp } from '@/services/mutations';
 import type { App } from '@/types';
 import { useUserInfo } from '@/utils/hooks';
+import { notifyError } from '@/utils/notify-error';
 import { appKeys } from '@/utils/query-keys';
 import { useModalWidth } from '@/utils/responsive';
 
@@ -67,7 +68,7 @@ export function useAppSettingsModal() {
             },
           });
         } catch (error) {
-          message.error((error as Error).message);
+          notifyError(error);
           return Promise.reject(error);
         }
         message.success(t('app_settings_modal.updated'));

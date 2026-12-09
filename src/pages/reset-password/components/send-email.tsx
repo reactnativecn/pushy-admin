@@ -3,6 +3,7 @@ import { Button, Form, Input, message, Result } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { api } from '@/services/api';
+import { notifyError } from '@/utils/notify-error';
 
 export default function SendEmail() {
   const { t } = useTranslation();
@@ -12,8 +13,10 @@ export default function SendEmail() {
     onSuccess: () => {
       message.info(t('reset_password.send_success'));
     },
-    onError: () => {
-      message.error(t('reset_password.send_failed'));
+    // 自己给出固定文案，不走全局兜底提示
+    meta: { silentError: true },
+    onError: (error) => {
+      notifyError(error, t('reset_password.send_failed'));
     },
   });
 

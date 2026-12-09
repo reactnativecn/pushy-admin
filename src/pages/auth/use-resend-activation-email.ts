@@ -6,6 +6,7 @@ import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { getUserEmail } from '@/services/auth';
 import { useLocalStorageCooldown } from '@/utils/hooks';
+import { notifyError } from '@/utils/notify-error';
 
 /**
  * 激活邮件重发：没有待激活邮箱时跳回登录页，发送成功后进入 60 秒冷却。
@@ -36,8 +37,10 @@ export function useResendActivationEmail({
       startCooldown();
       message.info(sentMessage);
     },
-    onError: () => {
-      message.error(failedMessage);
+    // 自己给出固定文案，不走全局兜底提示
+    meta: { silentError: true },
+    onError: (error) => {
+      notifyError(error, failedMessage);
     },
   });
 

@@ -1,4 +1,4 @@
-import { Button, Checkbox, Form, Input, message, Row } from 'antd';
+import { Button, Checkbox, Form, Input, Row } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -6,6 +6,7 @@ import { AuthFormShell } from '@/pages/auth/auth-form-shell';
 import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { setUserEmail } from '@/services/auth';
+import { notifyError } from '@/utils/notify-error';
 
 const Register = () => {
   const { t } = useTranslation();
@@ -18,8 +19,8 @@ const Register = () => {
       await api.register(values);
       setUserEmail(values.email ?? '');
       router.navigate(rootRouterPath.welcome);
-    } catch (_) {
-      message.error(t('register.email_exists'));
+    } catch (error) {
+      notifyError(error, t('register.email_exists'));
     }
     setLoading(false);
   }

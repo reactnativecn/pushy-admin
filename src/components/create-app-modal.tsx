@@ -1,6 +1,7 @@
 import { Form, Input, Modal, message, Select } from 'antd';
 import i18n from '@/i18n';
 import { createApp } from '@/services/mutations';
+import { notifyError } from '@/utils/notify-error';
 import PlatformIcon from './platform-icon';
 
 export const showCreateAppModal = ({
@@ -79,7 +80,7 @@ export const showCreateAppModal = ({
           await onCreated?.(id);
         }
       } catch (error) {
-        message.error((error as Error).message);
+        notifyError(error);
         return false;
       }
     },
