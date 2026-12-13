@@ -19,10 +19,7 @@ export type TranslateFn = (
 export type ActionMap = Record<string, string>;
 
 export type AuditStatusFilter =
-  | 'all'
-  | 'success'
-  | 'client-error'
-  | 'server-error';
+  'all' | 'success' | 'client-error' | 'server-error';
 
 export type AuditDateRange = [Dayjs | null, Dayjs | null] | null;
 

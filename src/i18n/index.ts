@@ -9,6 +9,9 @@ i18n
   .init({
     resources,
     fallbackLng: 'zh-CN',
+    // An empty translation is intentional (e.g. a unit English has no word for);
+    // i18next 27 would otherwise render the fallback language instead.
+    returnEmptyString: true,
     interpolation: {
       escapeValue: false,
     },

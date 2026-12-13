@@ -13,12 +13,7 @@ export interface LocalizedText {
 }
 
 export type FieldType =
-  | 'object'
-  | 'array'
-  | 'string'
-  | 'integer'
-  | 'number'
-  | 'boolean';
+  'object' | 'array' | 'string' | 'integer' | 'number' | 'boolean';
 
 export interface FieldSchema {
   type: FieldType;
@@ -284,9 +279,7 @@ export function fromFormValue(
 }
 
 export type SavePlan =
-  | { kind: 'skip' }
-  | { kind: 'save'; value: string }
-  | { kind: 'empty' };
+  { kind: 'skip' } | { kind: 'save'; value: string } | { kind: 'empty' };
 
 /**
  * The string to POST for a form submission. Text keys send the raw trimmed
@@ -540,8 +533,7 @@ function collectPatternMessages(schema: FieldSchema): LocalizedText[] {
 }
 
 export type IssueMessage =
-  | { text: string }
-  | { key: string; params?: Record<string, string> };
+  { text: string } | { key: string; params?: Record<string, string> };
 
 const TYPE_NAMES = new Set([
   'string',

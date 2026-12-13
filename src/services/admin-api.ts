@@ -41,9 +41,7 @@ export type NodeTelemetryBatch = {
 // GET /admin/system/storage：information_schema 估算与 OSS GetBucketStat 汇总，
 // 两个分区各自可用，单边失败不影响另一边。
 export type StorageUsageError =
-  | 'not_configured'
-  | 'access_denied'
-  | 'unavailable';
+  'not_configured' | 'access_denied' | 'unavailable';
 
 export type StorageUsageTable = {
   name: string;
@@ -214,12 +212,7 @@ export type CdnStatsSnapshot = {
 };
 
 export type CdnWindowName =
-  | 'last1h'
-  | 'today'
-  | 'yesterday'
-  | 'last7d'
-  | 'last30d'
-  | 'last90d';
+  'last1h' | 'today' | 'yesterday' | 'last7d' | 'last30d' | 'last90d';
 
 // GET /admin/system/cdn?window=：只查一个时段，切换 Tab 时才请求。
 export type CdnWindowSnapshot = {

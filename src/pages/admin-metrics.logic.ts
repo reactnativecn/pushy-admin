@@ -6,10 +6,7 @@ import dayjs from 'dayjs';
 export type MetricMode = 'pv' | 'uv';
 export type MetricKeyPrefix = 'rn' | 'os' | 'rnu';
 export type MetricsTab =
-  | 'requests'
-  | 'request-regions'
-  | 'write-regions'
-  | 'write-clients';
+  'requests' | 'request-regions' | 'write-regions' | 'write-clients';
 
 export interface ChartDataPoint {
   time: string;

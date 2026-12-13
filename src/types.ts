@@ -1,12 +1,5 @@
 export type Tier =
-  | 'free'
-  | 'standard'
-  | 'premium'
-  | 'pro'
-  | 'vip1'
-  | 'vip2'
-  | 'vip3'
-  | 'custom';
+  'free' | 'standard' | 'premium' | 'pro' | 'vip1' | 'vip2' | 'vip3' | 'custom';
 
 export interface User {
   email: string;
