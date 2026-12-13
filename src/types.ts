@@ -34,6 +34,24 @@ export interface AdminUser {
   createdAt?: string;
 }
 
+export interface AdminEmailDomain {
+  domain: string;
+  users: number;
+  normal: number;
+  unverified: number;
+  dormant: number;
+  suspended: number;
+  paid: number;
+  lastSignupAt: string | null;
+  blocked: boolean;
+  blockedAt: string | null;
+  /** manual / domain-threshold；早期记录没有 */
+  blockReason?: string;
+  blockTrigger?: string;
+  /** 公共邮箱服务商或自有域名，不能封禁 */
+  protected: boolean;
+}
+
 export interface AdminApp {
   id: number;
   userId: number | null;

@@ -139,6 +139,7 @@ export const adminKeys = {
     searchQuery === undefined
       ? (['adminUsers'] as const)
       : (['adminUsers', searchQuery] as const),
+  emailDomains: () => ['adminEmailDomains'] as const,
   userDetail: (userId: number | null) => ['adminUserDetail', userId] as const,
   appPackages: (appId: number) => ['adminAppPackages', appId] as const,
   apps: (searchQuery?: string, page?: number, pageSize?: number) =>

@@ -1,6 +1,7 @@
 import type { ConfigSchemaResult } from '@/pages/admin-config.logic';
 import type {
   AdminApp,
+  AdminEmailDomain,
   AdminUser,
   AdminVersion,
   Quota,
@@ -339,6 +340,8 @@ export const adminApi = {
   // admin user management
   searchUsers: (params?: {
     search?: string;
+    /** 只看该邮箱域名下的用户，完全匹配 */
+    domain?: string;
     status?: string;
     tier?: string;
     orderBy?: string;
@@ -348,6 +351,7 @@ export const adminApi = {
   }) => {
     const queryParams = new URLSearchParams();
     if (params?.search) queryParams.set('search', params.search);
+    if (params?.domain) queryParams.set('domain', params.domain);
     if (params?.status) queryParams.set('status', params.status);
     if (params?.tier) queryParams.set('tier', params.tier);
     if (params?.orderBy) queryParams.set('orderBy', params.orderBy);
@@ -361,6 +365,35 @@ export const adminApi = {
       query ? `/admin/users?${query}` : '/admin/users',
     );
   },
+  listEmailDomains: (params: {
+    search?: string;
+    blocked?: 'true' | 'false';
+    orderBy?: string;
+    order?: 'asc' | 'desc';
+    limit: number;
+    offset: number;
+  }) => {
+    const queryParams = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) queryParams.set(key, String(value));
+    }
+    return request<{ data: AdminEmailDomain[]; count: number }>(
+      'get',
+      `/admin/email-domains?${queryParams}`,
+    );
+  },
+  blockEmailDomain: (domain: string, suspendUsers: boolean) =>
+    request<{ domain: string; blocked: boolean; suspended: number }>(
+      'post',
+      '/admin/email-domains/block',
+      { domain, suspendUsers },
+    ),
+  unblockEmailDomain: (domain: string, restoreUsers: boolean) =>
+    request<{ domain: string; blocked: boolean; restored: number }>(
+      'post',
+      '/admin/email-domains/unblock',
+      { domain, restoreUsers },
+    ),
   suspendUser: (id: number) =>
     request<{ id: number; suspended: boolean }>(
       'post',

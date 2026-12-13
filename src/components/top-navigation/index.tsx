@@ -171,6 +171,14 @@ export default function TopNavigation({
                       ),
                     },
                     {
+                      key: 'admin-email-domains',
+                      label: (
+                        <Link to={rootRouterPath.adminEmailDomains}>
+                          {t('nav.email_domains')}
+                        </Link>
+                      ),
+                    },
+                    {
                       key: 'admin-apps',
                       label: (
                         <Link to={rootRouterPath.adminApps}>
