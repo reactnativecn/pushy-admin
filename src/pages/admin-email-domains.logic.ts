@@ -9,9 +9,11 @@ export const SORTABLE_COLUMNS = new Set([
   'blockedAt',
 ]);
 
-export const FILTER_KEYS = ['blocked'] as const;
+export const FILTER_KEYS = ['blocked', 'disposable'] as const;
 
 export const BLOCKED_VALUES = ['true', 'false'] as const;
+
+export const DISPOSABLE_VALUES = ['true'] as const;
 
 const DOMAIN_PATTERN =
   /^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$/;
@@ -40,6 +42,7 @@ export const emptyDomain = (domain: string): AdminEmailDomain => ({
   blocked: false,
   blockedAt: null,
   protected: false,
+  disposable: false,
 });
 
 export const blockReasonLabel = (

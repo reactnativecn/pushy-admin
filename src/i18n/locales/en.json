@@ -935,6 +935,8 @@
     "domain_filter": "Domain: {{domain}}"
   },
   "admin_email_domains": {
+    "disposable": "Disposable",
+    "disposable_hint": "On the disposable mailbox list. New sign-ups are refused; these users registered before the domain was listed.",
     "title": "Email Domains",
     "description": "Registered users grouped by email domain. Addresses at a blocked domain can no longer register or receive system mail. Only the exact domain matches, not its subdomains.",
     "search_placeholder": "Search domains",

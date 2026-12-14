@@ -43,6 +43,8 @@ export interface AdminEmailDomain {
   blockTrigger?: string;
   /** 公共邮箱服务商或自有域名，不能封禁 */
   protected: boolean;
+  /** 在一次性邮箱名单里：新用户无法注册，名单更新前注册的用户仍在 */
+  disposable: boolean;
 }
 
 export interface AdminApp {

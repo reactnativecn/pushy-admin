@@ -43,6 +43,7 @@ import {
   activeUsers,
   BLOCKED_VALUES,
   blockReasonLabel,
+  DISPOSABLE_VALUES,
   emptyDomain,
   FILTER_KEYS,
   normalizeDomain,
@@ -75,6 +76,10 @@ export const Component = () => {
     searchParams.get('blocked'),
     BLOCKED_VALUES,
   );
+  const disposableFilter = pickAllowed(
+    searchParams.get('disposable'),
+    DISPOSABLE_VALUES,
+  );
   const [inputOpen, setInputOpen] = useState(false);
   const [domainInput, setDomainInput] = useState('');
   const [blockTarget, setBlockTarget] = useState<AdminEmailDomain | null>(null);
@@ -89,6 +94,7 @@ export const Component = () => {
       ...adminKeys.emailDomains(),
       searchQuery,
       blockedFilter,
+      disposableFilter,
       orderBy,
       order,
       page,
@@ -98,6 +104,7 @@ export const Component = () => {
       adminApi.listEmailDomains({
         search: searchQuery || undefined,
         blocked: blockedFilter,
+        disposable: disposableFilter,
         orderBy,
         order,
         limit: pageSize,
@@ -189,9 +196,26 @@ export const Component = () => {
     {
       title: t('admin_email_domains.col_domain'),
       dataIndex: 'domain',
-      key: 'domain',
+      // 筛选按 key 写 URL，排序按 dataIndex 写
+      key: 'disposable',
       sorter: true,
       sortOrder: sortOrderOf('domain'),
+      filterMultiple: false,
+      filters: DISPOSABLE_VALUES.map((value) => ({
+        text: t('admin_email_domains.disposable'),
+        value,
+      })),
+      filteredValue: disposableFilter ? [disposableFilter] : null,
+      render: (domain: string, row) => (
+        <Space size={4} wrap>
+          {domain}
+          {row.disposable && (
+            <Tooltip title={t('admin_email_domains.disposable_hint')}>
+              <Tag color="volcano">{t('admin_email_domains.disposable')}</Tag>
+            </Tooltip>
+          )}
+        </Space>
+      ),
     },
     {
       title: t('admin_email_domains.col_users'),

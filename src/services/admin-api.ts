@@ -361,6 +361,7 @@ export const adminApi = {
   listEmailDomains: (params: {
     search?: string;
     blocked?: 'true' | 'false';
+    disposable?: 'true' | 'false';
     orderBy?: string;
     order?: 'asc' | 'desc';
     limit: number;

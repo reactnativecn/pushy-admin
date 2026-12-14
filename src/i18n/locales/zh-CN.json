@@ -935,6 +935,8 @@
     "domain_filter": "域名: {{domain}}"
   },
   "admin_email_domains": {
+    "disposable": "一次性邮箱",
+    "disposable_hint": "在一次性邮箱名单里，新用户已无法注册；这里的用户是域名进名单之前注册的",
     "title": "邮箱域名",
     "description": "按邮箱域名汇总注册用户。封禁域名后，该域名的邮箱不能再注册，也不会再收到系统邮件；只匹配完全相同的域名，不含子域名。",
     "search_placeholder": "搜索域名",
