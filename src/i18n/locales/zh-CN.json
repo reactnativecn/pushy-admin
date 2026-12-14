@@ -145,6 +145,8 @@
     "delete_account_scheduled": "注销申请已受理",
     "delete_account_scheduled_hint": "账户将在 {{date}} 之后永久删除。到期前可随时登录控制台撤回。",
     "delete_account_pending": "您已申请注销账户，账户和数据将在 {{date}} 之后永久删除。",
+    "delete_account_target": "将注销的账户：{{email}}",
+    "delete_account_due": "撤回期已过，账户即将被永久删除。",
     "delete_account_withdraw": "撤回注销",
     "delete_account_cancelled": "已撤回注销，账户将继续保留",
     "go_account": "返回账户设置",

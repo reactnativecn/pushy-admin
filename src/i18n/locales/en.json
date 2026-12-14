@@ -145,6 +145,8 @@
     "delete_account_scheduled": "Account deletion scheduled",
     "delete_account_scheduled_hint": "Your account will be permanently deleted after {{date}}. Sign in to the console before then to cancel.",
     "delete_account_pending": "You asked to delete this account. It will be permanently deleted with all its data after {{date}}.",
+    "delete_account_target": "Account to be deleted: {{email}}",
+    "delete_account_due": "The withdrawal period is over. This account is about to be permanently deleted.",
     "delete_account_withdraw": "Cancel deletion",
     "delete_account_cancelled": "Deletion cancelled. Your account will be kept.",
     "go_account": "Back to account settings",

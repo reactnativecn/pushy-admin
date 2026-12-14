@@ -8,12 +8,14 @@ import dayjs from '@/utils/dayjs';
 import { notifyError } from '@/utils/notify-error';
 import { userKeys } from '@/utils/query-keys';
 import { queryClient } from '@/utils/queryClient';
+import { readTokenEmail } from '@/utils/token-email';
 
 // 不在打开页面时自动提交：邮件安全网关会预先访问链接，注销必须由人点击确认。
 const DeleteAccount = () => {
   const { t } = useTranslation();
   const { search } = useLocation();
   const token = new URLSearchParams(search).get('code') ?? '';
+  const email = readTokenEmail(token);
   const [submitting, setSubmitting] = useState(false);
   const [scheduledAt, setScheduledAt] = useState<string>();
 
@@ -58,7 +60,16 @@ const DeleteAccount = () => {
     <Result
       status="warning"
       title={t('user.delete_account_confirm_title')}
-      subTitle={t('user.delete_account_warning')}
+      subTitle={
+        <>
+          {email && (
+            <p className="font-semibold">
+              {t('user.delete_account_target', { email })}
+            </p>
+          )}
+          {t('user.delete_account_warning')}
+        </>
+      }
       extra={[
         <Link key="cancel" to={rootRouterPath.user} replace>
           <Button disabled={submitting}>

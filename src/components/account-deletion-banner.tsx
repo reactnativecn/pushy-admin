@@ -23,22 +23,31 @@ export function AccountDeletionBanner() {
   if (!user?.deletionScheduledAt) {
     return null;
   }
+  const now = user.serverTime ? dayjs(user.serverTime) : dayjs();
+  // 到期后服务端不再接受撤回，只等每日任务删除
+  const isDue = !now.isBefore(user.deletionScheduledAt);
   return (
     <Alert
       banner
       type="error"
-      title={t('user.delete_account_pending', {
-        date: dayjs(user.deletionScheduledAt).format('YYYY-MM-DD HH:mm'),
-      })}
+      title={
+        isDue
+          ? t('user.delete_account_due')
+          : t('user.delete_account_pending', {
+              date: dayjs(user.deletionScheduledAt).format('YYYY-MM-DD HH:mm'),
+            })
+      }
       action={
-        <Button
-          danger
-          size="small"
-          loading={isPending}
-          onClick={() => mutate()}
-        >
-          {t('user.delete_account_withdraw')}
-        </Button>
+        isDue ? undefined : (
+          <Button
+            danger
+            size="small"
+            loading={isPending}
+            onClick={() => mutate()}
+          >
+            {t('user.delete_account_withdraw')}
+          </Button>
+        )
       }
     />
   );
