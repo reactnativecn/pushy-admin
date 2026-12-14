@@ -1,4 +1,4 @@
-import { Button, Form, Input, Modal, message } from 'antd';
+import { Alert, Button, Form, Input, Modal, message } from 'antd';
 import { md5 } from 'hash-wasm';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -186,6 +186,85 @@ export function PasswordChangeButton() {
           </Form.Item>
           <Button type="primary" htmlType="submit" loading={submitting} block>
             {t('user.save_password')}
+          </Button>
+        </Form>
+      </Modal>
+    </>
+  );
+}
+
+export function DeleteAccountButton({ email }: { email: string }) {
+  const { t } = useTranslation();
+  const [form] = Form.useForm<{ currentPassword: string }>();
+  const [open, setOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const close = () => {
+    setOpen(false);
+    form.resetFields();
+  };
+
+  const submit = async (values: { currentPassword: string }) => {
+    setSubmitting(true);
+    try {
+      await api.requestAccountDeletion({
+        pwd: await md5(values.currentPassword),
+      });
+      message.success(t('user.delete_account_sent', { email }));
+      close();
+    } catch (error) {
+      notifyError(
+        error instanceof Error ? error : t('user.delete_account_send_failed'),
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  return (
+    <>
+      <Button
+        type="link"
+        danger
+        className="h-auto p-0"
+        onClick={() => setOpen(true)}
+      >
+        {t('user.delete_account')}
+      </Button>
+      <Modal
+        title={t('user.delete_account')}
+        open={open}
+        onCancel={close}
+        footer={null}
+        destroyOnHidden
+      >
+        <Alert
+          className="mb-4"
+          type="warning"
+          showIcon
+          title={t('user.delete_account_warning')}
+        />
+        <p className="mb-4 text-gray-500 text-sm">
+          {t('user.delete_account_hint', { email })}
+        </p>
+        <Form form={form} layout="vertical" onFinish={submit}>
+          <Form.Item
+            label={t('user.current_password')}
+            name="currentPassword"
+            rules={[
+              { required: true, message: t('user.current_password_required') },
+            ]}
+          >
+            <Input.Password autoComplete="current-password" />
+          </Form.Item>
+          <Button
+            type="primary"
+            danger
+            htmlType="submit"
+            loading={submitting}
+            block
+          >
+            {t('user.send_verification_email')}
           </Button>
         </Form>
       </Modal>

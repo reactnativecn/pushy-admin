@@ -126,6 +126,13 @@ export function getActionMap(t: TranslateFn): ActionMap {
     'POST /user/email/confirm': t('audit_logs.action_confirm_email_change'),
     'POST /user/email/revert': t('audit_logs.action_revert_email_change'),
     'POST /user/password/change': t('audit_logs.action_change_password'),
+    'POST /user/delete/request': t(
+      'audit_logs.action_request_account_deletion',
+    ),
+    'POST /user/delete/confirm': t(
+      'audit_logs.action_confirm_account_deletion',
+    ),
+    'POST /user/delete/cancel': t('audit_logs.action_cancel_account_deletion'),
     'POST /app/create': t('audit_logs.action_create_app'),
     'PUT /app/{id}': t('audit_logs.action_update_app'),
     'DELETE /app/{id}': t('audit_logs.action_delete_app'),

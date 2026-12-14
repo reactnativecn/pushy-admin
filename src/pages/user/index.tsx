@@ -9,7 +9,11 @@ import { userKeys } from '@/utils/query-keys';
 import { useIsMobile } from '@/utils/responsive';
 import { PRICING_LINK } from '../../constants/links';
 import { quotas } from '../../constants/quotas';
-import { EmailChangeButton, PasswordChangeButton } from './account-security';
+import {
+  DeleteAccountButton,
+  EmailChangeButton,
+  PasswordChangeButton,
+} from './account-security';
 import {
   RenewalPurchaseButton,
   UpgradePurchaseControls,
@@ -144,6 +148,9 @@ function UserPanel() {
           <div className="flex flex-wrap items-center gap-3">
             <EmailChangeButton currentEmail={email} />
             <PasswordChangeButton />
+            {!user.admin && !user.deletionScheduledAt && (
+              <DeleteAccountButton email={email} />
+            )}
           </div>
         </Descriptions.Item>
         <Descriptions.Item label={t('user.service_version')}>

@@ -18,6 +18,7 @@ export const rootRouterPath = {
   activate: '/activate',
   changeEmail: '/change-email',
   revertEmail: '/revert-email',
+  deleteAccount: '/delete-account',
   inactivated: '/inactivated',
   login: '/login',
   welcome: '/welcome',
@@ -95,6 +96,10 @@ export const router = createHashRouter([
       {
         path: 'revert-email',
         lazy: () => import('./pages/email-change'),
+      },
+      {
+        path: 'delete-account',
+        lazy: () => import('./pages/delete-account'),
       },
       {
         path: 'inactivated',

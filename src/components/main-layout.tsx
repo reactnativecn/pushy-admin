@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useUserInfo } from '@/utils/hooks';
 import { useIsMobile } from '@/utils/responsive';
+import { AccountDeletionBanner } from './account-deletion-banner';
 import Footer from './footer';
 import TopNavigation from './top-navigation';
 
@@ -18,6 +19,7 @@ const MainLayout = () => {
   const usesPublicChrome = [
     '/activate',
     '/change-email',
+    '/delete-account',
     '/inactivated',
     '/login',
     '/register',
@@ -42,6 +44,7 @@ const MainLayout = () => {
           />
         </Layout.Header>
         <Layout.Content id="main-body" style={style.body}>
+          {showAuthenticatedChrome && <AccountDeletionBanner />}
           <div className="flex-1">
             <Outlet />
           </div>

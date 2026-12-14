@@ -13,6 +13,8 @@ export interface User {
   quota?: Quota;
   serverTime?: string;
   admin?: boolean;
+  /** 已确认注销时的到期删除时间，到期前可撤回 */
+  deletionScheduledAt?: string;
 }
 
 export interface AdminUser {

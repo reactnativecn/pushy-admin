@@ -297,6 +297,21 @@ export const api = {
       params,
       { suppressErrorToast: true },
     ),
+  requestAccountDeletion: (params: { pwd: string }) =>
+    request<{ message: string }>('post', '/user/delete/request', params, {
+      suppressErrorToast: true,
+    }),
+  confirmAccountDeletion: (params: { token: string }) =>
+    request<{ userId: number; deletionScheduledAt: string }>(
+      'post',
+      '/user/delete/confirm',
+      params,
+      { suppressErrorToast: true },
+    ),
+  cancelAccountDeletion: () =>
+    request<{ userId: number }>('post', '/user/delete/cancel', undefined, {
+      suppressErrorToast: true,
+    }),
   // app
   appList: () => request<{ data: App[] }>('get', '/app/list'),
   getApp: (appId: number) => request<App>('get', `/app/${appId}`),
