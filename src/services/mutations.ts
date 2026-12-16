@@ -2,6 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import type { App, Binding, Package, Version } from '@/types';
 import {
   appKeys,
+  appTransferKeys,
   bindingKeys,
   packageKeys,
   versionKeys,
@@ -233,4 +234,31 @@ export const useDeleteBinding = () =>
       api.deleteBinding(variables),
     onSuccess: (_data, { appId, bindingId }) =>
       removeBindingFromList(appId, bindingId),
+  });
+
+// --- app ownership transfers ---
+
+const revalidateAppTransfers = () =>
+  queryClient.invalidateQueries({ queryKey: appTransferKeys.all() });
+
+export const useInitiateAppTransfer = () =>
+  useMutation({
+    mutationFn: (params: { appId: number; email: string }) =>
+      api.initiateAppTransfer(params),
+    onSuccess: revalidateAppTransfers,
+  });
+
+export const useAcceptAppTransfer = () =>
+  useMutation({
+    mutationFn: (transferId: number) => api.acceptAppTransfer(transferId),
+    // A failed accept may have voided the request server side, so the list is
+    // refreshed either way; the app list only changes on success.
+    onSettled: revalidateAppTransfers,
+    onSuccess: revalidateAppList,
+  });
+
+export const useCancelAppTransfer = () =>
+  useMutation({
+    mutationFn: (transferId: number) => api.cancelAppTransfer(transferId),
+    onSettled: revalidateAppTransfers,
   });

@@ -8,6 +8,7 @@ import type {
   AccountMember,
   ApiToken,
   App,
+  AppTransfer,
   AuditLog,
   Binding,
   BindingDiffStatus,
@@ -656,6 +657,24 @@ export const api = {
     request('post', '/member/accept', { accountId }),
   leaveWorkspace: (accountId: number) =>
     request('post', '/member/leave', { accountId }),
+  // app ownership transfers
+  listAppTransfers: () =>
+    request<{ data: AppTransfer[] }>('get', '/app-transfer/list', undefined, {
+      suppressErrorToast: true,
+    }),
+  initiateAppTransfer: (params: { appId: number; email: string }) =>
+    request<{ id: number; expiresAt: string }>(
+      'post',
+      '/app-transfer/initiate',
+      params,
+    ),
+  acceptAppTransfer: (id: number) =>
+    request<{ message: string; appId: number }>(
+      'post',
+      `/app-transfer/${id}/accept`,
+    ),
+  cancelAppTransfer: (id: number) =>
+    request('post', `/app-transfer/${id}/cancel`),
   // API Token
   createApiToken: (params: {
     name: string;

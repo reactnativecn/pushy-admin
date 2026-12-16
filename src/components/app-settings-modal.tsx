@@ -12,6 +12,7 @@ import {
 } from 'antd';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppTransferSection } from '@/components/app-transfer-section';
 import { IgnoreCheckHelp } from '@/components/ignore-check-help';
 import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
@@ -174,6 +175,10 @@ function AppSettingsModalContent({
             unCheckedChildren={t('app_settings_modal.disabled')}
           />
         </Form.Item>
+        <AppTransferSection
+          appId={appId}
+          appName={app?.name ?? initialApp.name ?? ''}
+        />
         <Form.Item label={t('app_settings_modal.delete_app')} layout="vertical">
           <Button
             icon={<DeleteOutlined />}

@@ -366,3 +366,21 @@ export interface Workspace {
   createdAt: string;
   account: { id: number; email: string; name: string };
 }
+
+export interface AppTransferParty {
+  id: number;
+  name?: string;
+  email?: string;
+}
+
+/** A pending, unexpired app ownership transfer (GET /app-transfer/list) */
+export interface AppTransfer {
+  id: number;
+  app: { id: number; name?: string; platform?: string };
+  from: AppTransferParty;
+  to: AppTransferParty;
+  /** addressed to the signed-in user personally */
+  incoming: boolean;
+  expiresAt: string;
+  createdAt: string;
+}

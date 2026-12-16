@@ -40,6 +40,10 @@ export const auditKeys = {
   all: () => ['auditLogs'] as const,
 };
 
+export const appTransferKeys = {
+  all: () => ['appTransfers'] as const,
+};
+
 export const apiTokenKeys = {
   all: () => ['apiTokens'] as const,
 };
