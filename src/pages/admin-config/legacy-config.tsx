@@ -18,6 +18,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import JsonEditor from '@/pages/manage/components/json-editor';
 import { adminApi } from '@/services/admin-api';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import { useIsMobile, useModalWidth } from '@/utils/responsive';
 
@@ -34,6 +35,7 @@ export const LegacyConfigPage = () => {
   const queryClient = useQueryClient();
   const isMobile = useIsMobile();
   const modalWidth = useModalWidth(700);
+  const { canWrite } = useAdminWriteAccess();
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<ConfigItem | null>(null);
   const [form] = Form.useForm();
@@ -169,20 +171,26 @@ export const LegacyConfigPage = () => {
           <Title level={4} className="m-0!">
             {t('admin_config.title')}
           </Title>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={handleAdd}
-            className="w-full md:w-auto"
-          >
-            {t('admin_config.add_config')}
-          </Button>
+          {canWrite && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={handleAdd}
+              className="w-full md:w-auto"
+            >
+              {t('admin_config.add_config')}
+            </Button>
+          )}
         </div>
 
         <Spin spinning={isLoading}>
           <Table
             dataSource={configList}
-            columns={columns}
+            columns={
+              canWrite
+                ? columns
+                : columns.filter((column) => column.key !== 'action')
+            }
             rowKey="key"
             size={isMobile ? 'small' : 'middle'}
             pagination={false}

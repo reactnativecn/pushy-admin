@@ -1115,6 +1115,8 @@
     "automation": "Automation",
     "api_tokens": "API Keys",
     "admin": "Admin",
+    "readonly_admin": "Read-only admin",
+    "readonly_admin_hint": "Read-only admin: can view every admin page but change nothing",
     "dynamic_config": "Dynamic Config",
     "user_management": "User Management",
     "email_domains": "Email Domains",

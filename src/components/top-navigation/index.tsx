@@ -11,11 +11,12 @@ import {
   ThunderboltOutlined,
   UserOutlined,
 } from '@ant-design/icons';
-import { Badge, Drawer, Menu, Tag } from 'antd';
+import { Badge, Drawer, Menu, Tag, Tooltip } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { rootRouterPath } from '@/router';
+import { isReadonlyAdmin } from '@/utils/admin-role';
 import { useCustomBaseUrl } from '@/utils/endpoint';
 import { cn } from '@/utils/helper';
 import { useUserInfo } from '@/utils/hooks';
@@ -54,6 +55,14 @@ export default function TopNavigation({
   const [appDrawerPlacement] = useManageAppDrawerPlacement();
   const customBaseUrl = useCustomBaseUrl();
   const selectedKeys = getSelectedKeys(pathname);
+  const readonlyAdminTag =
+    showAuthenticatedChrome && isReadonlyAdmin(user) ? (
+      <Tooltip title={t('nav.readonly_admin_hint')}>
+        <Tag color="orange" className="shrink-0" style={{ marginInlineEnd: 0 }}>
+          {t('nav.readonly_admin')}
+        </Tag>
+      </Tooltip>
+    ) : null;
   const shouldShowAppsTopTab =
     showAuthenticatedChrome &&
     user &&
@@ -261,6 +270,7 @@ export default function TopNavigation({
       )}
       {isMobile ? (
         <div className="ml-auto flex shrink-0 items-center gap-1.5">
+          {readonlyAdminTag}
           {showAuthenticatedChrome && user && (
             <Link
               to={rootRouterPath.user}
@@ -310,6 +320,7 @@ export default function TopNavigation({
             }}
             style={{ height: 64, lineHeight: '64px' }}
           />
+          {readonlyAdminTag}
           <NavControls />
           {showAuthenticatedChrome && user && (
             <Link

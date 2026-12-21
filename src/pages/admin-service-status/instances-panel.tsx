@@ -25,6 +25,7 @@ import { DEPLOY_STATUS_LABEL_KEY } from '@/constants/i18n-keys';
 import { adminApi, type NodeTelemetrySnapshot } from '@/services/admin-api';
 import type { SystemDeployStatus } from '@/types';
 import { formatBytes, formatDateTime } from '@/utils/format';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { serviceStatusKeys } from '@/utils/query-keys';
 import {
   buildInstanceRows,
@@ -56,6 +57,7 @@ export function InstancesPanel({
 }) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { canWrite } = useAdminWriteAccess();
   const [updateModalOpen, setUpdateModalOpen] = useState(false);
   const [selectedVersion, setSelectedVersion] = useState<string | null>(null);
 
@@ -247,25 +249,30 @@ export function InstancesPanel({
       render: (_, row) => {
         const status = row.deployStatus;
         const busy = isDeployBusy(status);
+        const button = (
+          <Tooltip title={status ? renderDeployTooltip(status) : undefined}>
+            <Button
+              size="small"
+              icon={busy ? undefined : <ReloadOutlined />}
+              loading={busy}
+              danger={status?.status === 'failed'}
+              disabled={!canWrite || restartMutation.isPending}
+            >
+              {busy
+                ? t(DEPLOY_STATUS_LABEL_KEY[status.status])
+                : t('admin_deploy.restart')}
+            </Button>
+          </Tooltip>
+        );
+        // 只读管理员仍能看到部署状态，但按钮不可点
+        if (!canWrite) return button;
         return (
           <Popconfirm
             title={t('admin_deploy.restart_confirm', { id: row.id })}
             onConfirm={() => restartMutation.mutate(row.id)}
             disabled={busy}
           >
-            <Tooltip title={status ? renderDeployTooltip(status) : undefined}>
-              <Button
-                size="small"
-                icon={busy ? undefined : <ReloadOutlined />}
-                loading={busy}
-                danger={status?.status === 'failed'}
-                disabled={restartMutation.isPending}
-              >
-                {busy
-                  ? t(DEPLOY_STATUS_LABEL_KEY[status.status])
-                  : t('admin_deploy.restart')}
-              </Button>
-            </Tooltip>
+            {button}
           </Popconfirm>
         );
       },
@@ -296,7 +303,7 @@ export function InstancesPanel({
               loading={nodeDeployBusy || updateMutation.isPending}
               danger={nodeDeployStatus?.status === 'failed'}
               onClick={openUpdateModal}
-              disabled={rows.length === 0}
+              disabled={!canWrite || rows.length === 0}
             >
               {nodeDeployBusy
                 ? t(DEPLOY_STATUS_LABEL_KEY[nodeDeployStatus.status])

@@ -114,6 +114,8 @@ export const UserDetailDrawer = ({
       open={open}
       destroyOnHidden
       extra={
+        // 只读管理员不传 onDelete，删除按钮整个不出现
+        onDelete &&
         detail?.user &&
         (detail.user.status === 'dormant' ||
           detail.user.status === 'unverified' ||
