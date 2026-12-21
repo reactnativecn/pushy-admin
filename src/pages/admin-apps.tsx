@@ -34,6 +34,7 @@ import { rootRouterPath } from '@/router';
 import { adminApi } from '@/services/admin-api';
 import type { AdminApp } from '@/types';
 import { formatDateTime } from '@/utils/format';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import { useModalWidth } from '@/utils/responsive';
 import {
@@ -73,6 +74,7 @@ export const Component = () => {
     sortOrderOf,
     handleTableChange,
   } = tableState;
+  const { canWrite } = useAdminWriteAccess();
   const modalWidth = useModalWidth(600);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isDetailOpen, setIsDetailOpen] = useState(false);
@@ -404,13 +406,15 @@ export const Component = () => {
               {t('admin_apps.metrics')}
             </Button>
           </Link>
-          <Button
-            type="link"
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record)}
-          >
-            {t('admin_apps.edit')}
-          </Button>
+          {canWrite && (
+            <Button
+              type="link"
+              icon={<EditOutlined />}
+              onClick={() => handleEdit(record)}
+            >
+              {t('admin_apps.edit')}
+            </Button>
+          )}
         </Space>
       ),
     },

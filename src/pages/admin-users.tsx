@@ -37,6 +37,7 @@ import { adminApi } from '@/services/admin-api';
 import type { AdminUser, Quota, Tier } from '@/types';
 import { formatDateTime } from '@/utils/format';
 import { patchSearchParams } from '@/utils/helper';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import { useModalWidth } from '@/utils/responsive';
 import {
@@ -65,6 +66,7 @@ const { Title } = Typography;
 export const Component = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { canWrite } = useAdminWriteAccess();
   const tableState = useUrlTableState({
     sortableColumns: SORTABLE_COLUMNS,
     filterKeys: FILTER_KEYS,
@@ -382,7 +384,7 @@ export const Component = () => {
     {
       title: t('admin_users.col_actions'),
       key: 'action',
-      width: 210,
+      width: canWrite ? 210 : 90,
       render: (_value, record) => (
         <Space size="small">
           <Button
@@ -395,40 +397,46 @@ export const Component = () => {
           >
             {t('admin_users.view')}
           </Button>
-          <Button
-            type="link"
-            icon={<EditOutlined />}
-            onClick={() => handleEdit(record)}
-          >
-            {t('admin_users.edit')}
-          </Button>
-          <Button
-            type="link"
-            danger={!record.suspended}
-            icon={record.suspended ? <CheckCircleOutlined /> : <StopOutlined />}
-            onClick={() => handleSuspension(record)}
-          >
-            {t(
-              record.suspended
-                ? 'admin_users.unsuspend'
-                : 'admin_users.suspend',
-            )}
-          </Button>
-          {(record.status === 'dormant' ||
-            record.status === 'unverified' ||
-            record.status === 'suspended') && (
-            <Button
-              type="link"
-              danger
-              icon={<DeleteOutlined />}
-              loading={
-                deleteMutation.isPending &&
-                deleteMutation.variables === record.id
-              }
-              onClick={() => handleDelete(record)}
-            >
-              {t('admin_users.delete')}
-            </Button>
+          {canWrite && (
+            <>
+              <Button
+                type="link"
+                icon={<EditOutlined />}
+                onClick={() => handleEdit(record)}
+              >
+                {t('admin_users.edit')}
+              </Button>
+              <Button
+                type="link"
+                danger={!record.suspended}
+                icon={
+                  record.suspended ? <CheckCircleOutlined /> : <StopOutlined />
+                }
+                onClick={() => handleSuspension(record)}
+              >
+                {t(
+                  record.suspended
+                    ? 'admin_users.unsuspend'
+                    : 'admin_users.suspend',
+                )}
+              </Button>
+              {(record.status === 'dormant' ||
+                record.status === 'unverified' ||
+                record.status === 'suspended') && (
+                <Button
+                  type="link"
+                  danger
+                  icon={<DeleteOutlined />}
+                  loading={
+                    deleteMutation.isPending &&
+                    deleteMutation.variables === record.id
+                  }
+                  onClick={() => handleDelete(record)}
+                >
+                  {t('admin_users.delete')}
+                </Button>
+              )}
+            </>
           )}
         </Space>
       ),
@@ -462,7 +470,7 @@ export const Component = () => {
                 {t('admin_users.domain_filter', { domain: domainFilter })}
               </Tag>
             )}
-            {statusFilter === 'dormant' && (
+            {canWrite && statusFilter === 'dormant' && (
               <Button
                 danger
                 icon={<DeleteOutlined />}
@@ -608,7 +616,7 @@ export const Component = () => {
         open={isDetailOpen}
         onClose={() => setIsDetailOpen(false)}
         isMobile={isMobile}
-        onDelete={handleDelete}
+        onDelete={canWrite ? handleDelete : undefined}
         isDeleting={
           deleteMutation.isPending && deleteMutation.variables === viewingUserId
         }

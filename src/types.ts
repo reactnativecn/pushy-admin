@@ -1,6 +1,8 @@
 export type Tier =
   'free' | 'standard' | 'premium' | 'pro' | 'vip1' | 'vip2' | 'vip3' | 'custom';
 
+export type AdminRole = 'full' | 'readonly';
+
 export interface User {
   email: string;
   id: number;
@@ -13,6 +15,11 @@ export interface User {
   quota?: Quota;
   serverTime?: string;
   admin?: boolean;
+  /**
+   * 站点管理员级别；旧服务端不返回此字段，admin 为 true 时按 full 处理。
+   * readonly 只能查看管理页面，写操作由服务端拒绝。
+   */
+  adminRole?: AdminRole;
   /** 已确认注销时的到期删除时间，到期前可撤回 */
   deletionScheduledAt?: string;
 }

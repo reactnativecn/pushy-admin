@@ -32,6 +32,7 @@ import { rootRouterPath } from '@/router';
 import { adminApi } from '@/services/admin-api';
 import type { AdminEmailDomain } from '@/types';
 import { formatDateTime } from '@/utils/format';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import {
   getTablePagination,
@@ -55,6 +56,7 @@ const { Title, Text } = Typography;
 export const Component = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const { canWrite } = useAdminWriteAccess();
   const tableState = useUrlTableState({
     sortableColumns: SORTABLE_COLUMNS,
     filterKeys: FILTER_KEYS,
@@ -330,20 +332,22 @@ export const Component = () => {
               </Button>
             </Link>
           )}
-          {!row.protected && (!row.blocked || activeUsers(row) > 0) && (
-            <Button
-              type="link"
-              size="small"
-              danger
-              icon={<StopOutlined />}
-              onClick={() => openBlock(row)}
-            >
-              {row.blocked
-                ? t('admin_email_domains.suspend_rest')
-                : t('admin_email_domains.block')}
-            </Button>
-          )}
-          {row.blocked && (
+          {canWrite &&
+            !row.protected &&
+            (!row.blocked || activeUsers(row) > 0) && (
+              <Button
+                type="link"
+                size="small"
+                danger
+                icon={<StopOutlined />}
+                onClick={() => openBlock(row)}
+              >
+                {row.blocked
+                  ? t('admin_email_domains.suspend_rest')
+                  : t('admin_email_domains.block')}
+              </Button>
+            )}
+          {canWrite && row.blocked && (
             <Button
               type="link"
               size="small"
@@ -373,16 +377,18 @@ export const Component = () => {
             </div>
           </div>
           <Space wrap>
-            <Button
-              danger
-              icon={<StopOutlined />}
-              onClick={() => {
-                setDomainInput('');
-                setInputOpen(true);
-              }}
-            >
-              {t('admin_email_domains.block')}
-            </Button>
+            {canWrite && (
+              <Button
+                danger
+                icon={<StopOutlined />}
+                onClick={() => {
+                  setDomainInput('');
+                  setInputOpen(true);
+                }}
+              >
+                {t('admin_email_domains.block')}
+              </Button>
+            )}
             <Input
               placeholder={t('admin_email_domains.search_placeholder')}
               prefix={<SearchOutlined />}

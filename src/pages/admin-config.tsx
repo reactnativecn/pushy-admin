@@ -21,6 +21,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { adminApi } from '@/services/admin-api';
 import { RequestError } from '@/services/response';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import { useIsMobile } from '@/utils/responsive';
 import { ConfigEditor } from './admin-config/config-editor';
@@ -73,7 +74,8 @@ function ConfigEntry({
 }: {
   item: ConfigSchemaItem;
   locale: 'zh' | 'en';
-  onEdit: (item: ConfigSchemaItem) => void;
+  /** 只读管理员不传，编辑和删除按钮都不出现 */
+  onEdit?: (item: ConfigSchemaItem) => void;
 }) {
   const { t } = useTranslation();
   const deleteMutation = useDeleteConfig();
@@ -112,32 +114,36 @@ function ConfigEntry({
           </pre>
         )}
       </div>
-      <div className="flex shrink-0 gap-2">
-        <Button icon={<EditOutlined />} onClick={() => onEdit(item)}>
-          {t('admin_config.edit')}
-        </Button>
-        {item.state !== 'unset' && (
-          <Popconfirm
-            title={t('admin_config.delete_title')}
-            onConfirm={() => deleteMutation.mutate(item.key)}
-          >
-            <Button
-              danger
-              icon={<DeleteOutlined />}
-              loading={deleteMutation.isPending}
-              aria-label={t('admin_config.delete')}
-            />
-          </Popconfirm>
-        )}
-      </div>
+      {onEdit && (
+        <div className="flex shrink-0 gap-2">
+          <Button icon={<EditOutlined />} onClick={() => onEdit(item)}>
+            {t('admin_config.edit')}
+          </Button>
+          {item.state !== 'unset' && (
+            <Popconfirm
+              title={t('admin_config.delete_title')}
+              onConfirm={() => deleteMutation.mutate(item.key)}
+            >
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                loading={deleteMutation.isPending}
+                aria-label={t('admin_config.delete')}
+              />
+            </Popconfirm>
+          )}
+        </div>
+      )}
     </div>
   );
 }
 
 function UnregisteredTable({
   rows,
+  canWrite,
 }: {
   rows: Array<{ key: string; value: string }>;
+  canWrite: boolean;
 }) {
   const { t } = useTranslation();
   const isMobile = useIsMobile();
@@ -185,7 +191,9 @@ function UnregisteredTable({
   return (
     <Table
       dataSource={rows}
-      columns={columns}
+      columns={
+        canWrite ? columns : columns.filter((column) => column.key !== 'action')
+      }
       rowKey="key"
       size={isMobile ? 'small' : 'middle'}
       pagination={false}
@@ -203,6 +211,7 @@ function SchemaConfigPage({
   const locale = pickLocale(i18n.resolvedLanguage ?? i18n.language);
   const [editing, setEditing] = useState<ConfigSchemaItem | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const { canWrite } = useAdminWriteAccess();
   const sections = groupItems(data);
 
   return (
@@ -225,10 +234,14 @@ function SchemaConfigPage({
               key={item.key}
               item={item}
               locale={locale}
-              onEdit={(target) => {
-                setEditing(target);
-                setEditorOpen(true);
-              }}
+              onEdit={
+                canWrite
+                  ? (target) => {
+                      setEditing(target);
+                      setEditorOpen(true);
+                    }
+                  : undefined
+              }
             />
           ))}
         </Card>
@@ -238,7 +251,7 @@ function SchemaConfigPage({
           <Paragraph type="secondary" className="text-sm">
             {t('admin_config.unregistered_hint')}
           </Paragraph>
-          <UnregisteredTable rows={data.unregistered} />
+          <UnregisteredTable rows={data.unregistered} canWrite={canWrite} />
         </Card>
       )}
       {editing && (

@@ -6,6 +6,7 @@ import { hasSession } from '@/services/session';
 import { getWorkspaceAccountId } from '@/services/workspace';
 import type { App, Package } from '@/types';
 import { findActiveWorkspace } from '@/utils/active-workspace';
+import { canWriteAdmin, isReadonlyAdmin } from '@/utils/admin-role';
 import dayjs from '@/utils/dayjs';
 import { summarizeDiffStatusByVersion } from '@/utils/diff-status';
 import {
@@ -527,4 +528,13 @@ export const useWorkspacePermissions = () => {
     /** 应用管理:创建/设置/删除应用 */
     canManageApp: isOwner || role === 'admin',
   };
+};
+
+/**
+ * 管理页面的写操作开关。界面只是提示，真正的限制在服务端：
+ * 只读管理员的写请求一律 403。
+ */
+export const useAdminWriteAccess = () => {
+  const { user } = useUserInfo();
+  return { canWrite: canWriteAdmin(user), readonly: isReadonlyAdmin(user) };
 };

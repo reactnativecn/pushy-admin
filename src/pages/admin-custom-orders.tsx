@@ -29,6 +29,7 @@ import {
 } from '@/services/admin-api';
 import { formatDateTime } from '@/utils/format';
 import { patchSearchParams } from '@/utils/helper';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import { useModalWidth } from '@/utils/responsive';
 import {
@@ -55,6 +56,7 @@ export const Component = () => {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const modalWidth = useModalWidth(560);
+  const { canWrite } = useAdminWriteAccess();
   const [form] = Form.useForm<CreateForm>();
   const tableState = useUrlTableState();
   const { page, pageSize, setSearchParams, handleTableChange } = tableState;
@@ -187,7 +189,7 @@ export const Component = () => {
           >
             {t('admin_custom_orders.open_link')}
           </Button>
-          {record.status === 'pending' && (
+          {canWrite && record.status === 'pending' && (
             <Popconfirm
               title={t('admin_custom_orders.void_confirm')}
               onConfirm={() => cancelMutation.mutate(record.orderNo)}
@@ -209,13 +211,15 @@ export const Component = () => {
           <Title level={4} className="m-0!">
             {t('admin_custom_orders.title')}
           </Title>
-          <Button
-            type="primary"
-            icon={<PlusOutlined />}
-            onClick={() => setIsCreateOpen(true)}
-          >
-            {t('admin_custom_orders.create')}
-          </Button>
+          {canWrite && (
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => setIsCreateOpen(true)}
+            >
+              {t('admin_custom_orders.create')}
+            </Button>
+          )}
         </div>
         <Paragraph type="secondary">
           {t('admin_custom_orders.description')}

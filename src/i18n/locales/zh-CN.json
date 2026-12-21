@@ -1115,6 +1115,8 @@
     "automation": "自动化",
     "api_tokens": "API Key",
     "admin": "管理员",
+    "readonly_admin": "只读管理员",
+    "readonly_admin_hint": "只读管理员：可以查看所有管理页面，不能做任何修改",
     "dynamic_config": "动态配置",
     "user_management": "用户管理",
     "email_domains": "邮箱域名",
