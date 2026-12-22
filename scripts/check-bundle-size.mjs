@@ -47,7 +47,9 @@ if (total > LIMITS.total) {
 console.log(
   `bundle size: initial ${fmt(initialTotal)}, async ${fmt(sum(async))}, total ${fmt(total)}`,
 );
-const largest = [...initial, ...async].sort((a, b) => b.size - a.size).slice(0, 5);
+const largest = [...initial, ...async]
+  .sort((a, b) => b.size - a.size)
+  .slice(0, 5);
 for (const f of largest) console.log(`  ${fmt(f.size).padStart(8)}  ${f.name}`);
 
 if (failures.length) {

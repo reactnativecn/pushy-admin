@@ -24,9 +24,6 @@ import { RequestError } from '@/services/response';
 import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 import { useIsMobile } from '@/utils/responsive';
-import { ConfigEditor } from './admin-config/config-editor';
-import { IssueList } from './admin-config/issue-list';
-import { LegacyConfigPage } from './admin-config/legacy-config';
 import {
   type ConfigSchemaItem,
   type ConfigState,
@@ -35,6 +32,9 @@ import {
   pickLocale,
   previewValue,
 } from './admin-config.logic';
+import { ConfigEditor } from './admin-config/config-editor';
+import { IssueList } from './admin-config/issue-list';
+import { LegacyConfigPage } from './admin-config/legacy-config';
 
 const { Title, Text, Paragraph } = Typography;
 

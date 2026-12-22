@@ -24,7 +24,7 @@ export default function JsonEditor({
     setLoadCount((c) => c + 1);
   }, []);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: reload dynamic import on loadCount change
+  // reload dynamic import on loadCount change
   useEffect(() => {
     let destroyed = false;
 
@@ -63,7 +63,7 @@ export default function JsonEditor({
     if (refEditor.current) {
       refEditor.current.updateProps(props);
     }
-    // biome-ignore lint/correctness/useExhaustiveDependencies: update props when object props change
+    // update props when object props change
   }, [props]);
 
   return (

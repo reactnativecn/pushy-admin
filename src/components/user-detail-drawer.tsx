@@ -222,7 +222,7 @@ export const UserDetailDrawer = ({
                       .slice()
                       .reverse()
                       .map((count, index) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length ordered day list, index is the stable identity
+                        // eslint-disable-next-line react/no-array-index-key -- fixed-length ordered day list, index is the stable identity
                         <span key={index} className="mr-3 inline-block">
                           {t('admin_users.day_label', { day: index + 1 })}:{' '}
                           <strong>{count}</strong>

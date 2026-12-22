@@ -24,8 +24,8 @@ import {
 } from './billing';
 import {
   PurchaseActionPopover,
-  type PurchaseMenuOption,
   purchaseButtonClassName,
+  type PurchaseMenuOption,
   useRunningKey,
 } from './purchase-action-popover';
 

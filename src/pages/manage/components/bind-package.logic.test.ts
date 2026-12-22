@@ -4,8 +4,8 @@ import {
   canToggleForceBoot,
   getBindingRolloutState,
   getDepsChangedPackages,
-  getDepsChangeSummary,
   getDepsChanges,
+  getDepsChangeSummary,
   ROLLOUT_PERCENTAGES,
 } from './bind-package.logic';
 

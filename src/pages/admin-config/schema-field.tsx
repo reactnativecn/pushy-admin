@@ -203,7 +203,7 @@ function LeafField({
         extra.length > 0 || isByteField(propName, schema) ? (
           <div className="flex flex-col">
             {extra.map((line, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: static hint lines
+              // eslint-disable-next-line react/no-array-index-key -- static hint lines
               <span key={index}>{line}</span>
             ))}
             {isByteField(propName, schema) && <ByteHint path={path} />}

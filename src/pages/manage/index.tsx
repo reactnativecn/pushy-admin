@@ -1,6 +1,5 @@
 import { DownOutlined, SearchOutlined } from '@ant-design/icons';
 import { Checkbox, Dropdown, Input, Layout, type MenuProps, Tabs } from 'antd';
-
 import { type Dispatch, type SetStateAction, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';

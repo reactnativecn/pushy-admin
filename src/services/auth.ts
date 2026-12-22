@@ -1,4 +1,3 @@
-/* eslint-disable @typescript-eslint/naming-convention */
 import { message } from 'antd';
 import { md5 } from 'hash-wasm';
 import i18n from '@/i18n';

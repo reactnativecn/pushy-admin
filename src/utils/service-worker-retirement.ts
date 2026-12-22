@@ -21,8 +21,7 @@ interface CacheStorageLike {
 }
 
 const getServiceWorkerContainer = ():
-  | ServiceWorkerContainerLike
-  | undefined => {
+  ServiceWorkerContainerLike | undefined => {
   if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) {
     return undefined;
   }

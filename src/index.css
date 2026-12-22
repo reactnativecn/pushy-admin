@@ -4,7 +4,7 @@
  * (mb-4 等工具类可覆盖 antd 组件根节点的 margin:0 重置)。
  */
 @layer theme, base, antd, components, utilities;
-@import "tailwindcss";
+@import 'tailwindcss';
 
 /* 暗色模式由 ThemeModeProvider 在 <html> 上切换 .dark 类驱动（默认跟随系统）。 */
 @custom-variant dark (&:where(.dark, .dark *));

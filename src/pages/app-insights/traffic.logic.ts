@@ -5,8 +5,8 @@ import {
   deviceObservationCount,
   observationCount,
   percentOf,
-  type RankedItem,
   rankCounts,
+  type RankedItem,
   validCount,
 } from './logic';
 import {

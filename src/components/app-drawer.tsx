@@ -12,8 +12,8 @@ import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
-  type ManageAppDrawerPlacement,
   manageAppDrawerCollapsedPreference,
+  type ManageAppDrawerPlacement,
   manageAppDrawerPlacementPreference,
   movePinnedApp,
   togglePinnedApp,

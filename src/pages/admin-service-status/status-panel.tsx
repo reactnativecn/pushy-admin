@@ -26,8 +26,8 @@ import { serviceStatusKeys } from '@/utils/query-keys';
 import { useThemeMode } from '@/utils/theme-mode';
 import { InstancesPanel } from './instances-panel';
 import {
-  API_5XX_EVENT_PAGE_SIZE,
   aggregateDurations,
+  API_5XX_EVENT_PAGE_SIZE,
   buildDurationSeries,
   buildEndpointRows,
   buildRedisSeries,
