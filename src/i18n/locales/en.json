@@ -1116,7 +1116,7 @@
     "api_tokens": "API Keys",
     "admin": "Admin",
     "readonly_admin": "Read-only admin",
-    "readonly_admin_hint": "Read-only admin: can view every admin page but change nothing",
+    "readonly_admin_hint": "Read-only admin: can view only the users, apps and logs of the accounts granted to them, and cannot change admin data",
     "dynamic_config": "Dynamic Config",
     "user_management": "User Management",
     "email_domains": "Email Domains",

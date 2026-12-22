@@ -10,6 +10,8 @@ import {
   getWorkspaceAccountId,
   setWorkspaceAccountId,
 } from '@/services/workspace';
+import { isReadonlyAdmin } from '@/utils/admin-role';
+import { useUserInfo } from '@/utils/hooks';
 import { memberKeys } from '@/utils/query-keys';
 
 /**
@@ -19,6 +21,7 @@ import { memberKeys } from '@/utils/query-keys';
  */
 export function WorkspaceSwitcher({ compact }: { compact?: boolean }) {
   const { t } = useTranslation();
+  const { user } = useUserInfo();
   const currentAccountId = getWorkspaceAccountId();
 
   const { data } = useQuery({
@@ -30,7 +33,10 @@ export function WorkspaceSwitcher({ compact }: { compact?: boolean }) {
   const active = workspaces.filter(
     (workspace) => workspace.status === 'active',
   );
-  const pendingCount = workspaces.length - active.length;
+  // 邀请要去团队页处理，只读管理员进不去，就不提示
+  const pendingCount = isReadonlyAdmin(user)
+    ? 0
+    : workspaces.length - active.length;
 
   if (!currentAccountId && active.length === 0 && pendingCount === 0) {
     return null;
