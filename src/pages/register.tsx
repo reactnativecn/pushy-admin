@@ -1,22 +1,38 @@
+import { useQuery } from '@tanstack/react-query';
 import { Button, Checkbox, Form, Input, Row } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AuthFormShell } from '@/pages/auth/auth-form-shell';
+import { RegisterPhoneFields } from '@/pages/auth/register-phone-fields';
+import {
+  buildRegisterParams,
+  loadPhoneRequired,
+  type RegisterFormValues,
+} from '@/pages/register.logic';
 import { rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { setUserEmail } from '@/services/auth';
 import { notifyError } from '@/utils/notify-error';
+import { registerKeys } from '@/utils/query-keys';
 
 const Register = () => {
   const { t } = useTranslation();
   const [loading, setLoading] = useState<boolean>(false);
 
-  async function submit(values: { [key: string]: string }) {
-    delete values.agreed;
+  // 每次进入页面读一次，填写途中不重读，免得字段中途出现或消失
+  const { data: phoneRequired = false, isPending: optionsPending } = useQuery({
+    queryKey: registerKeys.phoneRequired(),
+    queryFn: () => loadPhoneRequired(api.registerOptions),
+    networkMode: 'always',
+    staleTime: Number.POSITIVE_INFINITY,
+    gcTime: 0,
+  });
+
+  async function submit(values: RegisterFormValues) {
     setLoading(true);
     try {
-      await api.register(values);
+      await api.register(buildRegisterParams(values, phoneRequired));
       setUserEmail(values.email ?? '');
       router.navigate(rootRouterPath.welcome);
     } catch (error) {
@@ -27,7 +43,7 @@ const Register = () => {
 
   return (
     <AuthFormShell slogan={t('register.slogan')}>
-      <Form onFinish={(values) => submit(values)}>
+      <Form<RegisterFormValues> onFinish={(values) => submit(values)}>
         <Form.Item name="name" hasFeedback>
           <Input
             placeholder={t('register.username_placeholder')}
@@ -35,7 +51,22 @@ const Register = () => {
             required
           />
         </Form.Item>
-        <Form.Item name="email" hasFeedback>
+        <Form.Item
+          name="email"
+          hasFeedback
+          validateTrigger="onBlur"
+          rules={
+            phoneRequired
+              ? [
+                  {
+                    required: true,
+                    type: 'email',
+                    message: t('register.email_invalid'),
+                  },
+                ]
+              : undefined
+          }
+        >
           <Input
             placeholder={t('register.email_placeholder')}
             size="large"
@@ -43,12 +74,14 @@ const Register = () => {
             required
           />
         </Form.Item>
+        {phoneRequired && <RegisterPhoneFields />}
         <Form.Item>
           <Button
             type="primary"
             htmlType="submit"
             size="large"
             loading={loading}
+            disabled={optionsPending}
           >
             {t('register.create_button')}
           </Button>

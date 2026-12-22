@@ -1,0 +1,118 @@
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  waitFor,
+} from '@testing-library/react';
+import { Form, Input } from 'antd';
+import { api } from '@/services/api';
+import { RequestError } from '@/services/response';
+import { RegisterPhoneFields } from './register-phone-fields';
+
+const mockedApi = api as unknown as Record<string, unknown>;
+const originalSend = mockedApi.sendRegisterSmsCode;
+
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+afterEach(() => {
+  cleanup();
+  mockedApi.sendRegisterSmsCode = originalSend;
+});
+
+function setup(
+  send: (params: { email: string; phone: string }) => Promise<unknown>,
+  phone = '+86 138-0013-8000',
+) {
+  const sendMock = mock(send);
+  mockedApi.sendRegisterSmsCode = sendMock;
+  const { container, unmount } = render(
+    <QueryClientProvider client={new QueryClient()}>
+      <Form initialValues={{ email: 'dev@example.com', phone }}>
+        <Form.Item name="name" rules={[{ required: true }]}>
+          <Input />
+        </Form.Item>
+        <Form.Item name="email">
+          <Input />
+        </Form.Item>
+        <RegisterPhoneFields />
+      </Form>
+    </QueryClientProvider>,
+  );
+  const button = container.querySelector('button') as HTMLButtonElement;
+  return { button, container, sendMock, unmount };
+}
+
+const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
+
+test('sends once on a double click, then counts down', async () => {
+  const sent: unknown[] = [];
+  const { button, container, sendMock } = setup(async (params) => {
+    sent.push(params);
+    return {};
+  });
+  fireEvent.click(button);
+  fireEvent.click(button);
+  await waitFor(() => expect(button.disabled).toBe(true));
+  expect(sendMock).toHaveBeenCalledTimes(1);
+  expect(sent).toEqual([{ email: 'dev@example.com', phone: '13800138000' }]);
+  // 没填的用户名不应因为获取验证码而报错
+  expect(container.querySelectorAll('.ant-form-item-has-error').length).toBe(0);
+  expect(JSON.stringify({ ...window.localStorage })).not.toContain('138');
+});
+
+test('does not send when the phone is invalid', async () => {
+  const { button, sendMock } = setup(async () => ({}), '+14155550123');
+  fireEvent.click(button);
+  await settle();
+  expect(sendMock).not.toHaveBeenCalled();
+  expect(button.disabled).toBe(false);
+});
+
+test('a failure leaves the button usable', async () => {
+  const { button, sendMock } = setup(async () => {
+    throw new RequestError('unavailable', 503);
+  });
+  fireEvent.click(button);
+  await settle();
+  expect(button.disabled).toBe(false);
+  fireEvent.click(button);
+  await settle();
+  expect(sendMock).toHaveBeenCalledTimes(2);
+});
+
+test('a rate limit starts the countdown', async () => {
+  const { button } = setup(async () => {
+    throw new RequestError('too many', 429);
+  });
+  fireEvent.click(button);
+  await waitFor(() => expect(button.disabled).toBe(true));
+});
+
+test('unmounting clears the countdown timer', () => {
+  const started: unknown[] = [];
+  const cleared: unknown[] = [];
+  const { setInterval, clearInterval } = window;
+  window.setInterval = ((...args: Parameters<typeof setInterval>) => {
+    const id = setInterval.apply(window, args);
+    started.push(id);
+    return id;
+  }) as typeof setInterval;
+  window.clearInterval = ((id: number) => {
+    cleared.push(id);
+    clearInterval.call(window, id);
+  }) as typeof clearInterval;
+  try {
+    const { unmount } = setup(async () => ({}));
+    unmount();
+    expect(started.length).toBeGreaterThan(0);
+    expect(started.every((id) => cleared.includes(id))).toBe(true);
+  } finally {
+    window.setInterval = setInterval;
+    window.clearInterval = clearInterval;
+  }
+});
