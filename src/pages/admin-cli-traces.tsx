@@ -36,6 +36,7 @@ import {
 import {
   DEFAULT_PAGE_SIZE,
   DIRECT_STATUS_LABEL_KEY,
+  findUserIdByEmail,
   formatAddress,
   formatCi,
   formatSystem,
@@ -96,8 +97,25 @@ export const Component = () => {
   const [selected, setSelected] = useState<AdminCliTrace | null>(null);
   const [viewingUserId, setViewingUserId] = useState<number | null>(null);
 
+  const email =
+    search?.valid && search.field === 'userId' && search.value.includes('@')
+      ? search.value
+      : undefined;
+  const emailLookup = useQuery({
+    queryKey: [...adminKeys.users(email ?? ''), 'idByEmail'],
+    queryFn: async () => {
+      const users = await adminApi.searchUsers({ search: email, limit: 100 });
+      return findUserIdByEmail(users.data, email ?? '');
+    },
+    enabled: email !== undefined,
+  });
+  const emailNotFound = email !== undefined && emailLookup.data === null;
+  const searchValue = email ? emailLookup.data?.toString() : search?.value;
+  // 条件无效或邮箱还没换成 ID 时不能查，否则会变成查全部记录
+  const ready = !invalidSearch && (!search || searchValue !== undefined);
+
   const filter = {
-    ...(search?.field && { [search.field]: search.value }),
+    ...(search?.field && { [search.field]: searchValue }),
     startDate: dateRange?.[0]?.startOf('day').toISOString(),
     endDate: dateRange?.[1]?.endOf('day').toISOString(),
     limit: pageSize,
@@ -105,22 +123,28 @@ export const Component = () => {
   };
   // 每次请求都会在服务端写一条操作日志，所以停留在页面时只在条件变化或
   // 手动刷新时查询；离开后重新进入、缓存已过期时会再查一次
-  const { data, isError, isFetching, isPlaceholderData, refetch } = useQuery({
+  const traces = useQuery({
     queryKey: adminKeys.cliTraces(filter),
     queryFn: () => adminApi.listCliTraces(filter),
-    enabled: !invalidSearch,
+    enabled: ready,
     placeholderData: keepPreviousData,
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   });
+  const isError = ready ? traces.isError : emailLookup.isLoadingError;
+  const isFetching = ready ? traces.isFetching : emailLookup.isFetching;
   // 条件无效或请求失败时不留着上一组条件的结果，免得当成这一组的
-  const result = invalidSearch || isError ? undefined : data;
+  const result = ready && !isError ? traces.data : undefined;
   const total = result?.count ?? 0;
-  usePageClamp(tableState, total, result !== undefined && !isPlaceholderData);
+  usePageClamp(
+    tableState,
+    total,
+    result !== undefined && !traces.isPlaceholderData,
+  );
 
   const submitSearch = (nextField: SearchField, input: string) => {
-    const value = normalizeSearch(nextField, input);
+    const value = normalizeSearch(input);
     if (value && !isValidSearch(nextField, value)) {
       message.error(t('admin_cli_traces.invalid_search'));
       return;
@@ -266,7 +290,7 @@ export const Component = () => {
           <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
             <Select<SearchField>
               aria-label={t('admin_cli_traces.search_field')}
-              className="w-full md:w-32"
+              className="w-full md:w-40"
               value={field}
               onChange={setField}
               options={SEARCH_FIELDS.map((value) => ({
@@ -300,19 +324,21 @@ export const Component = () => {
               icon={<ReloadOutlined />}
               disabled={invalidSearch}
               loading={isFetching}
-              onClick={() => void refetch()}
+              onClick={() => void (ready ? traces : emailLookup).refetch()}
             >
               {t('admin_cli_traces.refresh')}
             </Button>
           </div>
-          {(invalidSearch || isError) && (
+          {(invalidSearch || emailNotFound || isError) && (
             <Alert
               type="error"
               showIcon
               title={
                 invalidSearch
                   ? t('admin_cli_traces.invalid_search')
-                  : t('admin_cli_traces.load_failed')
+                  : emailNotFound
+                    ? t('admin_cli_traces.email_not_found')
+                    : t('admin_cli_traces.load_failed')
               }
             />
           )}

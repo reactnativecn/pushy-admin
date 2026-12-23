@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import type { AdminCliTrace } from '@/types';
 import {
+  findUserIdByEmail,
   formatAddress,
   formatCi,
   formatSystem,
@@ -12,9 +13,10 @@ import {
 const UUID = '11111111-2222-4333-8444-555555555555';
 
 describe('isValidSearch', () => {
-  test('用户 ID 必须是正整数', () => {
+  test('用户填 ID 或完整邮箱', () => {
     expect(isValidSearch('userId', '42')).toBe(true);
-    for (const value of ['0', '-1', '1.5', 'a@b.c', '']) {
+    expect(isValidSearch('userId', 'a@b.c')).toBe(true);
+    for (const value of ['0', '-1', '1.5', 'a@b', '@b.c', 'a b@c.d', '']) {
       expect(isValidSearch('userId', value)).toBe(false);
     }
   });
@@ -53,8 +55,17 @@ describe('isValidSearch', () => {
 });
 
 test('normalizeSearch 去空格并转小写', () => {
-  expect(normalizeSearch('ip', ' 2409:8A00::1 ')).toBe('2409:8a00::1');
-  expect(normalizeSearch('userId', ' 42 ')).toBe('42');
+  expect(normalizeSearch(' 2409:8A00::1 ')).toBe('2409:8a00::1');
+  expect(normalizeSearch(' Alice@Example.com ')).toBe('alice@example.com');
+});
+
+test('findUserIdByEmail 只认完全一致的邮箱', () => {
+  const users = [
+    { id: 1, email: 'xa@b.c' },
+    { id: 2, email: 'A@b.c' },
+  ];
+  expect(findUserIdByEmail(users, 'a@b.c')).toBe(2);
+  expect(findUserIdByEmail(users, '@b.c')).toBeNull();
 });
 
 describe('parseSearch', () => {

@@ -1,4 +1,4 @@
-import type { AdminCliTrace, CliTraceDirectStatus } from '@/types';
+import type { AdminCliTrace, AdminUser, CliTraceDirectStatus } from '@/types';
 import { pickAllowed } from '@/utils/table-state';
 
 /** CLI 安全审计页的纯逻辑 */
@@ -8,7 +8,7 @@ export const DEFAULT_PAGE_SIZE = 20;
 /** 服务端单页上限 */
 export const MAX_PAGE_SIZE = 100;
 
-/** 服务端支持的精确匹配字段；主机名等身份信息是加密存储的，不能搜索 */
+/** 服务端支持的精确匹配字段，userId 还可以填邮箱（查询前先换成 ID）；主机名等身份信息是加密存储的，不能搜索 */
 export const SEARCH_FIELDS = [
   'userId',
   'ip',
@@ -18,6 +18,7 @@ export const SEARCH_FIELDS = [
 
 export type SearchField = (typeof SEARCH_FIELDS)[number];
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_PATTERN = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const IPV4_PATTERN =
   /^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/;
@@ -31,7 +32,7 @@ const isIp = (value: string): boolean =>
 export const isValidSearch = (field: SearchField, value: string): boolean => {
   switch (field) {
     case 'userId':
-      return /^[1-9]\d{0,14}$/.test(value);
+      return /^[1-9]\d{0,14}$/.test(value) || EMAIL_PATTERN.test(value);
     case 'ip':
       return isIp(value);
     default:
@@ -39,9 +40,16 @@ export const isValidSearch = (field: SearchField, value: string): boolean => {
   }
 };
 
-/** 服务端按小写存 UUID 和 IPv6 */
-export const normalizeSearch = (field: SearchField, value: string): string =>
-  field === 'userId' ? value.trim() : value.trim().toLowerCase();
+/** 服务端按小写存 UUID 和 IPv6；邮箱不区分大小写 */
+export const normalizeSearch = (value: string): string =>
+  value.trim().toLowerCase();
+
+/** 用户搜索接口是模糊匹配，只认邮箱完全一致的那个 */
+export const findUserIdByEmail = (
+  users: Pick<AdminUser, 'id' | 'email'>[],
+  email: string,
+): number | null =>
+  users.find((user) => normalizeSearch(user.email) === email)?.id ?? null;
 
 /**
  * 网址里的搜索条件，没有时返回 undefined。
@@ -58,7 +66,7 @@ export const parseSearch = (
   if (!field) {
     return { value: raw, valid: false };
   }
-  const value = normalizeSearch(field, raw);
+  const value = normalizeSearch(raw);
   return { field, value, valid: isValidSearch(field, value) };
 };
 
