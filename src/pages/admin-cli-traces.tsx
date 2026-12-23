@@ -30,7 +30,6 @@ import { adminKeys } from '@/utils/query-keys';
 import {
   getTablePagination,
   parsePositiveInt,
-  pickAllowed,
   usePageClamp,
   useUrlTableState,
 } from '@/utils/table-state';
@@ -44,6 +43,7 @@ import {
   MAX_PAGE_SIZE,
   normalizeSearch,
   OUTCOME_META,
+  parseSearch,
   SEARCH_FIELDS,
   type SearchField,
 } from './admin-cli-traces.logic';
@@ -80,35 +80,44 @@ export const Component = () => {
   );
   const tableState = { ...urlState, pageSize };
 
-  const urlField = pickAllowed(searchParams.get('field'), SEARCH_FIELDS);
-  const urlValue = searchParams.get('value') ?? '';
-  const search =
-    urlField && isValidSearch(urlField, urlValue)
-      ? { field: urlField, value: urlValue }
-      : undefined;
+  const search = parseSearch(searchParams);
+  const invalidSearch = search?.valid === false;
+  const searchKey = `${search?.field}:${search?.value}`;
   const dateRange = parseDateRange(searchParams);
-  const [field, setField] = useState<SearchField>(urlField ?? 'userId');
+  const [field, setField] = useState<SearchField>(search?.field ?? 'userId');
+  // 网址里的条件变了就让下拉框跟上；没变时保留用户正在选的字段
+  const [syncedKey, setSyncedKey] = useState(searchKey);
+  if (syncedKey !== searchKey) {
+    setSyncedKey(searchKey);
+    if (search?.field) {
+      setField(search.field);
+    }
+  }
   const [selected, setSelected] = useState<AdminCliTrace | null>(null);
   const [viewingUserId, setViewingUserId] = useState<number | null>(null);
 
   const filter = {
-    ...(search && { [search.field]: search.value }),
+    ...(search?.field && { [search.field]: search.value }),
     startDate: dateRange?.[0]?.startOf('day').toISOString(),
     endDate: dateRange?.[1]?.endOf('day').toISOString(),
     limit: pageSize,
     offset: (page - 1) * pageSize,
   };
-  // 每次请求都会在服务端写一条操作日志，所以只在条件变化或手动刷新时查询
+  // 每次请求都会在服务端写一条操作日志，所以停留在页面时只在条件变化或
+  // 手动刷新时查询；离开后重新进入、缓存已过期时会再查一次
   const { data, isError, isFetching, isPlaceholderData, refetch } = useQuery({
     queryKey: adminKeys.cliTraces(filter),
     queryFn: () => adminApi.listCliTraces(filter),
+    enabled: !invalidSearch,
     placeholderData: keepPreviousData,
     staleTime: Number.POSITIVE_INFINITY,
     refetchOnReconnect: false,
     refetchOnWindowFocus: false,
   });
-  const total = data?.count ?? 0;
-  usePageClamp(tableState, total, data !== undefined && !isPlaceholderData);
+  // 条件无效或请求失败时不留着上一组条件的结果，免得当成这一组的
+  const result = invalidSearch || isError ? undefined : data;
+  const total = result?.count ?? 0;
+  usePageClamp(tableState, total, result !== undefined && !isPlaceholderData);
 
   const submitSearch = (nextField: SearchField, input: string) => {
     const value = normalizeSearch(nextField, input);
@@ -267,7 +276,7 @@ export const Component = () => {
             />
             <Input.Search
               // 地址栏里的条件变了（后退、从详情筛选）就重置输入框
-              key={`${search?.field}:${search?.value}`}
+              key={searchKey}
               className="w-full md:w-96"
               defaultValue={search?.value}
               placeholder={t('admin_cli_traces.search_placeholder')}
@@ -289,24 +298,28 @@ export const Component = () => {
             />
             <Button
               icon={<ReloadOutlined />}
+              disabled={invalidSearch}
               loading={isFetching}
               onClick={() => void refetch()}
             >
               {t('admin_cli_traces.refresh')}
             </Button>
           </div>
-          {isError && (
+          {(invalidSearch || isError) && (
             <Alert
               type="error"
               showIcon
-              title={t('admin_cli_traces.load_failed')}
+              title={
+                invalidSearch
+                  ? t('admin_cli_traces.invalid_search')
+                  : t('admin_cli_traces.load_failed')
+              }
             />
           )}
         </div>
 
         <Table
-          // 失败时不留着上一组条件的结果，免得当成这一组的
-          dataSource={isError ? [] : (data?.data ?? [])}
+          dataSource={result?.data ?? []}
           columns={columns}
           rowKey="id"
           loading={isFetching}

@@ -6,6 +6,7 @@ import {
   formatSystem,
   isValidSearch,
   normalizeSearch,
+  parseSearch,
 } from './admin-cli-traces.logic';
 
 const UUID = '11111111-2222-4333-8444-555555555555';
@@ -19,10 +20,27 @@ describe('isValidSearch', () => {
   });
 
   test('IP 支持 v4 和 v6', () => {
-    for (const value of ['203.0.113.7', '2409:8a00::1', '::ffff:1.2.3.4']) {
+    for (const value of [
+      '203.0.113.7',
+      '2409:8a00::1',
+      '::',
+      '::ffff:1.2.3.4',
+    ]) {
       expect(isValidSearch('ip', value)).toBe(true);
     }
-    for (const value of ['203.0.113', 'my-mac', UUID, '']) {
+    for (const value of [
+      '203.0.113',
+      '999.999.999.999',
+      '203.0.113.256',
+      'abc:def',
+      '1::2::3',
+      '1:2:3:4:5:6:7:8:9',
+      '::ffff:1.2.3.999',
+      '::1]/x[',
+      'my-mac',
+      UUID,
+      '',
+    ]) {
       expect(isValidSearch('ip', value)).toBe(false);
     }
   });
@@ -37,6 +55,29 @@ describe('isValidSearch', () => {
 test('normalizeSearch 去空格并转小写', () => {
   expect(normalizeSearch('ip', ' 2409:8A00::1 ')).toBe('2409:8a00::1');
   expect(normalizeSearch('userId', ' 42 ')).toBe('42');
+});
+
+describe('parseSearch', () => {
+  const parse = (query: string) => parseSearch(new URLSearchParams(query));
+
+  test('没有值就是没有条件', () => {
+    expect(parse('')).toBeUndefined();
+    expect(parse('field=ip&value=')).toBeUndefined();
+  });
+
+  test('有效条件会归一化', () => {
+    expect(parse('field=ip&value=2409:8A00::1')).toEqual({
+      field: 'ip',
+      value: '2409:8a00::1',
+      valid: true,
+    });
+  });
+
+  test('看不懂的条件标成无效，不会当成没有条件', () => {
+    expect(parse('field=userId&value=abc')?.valid).toBe(false);
+    expect(parse('field=hostname&value=x')?.valid).toBe(false);
+    expect(parse('value=42')?.valid).toBe(false);
+  });
 });
 
 describe('展示', () => {
