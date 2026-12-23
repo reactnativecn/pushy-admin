@@ -391,3 +391,39 @@ export interface AppTransfer {
   expiresAt: string;
   createdAt: string;
 }
+
+export type CliTraceDirectStatus =
+  'not_needed' | 'pending' | 'ok' | 'failed' | 'unsupported';
+
+/** One pushy CLI command in the security audit (GET /admin/cli-traces) */
+export interface AdminCliTrace {
+  id: number;
+  invocationId: string;
+  userId: number;
+  actorId: number;
+  apiTokenId: number | null;
+  command: string;
+  deviceId: string;
+  ip: string;
+  region: string;
+  directStatus: CliTraceDirectStatus;
+  directIp: string;
+  directRegion: string;
+  environment: {
+    os?: string;
+    osRelease?: string;
+    ci?: { provider?: string; jobId?: string };
+  };
+  /** null when the server can no longer decrypt it */
+  identity: {
+    username?: string;
+    hostname?: string;
+    lanIps?: string[];
+    ciActor?: string;
+  } | null;
+  /** empty until the command has reported its end */
+  outcome: 'success' | 'failure' | 'interrupted' | '';
+  appId: number | null;
+  createdAt: string;
+  finishedAt: string | null;
+}

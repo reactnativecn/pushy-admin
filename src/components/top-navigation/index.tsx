@@ -210,6 +210,14 @@ export default function TopNavigation({
                       ),
                     },
                     {
+                      key: 'admin-cli-traces',
+                      label: (
+                        <Link to={rootRouterPath.adminCliTraces}>
+                          {t('nav.cli_traces')}
+                        </Link>
+                      ),
+                    },
+                    {
                       key: 'admin-custom-orders',
                       label: (
                         <Link to={rootRouterPath.adminCustomOrders}>
