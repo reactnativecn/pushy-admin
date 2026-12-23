@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Button, Form, Input, message } from 'antd';
-import { useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { registerSmsCooldownStorageKey } from '@/constants/local-storage';
 import {
@@ -9,12 +9,24 @@ import {
   type RegisterFormValues,
   shouldCooldownAfterError,
 } from '@/pages/register.logic';
+import {
+  type CaptchaConfig,
+  type CaptchaSession,
+  createCaptchaSession,
+} from '@/services/aliyun-captcha';
 import { api } from '@/services/api';
 import { useLocalStorageCooldown } from '@/utils/hooks';
 
+const CAPTCHA_ELEMENT_ID = 'register-captcha';
+const CAPTCHA_BUTTON_ID = 'register-captcha-button';
+
 /** 注册表单里的手机号与短信验证码，只在服务端要求验证手机号时渲染。 */
-export function RegisterPhoneFields() {
-  const { t } = useTranslation();
+export function RegisterPhoneFields({
+  captcha,
+}: {
+  captcha: CaptchaConfig | null;
+}) {
+  const { t, i18n } = useTranslation();
   const form = Form.useFormInstance<RegisterFormValues>();
   // 只存发送时间，不存手机号
   const { isCoolingDown, remainingSeconds, startCooldown } =
@@ -36,20 +48,73 @@ export function RegisterPhoneFields() {
     },
   });
 
-  // 校验是异步的，按钮进入 loading 之前的连点靠它挡住
-  const sending = useRef(false);
-  const sendCode = async () => {
-    if (sending.current) {
+  const session = useRef<CaptchaSession | null>(null);
+  const language = i18n.language?.startsWith('en') ? 'en' : 'cn';
+  useEffect(() => {
+    if (!captcha) {
       return;
     }
-    sending.current = true;
+    const current = createCaptchaSession({
+      config: captcha,
+      language,
+      element: `#${CAPTCHA_ELEMENT_ID}`,
+      button: `#${CAPTCHA_BUTTON_ID}`,
+    });
+    session.current = current;
+    // 进页面就准备好，点按钮时不用等；失败了点按钮时会重试
+    current.prepare().catch(() => {});
+    return () => {
+      current.dispose();
+      session.current = null;
+    };
+  }, [captcha, language]);
+
+  const [preparing, setPreparing] = useState(false);
+  // 弹窗打开前的连点靠它挡住；弹窗打开后放开，万一弹窗没出来还能再点
+  const opening = useRef(false);
+  const passCaptcha = async () => {
     try {
-      const { email, phone } = await form.validateFields(['email', 'phone']);
-      await mutateAsync({ email, phone: normalizePhone(phone) ?? '' });
+      const current = session.current;
+      if (!current) {
+        throw Error('captcha is not configured');
+      }
+      setPreparing(true);
+      await current.prepare().finally(() => setPreparing(false));
+      return await current.verify();
     } catch {
-      // 校验错误显示在字段下方，请求错误已经提示过
+      message.error(t('register.captcha_load_failed'));
+      return null;
     }
-    sending.current = false;
+  };
+  const sendCode = async () => {
+    if (opening.current) {
+      return;
+    }
+    opening.current = true;
+    let passed: Promise<string | null>;
+    let values: RegisterFormValues;
+    try {
+      values = await form.validateFields(['email', 'phone']);
+      passed = passCaptcha();
+    } catch {
+      // 校验错误显示在字段下方
+      return;
+    } finally {
+      opening.current = false;
+    }
+    const captchaVerifyParam = await passed;
+    if (captchaVerifyParam === null) {
+      return;
+    }
+    try {
+      await mutateAsync({
+        email: values.email,
+        phone: normalizePhone(values.phone) ?? '',
+        captchaVerifyParam,
+      });
+    } catch {
+      // 请求错误已经提示过
+    }
   };
 
   // 失焦才校验，所以重新输入时要先去掉上次的错误
@@ -103,7 +168,7 @@ export function RegisterPhoneFields() {
           className="min-w-36"
           size="large"
           onClick={sendCode}
-          loading={isPending}
+          loading={preparing || isPending}
           disabled={isCoolingDown}
         >
           {isCoolingDown
@@ -111,6 +176,9 @@ export function RegisterPhoneFields() {
             : t('register.sms_code_button')}
         </Button>
       </div>
+      {/* 验证码 SDK 要求页面上有这两个元素；弹窗由代码打开，按钮不给用户点 */}
+      <div id={CAPTCHA_ELEMENT_ID} />
+      <div id={CAPTCHA_BUTTON_ID} hidden />
     </>
   );
 }

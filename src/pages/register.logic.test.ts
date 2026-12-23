@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test';
 import { RequestError } from '@/services/response';
 import {
   buildRegisterParams,
-  loadPhoneRequired,
+  loadRegisterOptions,
   normalizePhone,
   normalizeSmsCode,
   shouldCooldownAfterError,
@@ -42,33 +42,46 @@ test('normalizeSmsCode keeps at most six digits', () => {
   expect(normalizeSmsCode(undefined)).toBe('');
 });
 
-describe('loadPhoneRequired', () => {
+describe('loadRegisterOptions', () => {
+  const captcha = { region: 'cn', prefix: 'prefix', sceneId: 'scene' };
+  const off = { phoneRequired: false, captcha: null };
+
   test('follows the server', async () => {
-    expect(await loadPhoneRequired(async () => ({ phoneRequired: true }))).toBe(
-      true,
-    );
+    const required = { phoneRequired: true, captcha };
+    expect(await loadRegisterOptions(async () => required)).toEqual(required);
     expect(
-      await loadPhoneRequired(async () => ({ phoneRequired: false })),
-    ).toBe(false);
+      await loadRegisterOptions(async () => ({ phoneRequired: false })),
+    ).toEqual(off);
   });
 
-  test('falls back to false on 404, network failure or an odd body', async () => {
+  test('drops an incomplete captcha', async () => {
+    expect(
+      await loadRegisterOptions(async () => ({
+        phoneRequired: true,
+        captcha: { ...captcha, sceneId: '' },
+      })),
+    ).toEqual({ phoneRequired: true, captcha: null });
+  });
+
+  test('falls back to off on 404, network failure or an odd body', async () => {
     const failures = [new RequestError('Not Found', 404), new TypeError('x')];
     for (const error of failures) {
       expect(
-        await loadPhoneRequired(async () => {
+        await loadRegisterOptions(async () => {
           throw error;
         }),
-      ).toBe(false);
+      ).toEqual(off);
     }
-    expect(await loadPhoneRequired(async () => ({}))).toBe(false);
+    expect(await loadRegisterOptions(async () => ({}))).toEqual(off);
     expect(
-      await loadPhoneRequired(async () => ({ phoneRequired: 'true' })),
-    ).toBe(false);
+      await loadRegisterOptions(async () => ({ phoneRequired: 'true' })),
+    ).toEqual(off);
   });
 
-  test('falls back to false when the server never answers', async () => {
-    expect(await loadPhoneRequired(() => new Promise(() => {}), 5)).toBe(false);
+  test('falls back to off when the server never answers', async () => {
+    expect(await loadRegisterOptions(() => new Promise(() => {}), 5)).toEqual(
+      off,
+    );
   });
 });
 

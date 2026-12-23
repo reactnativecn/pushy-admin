@@ -274,14 +274,17 @@ export const api = {
     request('post', '/user/resetpwd/sendmail', params),
   // 服务端可能还没有这个接口，读不到时由调用方回退，不弹错误提示
   registerOptions: () =>
-    request<{ phoneRequired?: boolean }>(
+    request<{ phoneRequired?: boolean; captcha?: unknown }>(
       'get',
       '/user/register/options',
       undefined,
       { suppressErrorToast: true },
     ),
-  sendRegisterSmsCode: (params: { email: string; phone: string }) =>
-    request('post', '/user/register/sms-code', params),
+  sendRegisterSmsCode: (params: {
+    email: string;
+    phone: string;
+    captchaVerifyParam: string;
+  }) => request('post', '/user/register/sms-code', params),
   register: (params: { [key: string]: string }) =>
     request('post', '/user/register', params),
   resetPwd: (params: { token: string; newPwd: string }) =>

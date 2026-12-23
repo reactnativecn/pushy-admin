@@ -53,7 +53,7 @@ export const mcpTokenKeys = {
 };
 
 export const registerKeys = {
-  phoneRequired: () => ['registerPhoneRequired'] as const,
+  options: () => ['registerOptions'] as const,
 };
 
 export const activateKeys = {

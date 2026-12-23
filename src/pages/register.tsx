@@ -7,7 +7,7 @@ import { AuthFormShell } from '@/pages/auth/auth-form-shell';
 import { RegisterPhoneFields } from '@/pages/auth/register-phone-fields';
 import {
   buildRegisterParams,
-  loadPhoneRequired,
+  loadRegisterOptions,
   type RegisterFormValues,
 } from '@/pages/register.logic';
 import { rootRouterPath, router } from '@/router';
@@ -21,13 +21,14 @@ const Register = () => {
   const [loading, setLoading] = useState<boolean>(false);
 
   // 每次进入页面读一次，填写途中不重读，免得字段中途出现或消失
-  const { data: phoneRequired = false, isPending: optionsPending } = useQuery({
-    queryKey: registerKeys.phoneRequired(),
-    queryFn: () => loadPhoneRequired(api.registerOptions),
+  const { data: options, isPending: optionsPending } = useQuery({
+    queryKey: registerKeys.options(),
+    queryFn: () => loadRegisterOptions(api.registerOptions),
     networkMode: 'always',
     staleTime: Number.POSITIVE_INFINITY,
     gcTime: 0,
   });
+  const phoneRequired = options?.phoneRequired ?? false;
 
   async function submit(values: RegisterFormValues) {
     setLoading(true);
@@ -74,7 +75,9 @@ const Register = () => {
             required
           />
         </Form.Item>
-        {phoneRequired && <RegisterPhoneFields />}
+        {phoneRequired && (
+          <RegisterPhoneFields captcha={options?.captcha ?? null} />
+        )}
         <Form.Item>
           <Button
             type="primary"

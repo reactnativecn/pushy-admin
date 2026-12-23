@@ -3,6 +3,8 @@
  * 与页面组件分开是为了能在没有 antd/路由的环境下单测。
  */
 
+import type { CaptchaConfig } from '@/services/aliyun-captcha';
+
 export interface RegisterFormValues {
   name: string;
   email: string;
@@ -31,14 +33,25 @@ export function normalizePhone(raw: string | undefined): string | null {
 export const normalizeSmsCode = (raw: string | undefined) =>
   (raw ?? '').replace(/\D/g, '').slice(0, 6);
 
+export interface RegisterOptions {
+  phoneRequired: boolean;
+  /** 发短信前的人机验证；需要手机号却没有它时发不了短信 */
+  captcha: CaptchaConfig | null;
+}
+
+function parseCaptcha(raw: unknown): CaptchaConfig | null {
+  const { region, prefix, sceneId } = (raw ?? {}) as Partial<CaptchaConfig>;
+  return region && prefix && sceneId ? { region, prefix, sceneId } : null;
+}
+
 /**
  * 注册是否需要手机号。服务端还没有这个接口、读取失败或超时都按不需要处理：
  * 真需要时服务端会拒绝并说明原因，而注册页不能因为读不到配置就用不了。
  */
-export async function loadPhoneRequired(
-  fetchOptions: () => Promise<{ phoneRequired?: unknown }>,
+export async function loadRegisterOptions(
+  fetchOptions: () => Promise<{ phoneRequired?: unknown; captcha?: unknown }>,
   timeoutMs = REGISTER_OPTIONS_TIMEOUT_MS,
-): Promise<boolean> {
+): Promise<RegisterOptions> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     const options = await Promise.race([
@@ -50,9 +63,12 @@ export async function loadPhoneRequired(
         );
       }),
     ]);
-    return options?.phoneRequired === true;
+    return {
+      phoneRequired: options?.phoneRequired === true,
+      captcha: parseCaptcha(options?.captcha),
+    };
   } catch {
-    return false;
+    return { phoneRequired: false, captcha: null };
   } finally {
     clearTimeout(timer);
   }

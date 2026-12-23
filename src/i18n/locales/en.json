@@ -26,6 +26,7 @@
     "phone_placeholder": "Mobile number",
     "phone_hint": "Used for sign-up verification and account security. Mainland China mobile numbers only.",
     "phone_invalid": "Enter a valid mainland China mobile number",
+    "captcha_load_failed": "The human check failed to load. Check your network or turn off ad blocking, then try again.",
     "sms_code_placeholder": "SMS code",
     "sms_code_invalid": "Enter the 6-digit code",
     "sms_code_button": "Get code",
