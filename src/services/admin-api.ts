@@ -1,6 +1,7 @@
 import type { ConfigSchemaResult } from '@/pages/admin-config.logic';
 import type {
   AdminApp,
+  AdminCliTrace,
   AdminEmailDomain,
   AdminUser,
   AdminVersion,
@@ -356,6 +357,25 @@ export const adminApi = {
     return request<{ data: AdminUser[]; count: number }>(
       'get',
       query ? `/admin/users?${query}` : '/admin/users',
+    );
+  },
+  listCliTraces: (params: {
+    userId?: string;
+    ip?: string;
+    deviceId?: string;
+    invocationId?: string;
+    startDate?: string;
+    endDate?: string;
+    limit: number;
+    offset: number;
+  }) => {
+    const queryParams = new URLSearchParams();
+    for (const [key, value] of Object.entries(params)) {
+      if (value !== undefined) queryParams.set(key, String(value));
+    }
+    return request<{ data: AdminCliTrace[]; count: number }>(
+      'get',
+      `/admin/cli-traces?${queryParams}`,
     );
   },
   listEmailDomains: (params: {

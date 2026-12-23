@@ -1,0 +1,67 @@
+import { describe, expect, test } from 'bun:test';
+import type { AdminCliTrace } from '@/types';
+import {
+  formatAddress,
+  formatCi,
+  formatSystem,
+  isValidSearch,
+  normalizeSearch,
+} from './admin-cli-traces.logic';
+
+const UUID = '11111111-2222-4333-8444-555555555555';
+
+describe('isValidSearch', () => {
+  test('用户 ID 必须是正整数', () => {
+    expect(isValidSearch('userId', '42')).toBe(true);
+    for (const value of ['0', '-1', '1.5', 'a@b.c', '']) {
+      expect(isValidSearch('userId', value)).toBe(false);
+    }
+  });
+
+  test('IP 支持 v4 和 v6', () => {
+    for (const value of ['203.0.113.7', '2409:8a00::1', '::ffff:1.2.3.4']) {
+      expect(isValidSearch('ip', value)).toBe(true);
+    }
+    for (const value of ['203.0.113', 'my-mac', UUID, '']) {
+      expect(isValidSearch('ip', value)).toBe(false);
+    }
+  });
+
+  test('设备标识和调用编号必须是 UUID', () => {
+    expect(isValidSearch('deviceId', UUID)).toBe(true);
+    expect(isValidSearch('invocationId', UUID.toUpperCase())).toBe(true);
+    expect(isValidSearch('deviceId', UUID.slice(1))).toBe(false);
+  });
+});
+
+test('normalizeSearch 去空格并转小写', () => {
+  expect(normalizeSearch('ip', ' 2409:8A00::1 ')).toBe('2409:8a00::1');
+  expect(normalizeSearch('userId', ' 42 ')).toBe('42');
+});
+
+describe('展示', () => {
+  const trace = (patch: Partial<AdminCliTrace>) =>
+    ({ environment: {}, identity: null, ...patch }) as AdminCliTrace;
+
+  test('缺失的字段显示为 -', () => {
+    expect(formatAddress('', '')).toBe('-');
+    expect(formatSystem({})).toBe('-');
+    expect(formatCi(trace({}))).toBe('-');
+  });
+
+  test('拼接已有的字段', () => {
+    expect(formatAddress('203.0.113.7', '')).toBe('203.0.113.7');
+    expect(formatAddress('203.0.113.7', 'CN')).toBe('203.0.113.7 (CN)');
+    expect(formatSystem({ os: 'darwin', osRelease: '27.3.0' })).toBe(
+      'darwin 27.3.0',
+    );
+    expect(
+      formatCi(
+        trace({
+          environment: { ci: { provider: 'github', jobId: '9' } },
+          identity: { ciActor: 'octocat' },
+        }),
+      ),
+    ).toBe('github · 9 · octocat');
+  });
+});
