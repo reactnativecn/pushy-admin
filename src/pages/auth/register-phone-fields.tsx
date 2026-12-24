@@ -51,8 +51,10 @@ export function RegisterPhoneFields({
 
   const session = useRef<CaptchaSession | null>(null);
   const language = i18n.language?.startsWith('en') ? 'en' : 'cn';
+  // 脚本一加载就会采集设备信息，所以要等用户同意协议
+  const agreed = Form.useWatch('agreed', form) === true;
   useEffect(() => {
-    if (!captcha) {
+    if (!captcha || !agreed) {
       return;
     }
     const current = createCaptchaSession({
@@ -62,13 +64,13 @@ export function RegisterPhoneFields({
       button: `#${CAPTCHA_BUTTON_ID}`,
     });
     session.current = current;
-    // 进页面就准备好，点按钮时不用等；失败了点按钮时会重试
+    // 同意后就准备好，点按钮时不用等；失败了点按钮时会重试
     current.prepare().catch(() => {});
     return () => {
       current.dispose();
       session.current = null;
     };
-  }, [captcha, language]);
+  }, [captcha, language, agreed]);
 
   const [preparing, setPreparing] = useState(false);
   // 弹窗打开前的连点靠它挡住；弹窗打开后放开，万一弹窗没出来还能再点
@@ -95,7 +97,7 @@ export function RegisterPhoneFields({
     let passed: Promise<string | null>;
     let values: RegisterFormValues;
     try {
-      values = await form.validateFields(['email', 'phone']);
+      values = await form.validateFields(['email', 'phone', 'agreed']);
       passed = passCaptcha();
     } catch {
       // 校验错误显示在字段下方

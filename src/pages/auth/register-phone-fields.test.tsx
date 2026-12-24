@@ -7,7 +7,7 @@ import {
   render,
   waitFor,
 } from '@testing-library/react';
-import { Form, Input } from 'antd';
+import { Checkbox, Form, Input } from 'antd';
 import { api } from '@/services/api';
 import { RequestError } from '@/services/response';
 import { RegisterPhoneFields } from './register-phone-fields';
@@ -20,12 +20,15 @@ const captcha = { region: 'cn', prefix: 'prefix', sceneId: 'scene' };
 // 弹窗一打开就给出结果；null 表示用户关掉了弹窗
 let answer: string | null;
 let popups: number;
+let inits: number;
 
 beforeEach(() => {
   window.localStorage.clear();
   answer = 'param';
   popups = 0;
-  window.initAliyunCaptcha = (options) =>
+  inits = 0;
+  window.initAliyunCaptcha = (options) => {
+    inits += 1;
     options.getInstance({
       show: () => {
         popups += 1;
@@ -37,6 +40,7 @@ beforeEach(() => {
       },
       hide: () => {},
     });
+  };
 });
 
 afterEach(() => {
@@ -49,12 +53,13 @@ function setup(
   send: (params: Record<string, string>) => Promise<unknown>,
   phone = '+86 138-0013-8000',
   config: typeof captcha | null = captcha,
+  agreed = true,
 ) {
   const sendMock = mock(send);
   mockedApi.sendRegisterSmsCode = sendMock;
   const { container, unmount } = render(
     <QueryClientProvider client={new QueryClient()}>
-      <Form initialValues={{ email: 'dev@example.com', phone }}>
+      <Form initialValues={{ email: 'dev@example.com', phone, agreed }}>
         <Form.Item name="name" rules={[{ required: true }]}>
           <Input />
         </Form.Item>
@@ -62,6 +67,18 @@ function setup(
           <Input />
         </Form.Item>
         <RegisterPhoneFields captcha={config} />
+        <Form.Item
+          name="agreed"
+          valuePropName="checked"
+          rules={[
+            {
+              validator: (_, value) =>
+                value ? Promise.resolve() : Promise.reject(Error('agree')),
+            },
+          ]}
+        >
+          <Checkbox />
+        </Form.Item>
       </Form>
     </QueryClientProvider>,
   );
@@ -112,6 +129,28 @@ test('does not send unless the captcha is passed', async () => {
   expect(sendMock).not.toHaveBeenCalled();
   // 关掉弹窗后可以再来一次
   answer = 'param';
+  fireEvent.click(button);
+  await settle();
+  expect(sendMock).toHaveBeenCalledTimes(1);
+});
+
+test('loads the captcha only after the agreement is accepted', async () => {
+  const { button, container, sendMock } = setup(
+    async () => ({}),
+    undefined,
+    captcha,
+    false,
+  );
+  fireEvent.click(button);
+  await settle();
+  expect(inits).toBe(0);
+  expect(sendMock).not.toHaveBeenCalled();
+  expect(container.querySelectorAll('.ant-form-item-has-error').length).toBe(1);
+  fireEvent.click(
+    container.querySelector('input[type="checkbox"]') as HTMLInputElement,
+  );
+  await settle();
+  expect(inits).toBe(1);
   fireEvent.click(button);
   await settle();
   expect(sendMock).toHaveBeenCalledTimes(1);
