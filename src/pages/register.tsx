@@ -1,20 +1,25 @@
 import { useQuery } from '@tanstack/react-query';
 import { Button, Checkbox, Form, Input } from 'antd';
+import { md5 } from 'hash-wasm';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AGREEMENT_URL } from '@/constants/links';
 import { AuthFormShell } from '@/pages/auth/auth-form-shell';
-import { RegisterPhoneFields } from '@/pages/auth/register-phone-fields';
+import { RegisterCodeFields } from '@/pages/auth/register-code-fields';
 import {
   buildRegisterParams,
   loadRegisterOptions,
   type RegisterFormValues,
 } from '@/pages/register.logic';
-import { rootRouterPath, router } from '@/router';
+import { rootRouterPath } from '@/router';
 import { api } from '@/services/api';
-import { setUserEmail } from '@/services/auth';
+import { startRegisteredSession } from '@/services/auth';
 import { notifyError } from '@/utils/notify-error';
+import {
+  confirmPasswordRule,
+  passwordFormatRule,
+} from '@/utils/password-rules';
 import { registerKeys } from '@/utils/query-keys';
 
 const Register = () => {
@@ -34,11 +39,12 @@ const Register = () => {
   async function submit(values: RegisterFormValues) {
     setLoading(true);
     try {
-      await api.register(buildRegisterParams(values, phoneRequired));
-      setUserEmail(values.email ?? '');
-      router.navigate(rootRouterPath.welcome);
+      const { token } = await api.register(
+        buildRegisterParams(values, await md5(values.pwd), phoneRequired),
+      );
+      startRegisteredSession(token);
     } catch (error) {
-      notifyError(error, t('register.email_exists'));
+      notifyError(error);
     }
     setLoading(false);
   }
@@ -53,31 +59,45 @@ const Register = () => {
             required
           />
         </Form.Item>
+        <RegisterCodeFields
+          captcha={options?.captcha ?? null}
+          phoneRequired={phoneRequired}
+        />
         <Form.Item
-          name="email"
+          hasFeedback
+          name="pwd"
           validateTrigger="onBlur"
-          rules={
-            phoneRequired
-              ? [
-                  {
-                    required: true,
-                    type: 'email',
-                    message: t('register.email_invalid'),
-                  },
-                ]
-              : undefined
-          }
+          rules={[passwordFormatRule(t('register.password_rules'))]}
         >
           <Input
-            placeholder={t('register.email_placeholder')}
+            type="password"
+            placeholder={t('register.password_placeholder')}
             size="large"
-            type="email"
+            autoComplete="new-password"
             required
           />
         </Form.Item>
-        {phoneRequired && (
-          <RegisterPhoneFields captcha={options?.captcha ?? null} />
-        )}
+        <Form.Item
+          hasFeedback
+          name="pwd2"
+          dependencies={['pwd']}
+          validateTrigger="onBlur"
+          rules={[
+            confirmPasswordRule({
+              field: 'pwd',
+              message: t('register.password_mismatch'),
+              allowEmpty: true,
+            }),
+          ]}
+        >
+          <Input
+            type="password"
+            placeholder={t('register.confirm_password_placeholder')}
+            size="large"
+            autoComplete="new-password"
+            required
+          />
+        </Form.Item>
         {/* 获取验证码前就要同意协议，所以放在按钮上方 */}
         <Form.Item
           name="agreed"

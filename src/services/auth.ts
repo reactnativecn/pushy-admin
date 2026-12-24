@@ -52,6 +52,14 @@ export async function login(email: string, password: string) {
   }
 }
 
+/** 注册成功即登录：服务端返回的会话直接生效，不用再输一次密码。 */
+export function startRegisteredSession(token: string) {
+  clearWorkspace();
+  setToken(token);
+  message.success(i18n.t('register.success'));
+  router.navigate(rootRouterPath.home);
+}
+
 export function logout() {
   const currentPath = router.state.location.pathname;
   if (usesCookieSession()) {

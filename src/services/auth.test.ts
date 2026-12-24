@@ -83,7 +83,13 @@ mock.module('@/components/main-layout', () => ({
 }));
 
 // Now import the functions to test
-import { getUserEmail, login, logout, setUserEmail } from './auth';
+import {
+  getUserEmail,
+  login,
+  logout,
+  setUserEmail,
+  startRegisteredSession,
+} from './auth';
 
 // 会话读写只观察调用，不真的写存储
 const setToken = spyOn(session, 'setToken').mockImplementation(() => {});
@@ -144,6 +150,12 @@ describe('auth.ts runtime test', () => {
   it('should get and set user email', () => {
     setUserEmail('test@email.com');
     expect(getUserEmail()).toBe('test@email.com');
+  });
+
+  it('should be logged in right after registering', () => {
+    startRegisteredSession('new-token');
+    expect(setToken).toHaveBeenCalledWith('new-token');
+    expect(mockNavigate).toHaveBeenCalledWith('/');
   });
 
   describe('login', () => {

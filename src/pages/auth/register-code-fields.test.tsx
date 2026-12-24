@@ -10,10 +10,14 @@ import {
 import { Checkbox, Form, Input } from 'antd';
 import { api } from '@/services/api';
 import { RequestError } from '@/services/response';
-import { RegisterPhoneFields } from './register-phone-fields';
+import { RegisterCodeFields } from './register-code-fields';
 
 const mockedApi = api as unknown as Record<string, unknown>;
-const originalSend = mockedApi.sendRegisterSmsCode;
+const originalSms = mockedApi.sendRegisterSmsCode;
+const originalEmail = mockedApi.sendRegisterEmailCode;
+const unexpectedSend = async () => {
+  throw Error('sent the wrong kind of code');
+};
 
 const captcha = { region: 'cn', prefix: 'prefix', sceneId: 'scene' };
 
@@ -45,7 +49,8 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
-  mockedApi.sendRegisterSmsCode = originalSend;
+  mockedApi.sendRegisterSmsCode = originalSms;
+  mockedApi.sendRegisterEmailCode = originalEmail;
   window.initAliyunCaptcha = undefined;
 });
 
@@ -54,19 +59,28 @@ function setup(
   phone = '+86 138-0013-8000',
   config: typeof captcha | null = captcha,
   agreed = true,
+  kind: 'sms' | 'email' = 'sms',
 ) {
   const sendMock = mock(send);
-  mockedApi.sendRegisterSmsCode = sendMock;
+  mockedApi.sendRegisterSmsCode = kind === 'sms' ? sendMock : unexpectedSend;
+  mockedApi.sendRegisterEmailCode =
+    kind === 'email' ? sendMock : unexpectedSend;
+  return { ...renderFields(phone, config, agreed, kind === 'sms'), sendMock };
+}
+
+function renderFields(
+  phone: string,
+  config: typeof captcha | null,
+  agreed: boolean,
+  phoneRequired: boolean,
+) {
   const { container, unmount } = render(
     <QueryClientProvider client={new QueryClient()}>
       <Form initialValues={{ email: 'dev@example.com', phone, agreed }}>
         <Form.Item name="name" rules={[{ required: true }]}>
           <Input />
         </Form.Item>
-        <Form.Item name="email">
-          <Input />
-        </Form.Item>
-        <RegisterPhoneFields captcha={config} />
+        <RegisterCodeFields captcha={config} phoneRequired={phoneRequired} />
         <Form.Item
           name="agreed"
           valuePropName="checked"
@@ -82,8 +96,11 @@ function setup(
       </Form>
     </QueryClientProvider>,
   );
-  const button = container.querySelector('button') as HTMLButtonElement;
-  return { button, container, sendMock, unmount };
+  // 邮箱的按钮在前，短信的在后
+  const button = [...container.querySelectorAll('button')].at(
+    -1,
+  ) as HTMLButtonElement;
+  return { button, container, unmount };
 }
 
 const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
@@ -196,6 +213,57 @@ test('does not send when the captcha is not configured', async () => {
   expect(button.disabled).toBe(false);
 });
 
+test('mails a code after the captcha, without asking for a phone', async () => {
+  let sent: unknown;
+  const { button, container } = setup(
+    async (params) => {
+      sent = params;
+      return {};
+    },
+    undefined,
+    captcha,
+    true,
+    'email',
+  );
+  expect(container.querySelector('input[type="tel"]')).toBeNull();
+  fireEvent.click(button);
+  await waitFor(() => expect(button.disabled).toBe(true));
+  expect(popups).toBe(1);
+  expect(sent).toEqual({
+    email: 'dev@example.com',
+    captchaVerifyParam: 'param',
+  });
+  expect(JSON.stringify({ ...window.localStorage })).not.toContain('dev@');
+});
+
+test('mails a code without a captcha when none is configured', async () => {
+  const { button, sendMock } = setup(
+    async () => ({}),
+    undefined,
+    null,
+    true,
+    'email',
+  );
+  fireEvent.click(button);
+  await waitFor(() => expect(sendMock).toHaveBeenCalledTimes(1));
+  expect(popups).toBe(0);
+});
+
+test('accepting the agreement resumes the code that was asked for', async () => {
+  const { button, sendMock } = setup(
+    async () => ({}),
+    undefined,
+    captcha,
+    false,
+    'email',
+  );
+  fireEvent.click(button);
+  await settle();
+  expect(sendMock).not.toHaveBeenCalled();
+  fireEvent.click(modalButton('primary'));
+  await waitFor(() => expect(sendMock).toHaveBeenCalledTimes(1));
+});
+
 test('a failure leaves the button usable', async () => {
   const { button, sendMock } = setup(async () => {
     throw new RequestError('unavailable', 503);
@@ -238,4 +306,96 @@ test('unmounting clears the countdown timer', () => {
     window.setInterval = setInterval;
     window.clearInterval = clearInterval;
   }
+});
+
+/** 两种验证码都能发的表单，记录每次提交的参数 */
+function setupBoth(
+  answerFor: (kind: string) => Promise<{ captchaPass?: string }>,
+) {
+  const sent: Record<string, string>[] = [];
+  mockedApi.sendRegisterEmailCode = async (params: Record<string, string>) => {
+    sent.push({ kind: 'email', ...params });
+    return answerFor('email');
+  };
+  mockedApi.sendRegisterSmsCode = async (params: Record<string, string>) => {
+    sent.push({ kind: 'sms', ...params });
+    return answerFor('sms');
+  };
+  const { container } = renderFields('13800138000', captcha, true, true);
+  const [email, sms] = [...container.querySelectorAll('button')] as [
+    HTMLButtonElement,
+    HTMLButtonElement,
+  ];
+  return { container, sent, buttons: { email, sms } };
+}
+
+for (const [first, second] of [
+  ['email', 'sms'],
+  ['sms', 'email'],
+] as const) {
+  test(`one captcha is enough for ${first}, then ${second}`, async () => {
+    const { buttons, sent } = setupBoth(async (kind) =>
+      kind === first ? { captchaPass: 'pass' } : {},
+    );
+    fireEvent.click(buttons[first]);
+    await waitFor(() => expect(buttons[second].disabled).toBe(false));
+    await settle();
+    fireEvent.click(buttons[second]);
+    await waitFor(() => expect(sent.length).toBe(2));
+    expect(popups).toBe(1);
+    expect(sent[0]).toMatchObject({ kind: first, captchaVerifyParam: 'param' });
+    expect(sent[1]).toMatchObject({ kind: second, captchaPass: 'pass' });
+    expect(sent[1]?.captchaVerifyParam).toBeUndefined();
+  });
+}
+
+test('another address needs its own captcha', async () => {
+  const { buttons, container, sent } = setupBoth(async () => ({
+    captchaPass: 'pass',
+  }));
+  fireEvent.click(buttons.email);
+  await settle();
+  fireEvent.change(
+    container.querySelector('input[type="email"]') as HTMLInputElement,
+    { target: { value: 'other@example.com' } },
+  );
+  fireEvent.click(buttons.sms);
+  await waitFor(() => expect(sent.length).toBe(2));
+  expect(popups).toBe(2);
+  expect(sent[1]?.captchaPass).toBeUndefined();
+});
+
+test('a refused pass falls back to the captcha', async () => {
+  let refuse = true;
+  const { buttons, sent } = setupBoth(async (kind) => {
+    if (kind === 'sms' && refuse) {
+      refuse = false;
+      throw new RequestError('expired', 400);
+    }
+    return { captchaPass: 'pass' };
+  });
+  fireEvent.click(buttons.email);
+  await settle();
+  fireEvent.click(buttons.sms);
+  await waitFor(() => expect(sent.length).toBe(2));
+  await settle();
+  fireEvent.click(buttons.sms);
+  await waitFor(() => expect(sent.length).toBe(3));
+  expect(popups).toBe(2);
+  expect(sent[2]).toMatchObject({ captchaVerifyParam: 'param' });
+});
+
+test('the other code waits while one is being sent', async () => {
+  let finish = (_: { captchaPass?: string }) => {};
+  const { buttons } = setupBoth(
+    () =>
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+  );
+  fireEvent.click(buttons.email);
+  await waitFor(() => expect(buttons.sms.disabled).toBe(true));
+  await settle();
+  await act(async () => finish({ captchaPass: 'pass' }));
+  await waitFor(() => expect(buttons.sms.disabled).toBe(false));
 });

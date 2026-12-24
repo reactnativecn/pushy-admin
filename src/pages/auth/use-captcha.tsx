@@ -8,7 +8,7 @@ import {
 } from '@/services/aliyun-captcha';
 
 /**
- * 发短信前的人机验证。脚本一加载就会采集设备信息，所以 enabled 要等用户同意，
+ * 发验证码前的人机验证。脚本一加载就会采集设备信息，所以 enabled 要等用户同意，
  * preload 为 false 时推迟到第一次验证才加载。id 用来生成页面元素的 id，
  * 同一页面上不能重复。返回的 elements 必须渲染出来。
  */

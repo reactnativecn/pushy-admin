@@ -8,6 +8,9 @@ import type { CaptchaConfig } from '@/services/aliyun-captcha';
 export interface RegisterFormValues {
   name: string;
   email: string;
+  emailCode: string;
+  pwd: string;
+  pwd2: string;
   agreed?: boolean;
   phone?: string;
   smsCode?: string;
@@ -30,12 +33,12 @@ export function normalizePhone(raw: string | undefined): string | null {
 }
 
 /** 验证码输入只留数字，粘贴带空格的内容也能用 */
-export const normalizeSmsCode = (raw: string | undefined) =>
+export const normalizeCode = (raw: string | undefined) =>
   (raw ?? '').replace(/\D/g, '').slice(0, 6);
 
 export interface RegisterOptions {
   phoneRequired: boolean;
-  /** 发短信前的人机验证；需要手机号却没有它时发不了短信 */
+  /** 发验证码前的人机验证；服务端没有配置时为 null，这时发不了短信 */
   captcha: CaptchaConfig | null;
 }
 
@@ -74,17 +77,27 @@ export async function loadRegisterOptions(
   }
 }
 
+/** pwdHash 是与登录相同的密码摘要，明文密码不离开页面 */
 export function buildRegisterParams(
-  { agreed: _agreed, phone, smsCode, ...rest }: RegisterFormValues,
+  {
+    agreed: _agreed,
+    pwd: _pwd,
+    pwd2: _pwd2,
+    phone,
+    smsCode,
+    ...profile
+  }: RegisterFormValues,
+  pwdHash: string,
   phoneRequired: boolean,
 ): Record<string, string> {
+  const rest = { ...profile, pwd: pwdHash };
   if (!phoneRequired) {
     return rest;
   }
   return {
     ...rest,
     phone: normalizePhone(phone) ?? '',
-    smsCode: normalizeSmsCode(smsCode),
+    smsCode: normalizeCode(smsCode),
   };
 }
 

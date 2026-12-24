@@ -21,7 +21,6 @@ export const rootRouterPath = {
   deleteAccount: '/delete-account',
   inactivated: '/inactivated',
   login: '/login',
-  welcome: '/welcome',
   register: '/register',
   auditLogs: '/audit-logs',
   realtimeMetrics: '/realtime-metrics',
@@ -80,8 +79,9 @@ export const router = createHashRouter([
         lazy: () => import('./pages/apps'),
       },
       {
+        // 改版前打开的控制台注册完仍会跳到这里
         path: 'welcome',
-        lazy: () => import('./pages/welcome'),
+        loader: () => redirect(rootRouterPath.inactivated),
       },
       {
         path: 'reset-password/:step',

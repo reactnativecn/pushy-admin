@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { bindPhoneSmsCooldownStorageKey } from '@/constants/local-storage';
 import { useCaptcha } from '@/pages/auth/use-captcha';
 import {
+  normalizeCode,
   normalizePhone,
-  normalizeSmsCode,
   shouldCooldownAfterError,
 } from '@/pages/register.logic';
 import { api } from '@/services/api';
@@ -130,13 +130,13 @@ export function BindPhoneForm({
             name="smsCode"
             className="min-w-0 flex-1"
             noStyle
-            normalize={normalizeSmsCode}
+            normalize={normalizeCode}
             validateTrigger="onBlur"
             rules={[
               {
                 required: true,
                 pattern: /^\d{6}$/,
-                message: t('register.sms_code_invalid'),
+                message: t('register.code_invalid'),
               },
             ]}
           >
@@ -149,8 +149,8 @@ export function BindPhoneForm({
             disabled={isCoolingDown}
           >
             {isCoolingDown
-              ? t('register.sms_code_countdown', { seconds: remainingSeconds })
-              : t('register.sms_code_button')}
+              ? t('register.code_countdown', { seconds: remainingSeconds })
+              : t('register.code_button')}
           </Button>
         </div>
       </Form.Item>

@@ -280,13 +280,30 @@ export const api = {
       undefined,
       { suppressErrorToast: true },
     ),
+  // captchaPass 可以代替 captchaVerifyParam 发另一种验证码，只能用一次
+  sendRegisterEmailCode: (params: {
+    email: string;
+    captchaVerifyParam?: string;
+    captchaPass?: string;
+  }) =>
+    request<{ captchaPass?: string }>(
+      'post',
+      '/user/register/email-code',
+      params,
+    ),
   sendRegisterSmsCode: (params: {
     email: string;
     phone: string;
-    captchaVerifyParam: string;
-  }) => request('post', '/user/register/sms-code', params),
+    captchaVerifyParam?: string;
+    captchaPass?: string;
+  }) =>
+    request<{ captchaPass?: string }>(
+      'post',
+      '/user/register/sms-code',
+      params,
+    ),
   register: (params: { [key: string]: string }) =>
-    request('post', '/user/register', params),
+    request<{ token: string }>('post', '/user/register', params),
   resetPwd: (params: { token: string; newPwd: string }) =>
     request('post', '/user/resetpwd/reset', params),
   requestEmailChange: (params: { newEmail: string; pwd: string }) =>

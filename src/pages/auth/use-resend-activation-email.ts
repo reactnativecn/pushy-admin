@@ -10,7 +10,7 @@ import { notifyError } from '@/utils/notify-error';
 
 /**
  * 激活邮件重发：没有待激活邮箱时跳回登录页，发送成功后进入 60 秒冷却。
- * 欢迎页与未激活页共用；提示文案由调用方按各自命名空间传入。
+ * 只服务于改用验证码之前注册、还没激活的账号；提示文案由调用方传入。
  */
 export function useResendActivationEmail({
   sentMessage,

@@ -26,7 +26,6 @@ const MainLayout = () => {
     '/register',
     '/reset-password',
     '/revert-email',
-    '/welcome',
   ].some(
     (path) =>
       location.pathname === path || location.pathname.startsWith(`${path}/`),

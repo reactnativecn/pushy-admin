@@ -3,8 +3,8 @@ import { RequestError } from '@/services/response';
 import {
   buildRegisterParams,
   loadRegisterOptions,
+  normalizeCode,
   normalizePhone,
-  normalizeSmsCode,
   shouldCooldownAfterError,
 } from './register.logic';
 
@@ -36,10 +36,10 @@ describe('normalizePhone', () => {
   });
 });
 
-test('normalizeSmsCode keeps at most six digits', () => {
-  expect(normalizeSmsCode(' 135 790 ')).toBe('135790');
-  expect(normalizeSmsCode('1357901')).toBe('135790');
-  expect(normalizeSmsCode(undefined)).toBe('');
+test('normalizeCode keeps at most six digits', () => {
+  expect(normalizeCode(' 135 790 ')).toBe('135790');
+  expect(normalizeCode('1357901')).toBe('135790');
+  expect(normalizeCode(undefined)).toBe('');
 });
 
 describe('loadRegisterOptions', () => {
@@ -89,22 +89,29 @@ describe('buildRegisterParams', () => {
   const values = {
     name: 'Dev',
     email: 'dev@example.com',
+    emailCode: '246801',
+    pwd: 'Secret1',
+    pwd2: 'Secret1',
     agreed: true,
     phone: '+86 138-0013-8000',
     smsCode: '135790',
   };
 
-  test('sends only the original fields when no phone is needed', () => {
-    expect(buildRegisterParams(values, false)).toEqual({
+  test('leaves the plain password and the phone out', () => {
+    expect(buildRegisterParams(values, 'hash', false)).toEqual({
       name: 'Dev',
       email: 'dev@example.com',
+      emailCode: '246801',
+      pwd: 'hash',
     });
   });
 
   test('adds the normalized phone and the code when required', () => {
-    expect(buildRegisterParams(values, true)).toEqual({
+    expect(buildRegisterParams(values, 'hash', true)).toEqual({
       name: 'Dev',
       email: 'dev@example.com',
+      emailCode: '246801',
+      pwd: 'hash',
       phone: '13800138000',
       smsCode: '135790',
     });
