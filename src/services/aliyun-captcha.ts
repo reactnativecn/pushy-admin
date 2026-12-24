@@ -82,12 +82,18 @@ export function createCaptchaSession({
   button: string;
 }): CaptchaSession {
   let ready: { at: number; instance: Promise<CaptchaInstance> } | undefined;
-  let settle: ((verifyParam: string | null) => void) | undefined;
+  let pending:
+    | {
+        resolve: (verifyParam: string | null) => void;
+        reject: (error: unknown) => void;
+      }
+    | undefined;
+  let abort: ((error: unknown) => void) | undefined;
   let disposed = false;
 
   const finish = (verifyParam: string | null) => {
-    settle?.(verifyParam);
-    settle = undefined;
+    pending?.resolve(verifyParam);
+    pending = undefined;
   };
 
   const initialize = async (): Promise<CaptchaInstance> => {
@@ -109,6 +115,11 @@ export function createCaptchaSession({
                 language,
                 getInstance: resolve,
                 success: (verifyParam) => {
+                  // 内部脚本加载失败时，SDK 没人点击也会调用它；这时重新初始化
+                  // 只会再失败一次，无限循环
+                  if (!pending) {
+                    return;
+                  }
                   finish(verifyParam);
                   // 每次验证只能用一次，马上备好下一次
                   start();
@@ -116,7 +127,8 @@ export function createCaptchaSession({
                 onError: (error) => {
                   reject(error);
                   ready = undefined;
-                  finish(null);
+                  pending?.reject(error);
+                  pending = undefined;
                 },
                 onClose: (reason) => {
                   // 通过后的自动关闭由 success 处理
@@ -128,6 +140,7 @@ export function createCaptchaSession({
             }),
         ),
         new Promise<never>((_, reject) => {
+          abort = reject;
           timer = setTimeout(
             () => reject(Error('captcha timeout')),
             READY_TIMEOUT_MS,
@@ -166,14 +179,15 @@ export function createCaptchaSession({
     verify: async () => {
       const captcha = await instance();
       finish(null);
-      return new Promise((resolve) => {
-        settle = resolve;
+      return new Promise((resolve, reject) => {
+        pending = { resolve, reject };
         captcha.show();
       });
     },
     dispose: () => {
       disposed = true;
       finish(null);
+      abort?.(Error('captcha is disposed'));
       ready?.instance.then(
         (captcha) => captcha.hide(),
         () => {},

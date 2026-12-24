@@ -14,7 +14,7 @@ export interface RegisterFormValues {
 }
 
 /** 读不到 options 时最多等这么久，之后按不需要手机号处理 */
-export const REGISTER_OPTIONS_TIMEOUT_MS = 8000;
+export const REGISTER_OPTIONS_TIMEOUT_MS = 3000;
 
 const PHONE_PREFIXES = ['+86', '0086', '86'];
 

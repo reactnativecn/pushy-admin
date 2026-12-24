@@ -76,8 +76,8 @@ export function RegisterPhoneFields({
   // 弹窗打开前的连点靠它挡住；弹窗打开后放开，万一弹窗没出来还能再点
   const opening = useRef(false);
   const passCaptcha = async () => {
+    const current = session.current;
     try {
-      const current = session.current;
       if (!current) {
         throw Error('captcha is not configured');
       }
@@ -85,7 +85,10 @@ export function RegisterPhoneFields({
       await current.prepare().finally(() => setPreparing(false));
       return await current.verify();
     } catch {
-      message.error(t('register.captcha_load_failed'));
+      // 等待时取消了同意或换了语言，不算加载失败
+      if (session.current === current) {
+        message.error(t('register.captcha_load_failed'));
+      }
       return null;
     }
   };

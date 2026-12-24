@@ -114,3 +114,44 @@ test('leaving the page closes the popup and settles it', async () => {
   expect(hidden).toBe(1);
   expect(await failed(session.prepare())).toBe(true);
 });
+
+test('an SDK that fails after starting is not restarted by itself', async () => {
+  const failing = () => {
+    let calls = 0;
+    window.initAliyunCaptcha = (options) => {
+      calls += 1;
+      options.getInstance({ show: () => {}, hide: () => {} });
+      // 真实 SDK 的顺序：先给出自造的参数，再报错
+      setTimeout(() => {
+        options.success('made-up');
+        options.onError({ code: 'DYNAMICJS_FAIL' });
+      }, 1);
+    };
+    return () => calls;
+  };
+  const calls = failing();
+  const session = create();
+  await session.prepare();
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  expect(calls()).toBe(1);
+  // 点按钮时才再试一次
+  await session.prepare();
+  expect(calls()).toBe(2);
+});
+
+test('an error while the popup is open is reported', async () => {
+  const session = create();
+  const pending = failed(session.verify());
+  await tick();
+  inits[0]?.onError({ code: 'x' });
+  expect(await pending).toBe(true);
+});
+
+test('leaving while it is starting does not wait for the timeout', async () => {
+  window.initAliyunCaptcha = () => {};
+  const session = create();
+  const preparing = failed(session.prepare());
+  await tick();
+  session.dispose();
+  expect(await preparing).toBe(true);
+});
