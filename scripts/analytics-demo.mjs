@@ -1,7 +1,7 @@
 /** Local-only fixture API + real admin UI. No production data or credentials. */
 import { spawn } from 'node:child_process';
-import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
+import { createServer } from 'node:http';
 
 const english =
   JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).name ===
@@ -216,8 +216,22 @@ const seed = (appIndex = 0) =>
         os: split(
           requests,
           english
-            ? ['ios 18.0.1', 'ios 17.6', 'android 35', 'android 34', 'ios 16.7.10']
-            : ['android 35', 'android 34', 'ios 18.0.1', 'android 33', 'harmony 12', 'ios 17.6.1', 'unknown'],
+            ? [
+                'ios 18.0.1',
+                'ios 17.6',
+                'android 35',
+                'android 34',
+                'ios 16.7.10',
+              ]
+            : [
+                'android 35',
+                'android 34',
+                'ios 18.0.1',
+                'android 33',
+                'harmony 12',
+                'ios 17.6.1',
+                'unknown',
+              ],
           english ? [34, 22, 20, 16, 8] : [31, 22, 17, 12, 8, 7, 3],
         ),
         hosts: split(
@@ -280,7 +294,9 @@ function releaseInsights(days, appIndex) {
     const wave = 1 + Math.sin(ago * 1.3) * 0.08;
     const exposed = Math.round(devices * scale * wave * (ago === 0 ? 0.7 : 1));
     const unknown = Math.round(exposed * 0.012);
-    const hit = Math.round((exposed - unknown) * (rollout / 100) * (1 + Math.sin(ago) * 0.02));
+    const hit = Math.round(
+      (exposed - unknown) * (rollout / 100) * (1 + Math.sin(ago) * 0.02),
+    );
     const requests = Math.round(exposed * 3.4);
     return {
       id: ruleId(packageVersion + target + rollout),
@@ -325,7 +341,14 @@ function releaseInsights(days, appIndex) {
     days: Array.from({ length: days }, (_, ago) => {
       const date = utcDate(ago);
       if (ago >= 14) {
-        return { date, status: 'expired', requests: null, limited: false, cohorts: [], deliveries: [] };
+        return {
+          date,
+          status: 'expired',
+          requests: null,
+          limited: false,
+          cohorts: [],
+          deliveries: [],
+        };
       }
       const f = (ago === 0 ? 0.7 : 1) * (1 + Math.sin(ago * 1.3) * 0.08);
       return {
@@ -359,8 +382,30 @@ function releaseInsights(days, appIndex) {
         artifactStatus: 'observed',
         artifactsLimited: false,
         artifacts: [
-          { key: 'a', fromHash: hashes[1], toHash: hashes[0], taskType: 'hdiff', state: 'ready', format: 'hdiff', observedAt: `${utcDate(1)} 03:12`, artifactBytes: 184320, fullBytes: 2936012, reduction: 0.937 },
-          { key: 'b', fromHash: 'package:' + packages[0], toHash: hashes[0], taskType: 'pdiff', state: 'ready', format: 'pdiff', observedAt: `${utcDate(1)} 03:14`, artifactBytes: 412672, fullBytes: 2936012, reduction: 0.859 },
+          {
+            key: 'a',
+            fromHash: hashes[1],
+            toHash: hashes[0],
+            taskType: 'hdiff',
+            state: 'ready',
+            format: 'hdiff',
+            observedAt: `${utcDate(1)} 03:12`,
+            artifactBytes: 184320,
+            fullBytes: 2936012,
+            reduction: 0.937,
+          },
+          {
+            key: 'b',
+            fromHash: 'package:' + packages[0],
+            toHash: hashes[0],
+            taskType: 'pdiff',
+            state: 'ready',
+            format: 'pdiff',
+            observedAt: `${utcDate(1)} 03:14`,
+            artifactBytes: 412672,
+            fullBytes: 2936012,
+            reduction: 0.859,
+          },
         ],
       },
       {
@@ -369,11 +414,23 @@ function releaseInsights(days, appIndex) {
         bytecodeVersion: 96,
         baseVersionId: 1140,
         hermesBaseOutcome: 'rejected',
-        hermesBaseDetail: 'equivalence check: DefineOwnById operand mismatch at function #214',
+        hermesBaseDetail:
+          'equivalence check: DefineOwnById operand mismatch at function #214',
         artifactStatus: 'observed',
         artifactsLimited: false,
         artifacts: [
-          { key: 'c', fromHash: hashes[2], toHash: hashes[1], taskType: 'hdiff', state: 'ready', format: 'hdiff', observedAt: `${utcDate(6)} 11:40`, artifactBytes: 667648, fullBytes: 2899148, reduction: 0.77 },
+          {
+            key: 'c',
+            fromHash: hashes[2],
+            toHash: hashes[1],
+            taskType: 'hdiff',
+            state: 'ready',
+            format: 'hdiff',
+            observedAt: `${utcDate(6)} 11:40`,
+            artifactBytes: 667648,
+            fullBytes: 2899148,
+            reduction: 0.77,
+          },
         ],
       },
       {

@@ -50,9 +50,8 @@ export default async function request<T extends Record<any, any>>(
 ) {
   if (FEATURES.versionHealthMock) {
     // 动态引入：生产构建里 versionHealthMock 恒为 false，mock 数据不进主包
-    const { getVersionHealthDevMock } = await import(
-      '@/services/version-health-dev-mock'
-    );
+    const { getVersionHealthDevMock } =
+      await import('@/services/version-health-dev-mock');
     const mock = getVersionHealthDevMock(method, path);
     if (mock !== null) {
       return mock as unknown as T;

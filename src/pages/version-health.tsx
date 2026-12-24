@@ -18,6 +18,7 @@ import { useWorkspacePermissions } from '@/utils/hooks';
 import { metricsKeys } from '@/utils/query-keys';
 import { useSelectedAppFromUrl } from '@/utils/selected-app';
 import { useThemeMode } from '@/utils/theme-mode';
+import { VersionHealthErrors } from './version-health-errors';
 import {
   buildVersionHealth,
   EVENT_TYPES,
@@ -25,7 +26,6 @@ import {
   FAIL_TYPES,
   type VersionHealthRow,
 } from './version-health.logic';
-import { VersionHealthErrors } from './version-health-errors';
 
 const { RangePicker } = DatePicker;
 

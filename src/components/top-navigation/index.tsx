@@ -16,7 +16,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation } from 'react-router-dom';
 import { rootRouterPath } from '@/router';
-import { isReadonlyAdmin } from '@/utils/admin-role';
+import { canWriteAdmin, isReadonlyAdmin } from '@/utils/admin-role';
 import { useCustomBaseUrl } from '@/utils/endpoint';
 import { cn } from '@/utils/helper';
 import { useUserInfo } from '@/utils/hooks';
@@ -37,6 +37,13 @@ import {
 import { useManageAppDrawerPlacement } from './use-app-drawer-placement';
 import { WorkspaceSwitcher } from './workspace-switcher';
 
+/** 只读管理员只能看授权账号的数据，全站数据的页面不出现在菜单里。 */
+const READONLY_ADMIN_MENU_KEYS = new Set([
+  'admin-users',
+  'admin-apps',
+  'admin-endpoint',
+]);
+
 interface TopNavigationProps {
   isMobile: boolean;
   showAuthenticatedChrome: boolean;
@@ -55,8 +62,9 @@ export default function TopNavigation({
   const [appDrawerPlacement] = useManageAppDrawerPlacement();
   const customBaseUrl = useCustomBaseUrl();
   const selectedKeys = getSelectedKeys(pathname);
+  const readonlyAdmin = isReadonlyAdmin(user);
   const readonlyAdminTag =
-    showAuthenticatedChrome && isReadonlyAdmin(user) ? (
+    showAuthenticatedChrome && readonlyAdmin ? (
       <Tooltip title={t('nav.readonly_admin_hint')}>
         <Tag color="orange" className="shrink-0" style={{ marginInlineEnd: 0 }}>
           {t('nav.readonly_admin')}
@@ -90,7 +98,7 @@ export default function TopNavigation({
                 },
               ]
             : []),
-          ...(user.admin
+          ...(canWriteAdmin(user)
             ? [
                 {
                   key: 'admin-service-status',
@@ -144,11 +152,17 @@ export default function TopNavigation({
               },
             ],
           },
-          {
-            key: 'members',
-            icon: <TeamOutlined />,
-            label: <Link to={rootRouterPath.members}>{t('nav.members')}</Link>,
-          },
+          ...(readonlyAdmin
+            ? []
+            : [
+                {
+                  key: 'members',
+                  icon: <TeamOutlined />,
+                  label: (
+                    <Link to={rootRouterPath.members}>{t('nav.members')}</Link>
+                  ),
+                },
+              ]),
           ...(user.admin
             ? [
                 {
@@ -196,6 +210,14 @@ export default function TopNavigation({
                       ),
                     },
                     {
+                      key: 'admin-cli-traces',
+                      label: (
+                        <Link to={rootRouterPath.adminCliTraces}>
+                          {t('nav.cli_traces')}
+                        </Link>
+                      ),
+                    },
+                    {
                       key: 'admin-custom-orders',
                       label: (
                         <Link to={rootRouterPath.adminCustomOrders}>
@@ -228,7 +250,10 @@ export default function TopNavigation({
                         </span>
                       ),
                     },
-                  ],
+                  ].filter(
+                    ({ key }) =>
+                      !readonlyAdmin || READONLY_ADMIN_MENU_KEYS.has(key),
+                  ),
                 },
               ]
             : []),

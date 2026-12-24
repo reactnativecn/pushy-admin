@@ -10,7 +10,7 @@ const displayNamesByLanguage = new Map<string, Intl.DisplayNames | null>();
 const displayNames = (language: string): Intl.DisplayNames | null => {
   const cached = displayNamesByLanguage.get(language);
   if (cached !== undefined) return cached;
-  let names: Intl.DisplayNames | null = null;
+  let names: Intl.DisplayNames | null;
   try {
     names = new Intl.DisplayNames([language], {
       type: 'region',

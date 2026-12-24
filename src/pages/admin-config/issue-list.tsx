@@ -35,7 +35,7 @@ export function IssueList({
   return (
     <ul className="m-0 pl-4">
       {issues.map((issue, index) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: issues have no stable id
+        // eslint-disable-next-line react/no-array-index-key -- issues have no stable id
         <li key={index}>
           <span className="mr-1 font-medium">{format.label(issue)}:</span>
           {format.message(issue)}

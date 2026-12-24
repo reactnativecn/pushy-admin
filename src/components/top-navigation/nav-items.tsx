@@ -225,6 +225,9 @@ export function getSelectedKeys(pathname: string) {
   if (pathname === rootRouterPath.adminApps) {
     return ['admin-apps'];
   }
+  if (pathname === rootRouterPath.adminCliTraces) {
+    return ['admin-cli-traces'];
+  }
   if (pathname === rootRouterPath.adminCustomOrders) {
     return ['admin-custom-orders'];
   }

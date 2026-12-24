@@ -1,5 +1,5 @@
 import { CopyOutlined } from '@ant-design/icons';
-import { Button, Input, Modal, message, Typography } from 'antd';
+import { Button, Input, message, Modal, Typography } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useIsMobile, useModalWidth } from '@/utils/responsive';

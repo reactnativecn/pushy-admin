@@ -1,4 +1,4 @@
-/* biome-ignore-all lint/complexity/noImportantStyles: Ant Layout injects inline widths on Sider, so the mobile override needs !important here. */
+/* Ant Layout injects inline widths on Sider, so the mobile override needs !important here. */
 .packages {
   .ant-list-empty-text {
     padding: 5px;
@@ -35,8 +35,6 @@
     background-color: var(--ant-color-primary-bg);
   }
 }
-
-
 
 .manage-layout.ant-layout-has-sider {
   flex-direction: row;

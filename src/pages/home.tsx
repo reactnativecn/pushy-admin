@@ -1,6 +1,7 @@
 import { Spin } from 'antd';
 import { Navigate } from 'react-router-dom';
 import { rootRouterPath } from '@/router';
+import { canWriteAdmin } from '@/utils/admin-role';
 import { useUserInfo } from '@/utils/hooks';
 
 export const Component = () => {
@@ -17,7 +18,11 @@ export const Component = () => {
   return (
     <Navigate
       replace
-      to={user?.admin ? rootRouterPath.adminServiceStatus : rootRouterPath.apps}
+      to={
+        canWriteAdmin(user)
+          ? rootRouterPath.adminServiceStatus
+          : rootRouterPath.apps
+      }
     />
   );
 };

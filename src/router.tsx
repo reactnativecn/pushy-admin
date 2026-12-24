@@ -1,5 +1,5 @@
 import { createHashRouter, redirect } from 'react-router-dom';
-import { AdminRoute } from './components/admin-route';
+import { AdminRoute, MembersRoute } from './components/admin-route';
 import { ErrorBoundary } from './components/error-boundary';
 import MainLayout from './components/main-layout';
 import { hasSession } from './services/session';
@@ -30,6 +30,7 @@ export const rootRouterPath = {
   adminUsers: '/admin-users',
   adminEmailDomains: '/admin-email-domains',
   adminApps: '/admin-apps',
+  adminCliTraces: '/admin-cli-traces',
   adminMetrics: '/admin-metrics',
   adminServiceStatus: '/admin-service-status',
   adminCustomOrders: '/admin-custom-orders',
@@ -132,7 +133,8 @@ export const router = createHashRouter([
       {
         path: 'members',
         loader: needAuthLoader,
-        lazy: () => import('./pages/members'),
+        element: <MembersRoute />,
+        children: [{ index: true, lazy: () => import('./pages/members') }],
       },
       {
         path: 'realtime-metrics',
@@ -156,7 +158,7 @@ export const router = createHashRouter([
       {
         path: 'admin-config',
         loader: needAuthLoader,
-        element: <AdminRoute />,
+        element: <AdminRoute fullOnly />,
         children: [{ index: true, lazy: () => import('./pages/admin-config') }],
       },
       {
@@ -168,7 +170,7 @@ export const router = createHashRouter([
       {
         path: 'admin-email-domains',
         loader: needAuthLoader,
-        element: <AdminRoute />,
+        element: <AdminRoute fullOnly />,
         children: [
           { index: true, lazy: () => import('./pages/admin-email-domains') },
         ],
@@ -180,9 +182,17 @@ export const router = createHashRouter([
         children: [{ index: true, lazy: () => import('./pages/admin-apps') }],
       },
       {
+        path: 'admin-cli-traces',
+        loader: needAuthLoader,
+        element: <AdminRoute fullOnly />,
+        children: [
+          { index: true, lazy: () => import('./pages/admin-cli-traces') },
+        ],
+      },
+      {
         path: 'admin-metrics',
         loader: needAuthLoader,
-        element: <AdminRoute />,
+        element: <AdminRoute fullOnly />,
         children: [
           { index: true, lazy: () => import('./pages/admin-metrics') },
         ],
@@ -190,7 +200,7 @@ export const router = createHashRouter([
       {
         path: 'admin-service-status',
         loader: needAuthLoader,
-        element: <AdminRoute />,
+        element: <AdminRoute fullOnly />,
         children: [
           { index: true, lazy: () => import('./pages/admin-service-status') },
         ],
@@ -198,7 +208,7 @@ export const router = createHashRouter([
       {
         path: 'admin-custom-orders',
         loader: needAuthLoader,
-        element: <AdminRoute />,
+        element: <AdminRoute fullOnly />,
         children: [
           { index: true, lazy: () => import('./pages/admin-custom-orders') },
         ],

@@ -9,9 +9,11 @@
     "preview": "rsbuild preview",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "bun test",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
-    "ci": "bun run typecheck && bun run lint && bun run test",
+    "lint": "bun lint",
+    "lint:fix": "bun lint --fix",
+    "fmt": "bun fmt",
+    "fmt:check": "bun fmt --check",
+    "ci": "bun run typecheck && bun run lint && bun run fmt:check && bun run test",
     "build:check": "bun run build && bun run size",
     "size": "node scripts/check-bundle-size.mjs"
   },
@@ -35,7 +37,6 @@
     "vanilla-jsoneditor": "^3.13.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.11",
     "@rsbuild/core": "^2.3.10",
     "@rsbuild/plugin-react": "^2.1.1",
     "@rsbuild/plugin-svgr": "^2.0.7",
@@ -48,7 +49,7 @@
     "@types/react-dom": "^19.3.0",
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "trustedDependencies": [
     "core-js"

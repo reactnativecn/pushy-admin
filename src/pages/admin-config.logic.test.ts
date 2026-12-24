@@ -2,9 +2,9 @@ import { describe, expect, test } from 'bun:test';
 import en from '@/i18n/locales/en.json';
 import zhCN from '@/i18n/locales/zh-CN.json';
 import {
+  compilePattern,
   type ConfigSchemaItem,
   type ConfigSchemaResult,
-  compilePattern,
   decodeStoredValue,
   errorPathToName,
   exampleFormValue,

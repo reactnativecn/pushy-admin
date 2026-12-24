@@ -1,4 +1,8 @@
-import { DeleteOutlined, LineChartOutlined } from '@ant-design/icons';
+import {
+  AuditOutlined,
+  DeleteOutlined,
+  LineChartOutlined,
+} from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
   Badge,
@@ -16,6 +20,7 @@ import { statusMeta } from '@/pages/admin-users.logic';
 import { rootRouterPath } from '@/router';
 import { adminApi } from '@/services/admin-api';
 import { formatDateTime } from '@/utils/format';
+import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
 
 // Collapse 面板默认首次展开才挂载子内容，借此实现按需拉取包列表
@@ -93,6 +98,7 @@ export const UserDetailDrawer = ({
   zIndex?: number;
 }) => {
   const { t } = useTranslation();
+  const { canWrite } = useAdminWriteAccess();
   const { data, isLoading } = useQuery({
     queryKey: adminKeys.userDetail(userId),
     queryFn: () => (userId ? adminApi.getUserDetail(userId) : null),
@@ -114,21 +120,37 @@ export const UserDetailDrawer = ({
       open={open}
       destroyOnHidden
       extra={
-        // 只读管理员不传 onDelete，删除按钮整个不出现
-        onDelete &&
-        detail?.user &&
-        (detail.user.status === 'dormant' ||
-          detail.user.status === 'unverified' ||
-          detail.user.status === 'suspended') ? (
-          <Button
-            danger
-            icon={<DeleteOutlined />}
-            loading={isDeleting}
-            onClick={() => onDelete?.(detail.user)}
-          >
-            {translate('admin_users.delete')}
-          </Button>
-        ) : null
+        <Space>
+          {/* CLI 安全审计只对完整管理员开放 */}
+          {canWrite && userId && (
+            <Link
+              to={`${rootRouterPath.adminCliTraces}?${new URLSearchParams({
+                field: 'userId',
+                value: String(userId),
+              })}`}
+              onClick={onClose}
+            >
+              <Button icon={<AuditOutlined />}>
+                {translate('nav.cli_traces')}
+              </Button>
+            </Link>
+          )}
+          {/* 只读管理员不传 onDelete，删除按钮整个不出现 */}
+          {onDelete &&
+            detail?.user &&
+            (detail.user.status === 'dormant' ||
+              detail.user.status === 'unverified' ||
+              detail.user.status === 'suspended') && (
+              <Button
+                danger
+                icon={<DeleteOutlined />}
+                loading={isDeleting}
+                onClick={() => onDelete(detail.user)}
+              >
+                {translate('admin_users.delete')}
+              </Button>
+            )}
+        </Space>
       }
     >
       <Spin spinning={isLoading}>
@@ -222,7 +244,7 @@ export const UserDetailDrawer = ({
                       .slice()
                       .reverse()
                       .map((count, index) => (
-                        // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length ordered day list, index is the stable identity
+                        // eslint-disable-next-line react/no-array-index-key -- fixed-length ordered day list, index is the stable identity
                         <span key={index} className="mr-3 inline-block">
                           {t('admin_users.day_label', { day: index + 1 })}:{' '}
                           <strong>{count}</strong>
