@@ -150,6 +150,8 @@ export const adminKeys = {
   emailDomains: () => ['adminEmailDomains'] as const,
   cliTraces: (filter: Record<string, string | number | undefined>) =>
     ['adminCliTraces', filter] as const,
+  deletionRecords: (search: string) =>
+    ['adminDeletionRecords', search] as const,
   userDetail: (userId: number | null) => ['adminUserDetail', userId] as const,
   appPackages: (appId: number) => ['adminAppPackages', appId] as const,
   apps: (searchQuery?: string, page?: number, pageSize?: number) =>

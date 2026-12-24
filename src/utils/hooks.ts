@@ -504,13 +504,8 @@ export const useAuditLogs = ({
   };
 };
 
-/**
- * 当前工作空间下的操作权限(镜像服务端角色矩阵,仅用于隐藏 UI 入口,
- * 真正的判定在服务端)。未切换工作空间 = owner,全量放行;
- * 工作空间成员按角色收敛:viewer 只读、developer 可发版、admin 可管应用。
- * 成员关系加载完成前默认拒绝,避免只读角色短暂看到写按钮。
- */
-export const useWorkspacePermissions = () => {
+/** 当前选中的他人工作空间；在自己账号下或成员关系未加载完时为 undefined */
+export const useActiveWorkspace = () => {
   const workspaceAccountId = getWorkspaceAccountId();
   const { data } = useQuery({
     queryKey: memberKeys.workspaces(),
@@ -518,8 +513,18 @@ export const useWorkspacePermissions = () => {
     enabled: !!workspaceAccountId && hasSession(),
     staleTime: 60_000,
   });
-  const role = findActiveWorkspace(data?.data, workspaceAccountId)?.role;
-  const isOwner = !workspaceAccountId;
+  return findActiveWorkspace(data?.data, workspaceAccountId);
+};
+
+/**
+ * 当前工作空间下的操作权限(镜像服务端角色矩阵,仅用于隐藏 UI 入口,
+ * 真正的判定在服务端)。未切换工作空间 = owner,全量放行;
+ * 工作空间成员按角色收敛:viewer 只读、developer 可发版、admin 可管应用。
+ * 成员关系加载完成前默认拒绝,避免只读角色短暂看到写按钮。
+ */
+export const useWorkspacePermissions = () => {
+  const role = useActiveWorkspace()?.role;
+  const isOwner = !getWorkspaceAccountId();
   return {
     /** owner 本人或工作空间角色;加载中为 undefined */
     role: isOwner ? ('owner' as const) : role,

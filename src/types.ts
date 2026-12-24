@@ -382,6 +382,8 @@ export interface Workspace {
   appIds: number[] | null;
   createdAt: string;
   account: { id: number; email: string; name: string };
+  /** 所属账号正在注销时的到期时间，仅对已加入的成员返回 */
+  deletionScheduledAt?: string;
 }
 
 export interface AppTransferParty {
@@ -404,6 +406,50 @@ export interface AppTransfer {
 
 export type CliTraceDirectStatus =
   'not_needed' | 'pending' | 'ok' | 'failed' | 'unsupported';
+
+/** A deleted account (GET /admin/deletion-records), kept for one year */
+export interface DeletedAccountRecord {
+  id: number;
+  userId: number;
+  email: string;
+  name: string;
+  status: string | null;
+  tier: string;
+  tierExpiresAt: string | null;
+  accountCreatedAt: string | null;
+  reason: 'requested' | 'admin' | 'unverified';
+  /** the administrator, when one deleted the account */
+  deletedBy: string | null;
+  /** newest first: who asked for and confirmed the deletion, from where */
+  requestTrail: Array<{
+    path: string;
+    statusCode: number | null;
+    actorId: number | null;
+    ip: string | null;
+    userAgent: string | null;
+    at: string;
+  }> | null;
+  deletedAt: string;
+}
+
+/** A deleted app (GET /admin/deletion-records), kept for one year */
+export interface DeletedAppRecord {
+  id: number;
+  appId: number;
+  userId: number;
+  ownerEmail: string | null;
+  appKey: string | null;
+  name: string;
+  platform: string;
+  status: string | null;
+  appCreatedAt: string | null;
+  packageCount: number;
+  versionCount: number;
+  reason: 'requested' | 'admin' | 'unverified' | 'app';
+  deletedAt: string;
+  /** an app with this appKey exists again */
+  restored: boolean;
+}
 
 /** One pushy CLI command in the security audit (GET /admin/cli-traces) */
 export interface AdminCliTrace {

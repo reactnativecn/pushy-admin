@@ -5,6 +5,8 @@ import type {
   AdminEmailDomain,
   AdminUser,
   AdminVersion,
+  DeletedAccountRecord,
+  DeletedAppRecord,
   Quota,
   SystemDeployStatus,
   SystemInstance,
@@ -378,6 +380,18 @@ export const adminApi = {
       `/admin/cli-traces?${queryParams}`,
     );
   },
+  /** 按邮箱、用户 ID、应用 ID 或 appKey 查已删除的账号与应用；不带条件返回最近的 */
+  listDeletionRecords: (search: string) =>
+    request<{
+      accounts: DeletedAccountRecord[];
+      apps: DeletedAppRecord[];
+      limit: number;
+    }>(
+      'get',
+      search
+        ? `/admin/deletion-records?${new URLSearchParams({ search })}`
+        : '/admin/deletion-records',
+    ),
   listEmailDomains: (params: {
     search?: string;
     blocked?: 'true' | 'false';

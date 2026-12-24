@@ -218,6 +218,14 @@ export default function TopNavigation({
                       ),
                     },
                     {
+                      key: 'admin-deletion-records',
+                      label: (
+                        <Link to={rootRouterPath.adminDeletionRecords}>
+                          {t('nav.deletion_records')}
+                        </Link>
+                      ),
+                    },
+                    {
                       key: 'admin-custom-orders',
                       label: (
                         <Link to={rootRouterPath.adminCustomOrders}>

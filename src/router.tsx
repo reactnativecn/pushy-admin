@@ -31,6 +31,7 @@ export const rootRouterPath = {
   adminEmailDomains: '/admin-email-domains',
   adminApps: '/admin-apps',
   adminCliTraces: '/admin-cli-traces',
+  adminDeletionRecords: '/admin-deletion-records',
   adminMetrics: '/admin-metrics',
   adminServiceStatus: '/admin-service-status',
   adminCustomOrders: '/admin-custom-orders',
@@ -187,6 +188,14 @@ export const router = createHashRouter([
         element: <AdminRoute fullOnly />,
         children: [
           { index: true, lazy: () => import('./pages/admin-cli-traces') },
+        ],
+      },
+      {
+        path: 'admin-deletion-records',
+        loader: needAuthLoader,
+        element: <AdminRoute fullOnly />,
+        children: [
+          { index: true, lazy: () => import('./pages/admin-deletion-records') },
         ],
       },
       {
