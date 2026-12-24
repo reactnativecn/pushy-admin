@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
 import { Button, Form, Input, message } from 'antd';
 import { useEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { registerSmsCooldownStorageKey } from '@/constants/local-storage';
 import {
   normalizePhone,
@@ -17,6 +17,7 @@ import {
 import { api } from '@/services/api';
 import { useLocalStorageCooldown } from '@/utils/hooks';
 
+const CRESC_URL = 'https://cresc.dev';
 const CAPTCHA_ELEMENT_ID = 'register-captcha';
 const CAPTCHA_BUTTON_ID = 'register-captcha-button';
 
@@ -125,7 +126,17 @@ export function RegisterPhoneFields({
     <>
       <Form.Item
         name="phone"
-        extra={t('register.phone_hint')}
+        extra={
+          <Trans
+            i18nKey="register.phone_hint"
+            components={{
+              cresc: (
+                // biome-ignore lint/a11y/useAnchorContent: 文字由翻译填入
+                <a href={CRESC_URL} target="_blank" rel="noopener noreferrer" />
+              ),
+            }}
+          />
+        }
         validateTrigger="onBlur"
         rules={[
           {

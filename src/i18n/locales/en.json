@@ -24,7 +24,7 @@
     "password_mismatch": "Passwords do not match",
     "email_invalid": "Enter a valid email address",
     "phone_placeholder": "Mobile number",
-    "phone_hint": "Used for sign-up verification and account security. Mainland China mobile numbers only.",
+    "phone_hint": "Used for sign-up verification and account security. Mainland China mobile numbers only. Without one, we suggest <cresc>Cresc</cresc> instead.",
     "phone_invalid": "Enter a valid mainland China mobile number",
     "captcha_load_failed": "The human check failed to load. Check your network or turn off ad blocking, then try again.",
     "sms_code_placeholder": "SMS code",

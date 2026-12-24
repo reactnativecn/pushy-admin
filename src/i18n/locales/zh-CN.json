@@ -24,7 +24,7 @@
     "password_mismatch": "两次输入的密码不一致",
     "email_invalid": "请输入有效的邮箱地址",
     "phone_placeholder": "手机号",
-    "phone_hint": "用于注册验证和账户安全，仅支持中国大陆手机号",
+    "phone_hint": "用于注册验证和账户安全。只接受中国大陆手机号，没有的建议选择 <cresc>Cresc</cresc> 服务。",
     "phone_invalid": "请输入有效的中国大陆手机号",
     "captcha_load_failed": "人机验证加载失败，请检查网络或关闭广告拦截后重试",
     "sms_code_placeholder": "短信验证码",
