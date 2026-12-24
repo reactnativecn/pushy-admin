@@ -16,6 +16,8 @@ global.SVGElement = win.SVGElement as any;
 global.Node = win.Node as any;
 global.HTMLInputElement = win.HTMLInputElement as any;
 global.StorageEvent = win.StorageEvent as any;
+global.ResizeObserver = win.ResizeObserver as any;
+global.ShadowRoot = win.ShadowRoot as any;
 
 // Mock dependencies that cause side effects or fail on static assets imports
 mock.module('@/services/api', () => ({

@@ -315,7 +315,7 @@ export const api = {
     phone: string;
     captchaVerifyParam: string;
   }) => request('post', '/user/phone/sms-code', params),
-  bindPhone: (params: { phone: string; smsCode: string; pwd?: string }) =>
+  bindPhone: (params: { phone: string; smsCode: string }) =>
     request<{ phone: string }>('post', '/user/phone/bind', params),
   requestAccountDeletion: (params: { pwd: string }) =>
     request<{ message: string }>('post', '/user/delete/request', params, {

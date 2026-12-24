@@ -432,6 +432,11 @@ export const adminApi = {
       'post',
       `/admin/users/${id}/unsuspend`,
     ),
+  unbindUserPhone: (id: number) =>
+    request<{ id: number; phone: null }>(
+      'post',
+      `/admin/users/${id}/phone-unbind`,
+    ),
   deleteUser: (id: number) =>
     request<{ id: number; email: string; appCount: number; deleted: boolean }>(
       'delete',

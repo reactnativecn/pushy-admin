@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
 import { Alert, Button, Form, Input, message, Modal } from 'antd';
-import { md5 } from 'hash-wasm';
 import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bindPhoneSmsCooldownStorageKey } from '@/constants/local-storage';
@@ -25,10 +24,9 @@ import {
 interface BindPhoneValues {
   phone: string;
   smsCode: string;
-  currentPassword?: string;
 }
 
-/** 绑定或更换手机号的表单。请求失败的提示由请求层弹出服务端文案。 */
+/** 绑定手机号的表单。请求失败的提示由请求层弹出服务端文案。 */
 export function BindPhoneForm({
   status,
   onBound,
@@ -61,13 +59,10 @@ export function BindPhoneForm({
     },
   });
   const bind = useMutation({
-    mutationFn: async (values: BindPhoneValues) =>
+    mutationFn: (values: BindPhoneValues) =>
       api.bindPhone({
         phone: normalizePhone(values.phone) ?? '',
         smsCode: values.smsCode,
-        ...(values.currentPassword
-          ? { pwd: await md5(values.currentPassword) }
-          : {}),
       }),
     onSuccess: () => {
       message.success(t('user.phone_bound'));
@@ -159,19 +154,8 @@ export function BindPhoneForm({
           </Button>
         </div>
       </Form.Item>
-      {status.phone && (
-        <Form.Item
-          label={t('user.current_password')}
-          name="currentPassword"
-          rules={[
-            { required: true, message: t('user.current_password_required') },
-          ]}
-        >
-          <Input.Password autoComplete="current-password" />
-        </Form.Item>
-      )}
       <Button type="primary" htmlType="submit" loading={bind.isPending} block>
-        {t(status.phone ? 'user.change_phone' : 'user.bind_phone')}
+        {t('user.bind_phone')}
       </Button>
       {elements}
     </Form>
@@ -190,7 +174,7 @@ function BindPhoneModal({
   const { t } = useTranslation();
   return (
     <Modal
-      title={t(status.phone ? 'user.change_phone' : 'user.bind_phone')}
+      title={t('user.bind_phone')}
       open={open}
       onCancel={onClose}
       footer={null}
@@ -201,16 +185,22 @@ function BindPhoneModal({
   );
 }
 
-/** 账户设置里的手机号一栏。 */
+/** 账户设置里的手机号一栏。绑定后暂不支持更改。 */
 export function PhoneSetting({ status }: { status: PhoneVerification }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <span>{status.phone ?? t('user.phone_unbound')}</span>
-      <Button type="link" className="h-auto p-0" onClick={() => setOpen(true)}>
-        {t(status.phone ? 'user.change_phone' : 'user.bind_phone')}
-      </Button>
+      {!status.phone && (
+        <Button
+          type="link"
+          className="h-auto p-0"
+          onClick={() => setOpen(true)}
+        >
+          {t('user.bind_phone')}
+        </Button>
+      )}
       <BindPhoneModal
         status={status}
         open={open}

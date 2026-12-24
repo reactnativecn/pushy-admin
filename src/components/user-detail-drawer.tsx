@@ -3,13 +3,15 @@ import {
   DeleteOutlined,
   LineChartOutlined,
 } from '@ant-design/icons';
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   Badge,
   Button,
   Collapse,
   Descriptions,
   Drawer,
+  message,
+  Popconfirm,
   Space,
   Spin,
   Table,
@@ -22,6 +24,7 @@ import { adminApi } from '@/services/admin-api';
 import { formatDateTime } from '@/utils/format';
 import { useAdminWriteAccess } from '@/utils/hooks';
 import { adminKeys } from '@/utils/query-keys';
+import { queryClient } from '@/utils/queryClient';
 
 // Collapse 面板默认首次展开才挂载子内容，借此实现按需拉取包列表
 const AppPackagesTable = ({ appId }: { appId: number }) => {
@@ -103,6 +106,34 @@ export const describePhone = (
         time: formatDateTime(user.phoneExemptedAt),
       })
     : t('user.phone_unbound');
+};
+
+/** 用户不能自己更改已绑定的手机号，由管理员解绑后重新绑定。 */
+export const UnbindPhoneButton = ({ userId }: { userId: number }) => {
+  const { t } = useTranslation();
+  const unbind = useMutation({
+    mutationFn: () => adminApi.unbindUserPhone(userId),
+    onSuccess: () => {
+      message.success(t('admin_users.phone_unbind_done'));
+    },
+    // 失败时也刷新：可能已被别的管理员解绑
+    onSettled: () =>
+      queryClient.invalidateQueries({ queryKey: adminKeys.userDetail(userId) }),
+  });
+  return (
+    <Popconfirm
+      title={t('admin_users.phone_unbind_confirm_title')}
+      description={t('admin_users.phone_unbind_confirm_desc')}
+      okText={t('admin_users.phone_unbind')}
+      okButtonProps={{ danger: true }}
+      cancelText={t('admin_users.cancel')}
+      onConfirm={() => unbind.mutate()}
+    >
+      <Button type="link" danger size="small" loading={unbind.isPending}>
+        {t('admin_users.phone_unbind')}
+      </Button>
+    </Popconfirm>
+  );
 };
 
 export const UserDetailDrawer = ({
@@ -198,6 +229,9 @@ export const UserDetailDrawer = ({
               </Descriptions.Item>
               <Descriptions.Item label={translate('user.phone')} span={2}>
                 {describePhone(detail.user, t)}
+                {canWrite && detail.user.phone && (
+                  <UnbindPhoneButton userId={detail.user.id} />
+                )}
               </Descriptions.Item>
               <Descriptions.Item label={translate('admin_users.col_status')}>
                 <Badge

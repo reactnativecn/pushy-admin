@@ -8,7 +8,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { api } from '@/services/api';
-import { BindPhoneForm } from './phone-binding';
+import { BindPhoneForm, PhoneSetting } from './phone-binding';
 
 const mockedApi = api as unknown as Record<string, unknown>;
 const original = {
@@ -37,14 +37,14 @@ afterEach(() => {
 
 const settle = () => act(() => new Promise((r) => setTimeout(r, 20)));
 
-function setup(phone: string | null) {
+function setup() {
   const sent: unknown[] = [];
-  const bound: { pwd?: string }[] = [];
+  const bound: unknown[] = [];
   const send = mock(async (params: unknown) => {
     sent.push(params);
     return {};
   });
-  const bind = mock(async (params: { pwd?: string }) => {
+  const bind = mock(async (params: unknown) => {
     bound.push(params);
     return { phone: '138****8000' };
   });
@@ -54,7 +54,7 @@ function setup(phone: string | null) {
     <QueryClientProvider client={new QueryClient()}>
       <BindPhoneForm
         status={{
-          phone,
+          phone: null,
           remind: false,
           captcha: { region: 'cn', prefix: 'p', sceneId: 's' },
         }}
@@ -67,7 +67,6 @@ function setup(phone: string | null) {
       target: { value },
     });
   return {
-    container,
     sent,
     bound,
     send,
@@ -84,7 +83,7 @@ function setup(phone: string | null) {
 }
 
 test('sends a code, then binds the number', async () => {
-  const view = setup(null);
+  const view = setup();
   await settle();
   // 点「获取验证码」之前不加载人机验证脚本
   expect(inits).toBe(0);
@@ -96,7 +95,6 @@ test('sends a code, then binds the number', async () => {
   expect(view.sent).toEqual([
     { phone: '13800138000', captchaVerifyParam: 'param' },
   ]);
-  expect(view.container.querySelector('input[type="password"]')).toBeNull();
 
   view.input('input[inputmode="numeric"]', '135 790');
   fireEvent.click(view.submit);
@@ -104,21 +102,27 @@ test('sends a code, then binds the number', async () => {
   expect(view.bound).toEqual([{ phone: '13800138000', smsCode: '135790' }]);
 });
 
-test('replacing a number needs the password', async () => {
-  const view = setup('139****9000');
-  view.input('input[type="tel"]', '13800138000');
-  view.input('input[inputmode="numeric"]', '135790');
-  fireEvent.click(view.submit);
-  await settle();
-  expect(view.bind).not.toHaveBeenCalled();
-  view.input('input[type="password"]', 'hunter2');
-  fireEvent.click(view.submit);
-  await waitFor(() => expect(view.bind).toHaveBeenCalledTimes(1));
-  expect(/^[0-9a-f]{32}$/.test(view.bound[0]?.pwd ?? '')).toBe(true);
+test('a bound number offers no way to change it', () => {
+  const setting = (phone: string | null) =>
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <PhoneSetting
+          status={{
+            phone,
+            remind: false,
+            captcha: { region: 'cn', prefix: 'p', sceneId: 's' },
+          }}
+        />
+      </QueryClientProvider>,
+    ).container;
+  expect(setting(null).querySelector('button')).not.toBeNull();
+  const bound = setting('139****9000');
+  expect(bound.textContent).toBe('139****9000');
+  expect(bound.querySelector('button')).toBeNull();
 });
 
 test('an invalid number is not texted', async () => {
-  const view = setup(null);
+  const view = setup();
   view.input('input[type="tel"]', '+14155550123');
   fireEvent.click(view.sendButton);
   await settle();
