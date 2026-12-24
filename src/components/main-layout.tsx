@@ -5,6 +5,7 @@ import { useUserInfo } from '@/utils/hooks';
 import { useIsMobile } from '@/utils/responsive';
 import { AccountDeletionBanner } from './account-deletion-banner';
 import Footer from './footer';
+import { PhoneReminderBanner } from './phone-binding';
 import TopNavigation from './top-navigation';
 
 interface Style {
@@ -45,6 +46,7 @@ const MainLayout = () => {
         </Layout.Header>
         <Layout.Content id="main-body" style={style.body}>
           {showAuthenticatedChrome && <AccountDeletionBanner />}
+          {showAuthenticatedChrome && <PhoneReminderBanner />}
           <div className="flex-1">
             <Outlet />
           </div>

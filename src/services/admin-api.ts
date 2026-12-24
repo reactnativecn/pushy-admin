@@ -509,7 +509,14 @@ export const adminApi = {
     request<AdminApp>('put', `/admin/apps/${id}`, data),
   getUserDetail: (id: number) =>
     request<{
-      user: AdminUser & { createdAt: string; updatedAt: string };
+      user: AdminUser & {
+        createdAt: string;
+        updatedAt: string;
+        /** 完整号码，没绑定时为 null；旧服务端没有这几项 */
+        phone?: string | null;
+        phoneVerifiedAt?: string | null;
+        phoneExemptedAt?: string | null;
+      };
       activity: {
         lastOperationAt: string | null;
         dormantMarkedAt: string | null;

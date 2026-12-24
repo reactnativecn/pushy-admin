@@ -311,6 +311,12 @@ export const api = {
       params,
       { suppressErrorToast: true },
     ),
+  sendBindPhoneSmsCode: (params: {
+    phone: string;
+    captchaVerifyParam: string;
+  }) => request('post', '/user/phone/sms-code', params),
+  bindPhone: (params: { phone: string; smsCode: string; pwd?: string }) =>
+    request<{ phone: string }>('post', '/user/phone/bind', params),
   requestAccountDeletion: (params: { pwd: string }) =>
     request<{ message: string }>('post', '/user/delete/request', params, {
       suppressErrorToast: true,

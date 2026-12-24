@@ -80,6 +80,31 @@ const AppPackagesTable = ({ appId }: { appId: number }) => {
   );
 };
 
+export const describePhone = (
+  user: {
+    phone?: string | null;
+    phoneVerifiedAt?: string | null;
+    phoneExemptedAt?: string | null;
+  },
+  t: (key: string, options?: Record<string, unknown>) => string,
+) => {
+  if (user.phone) {
+    return t('admin_users.phone_verified', {
+      phone: user.phone,
+      time: formatDateTime(user.phoneVerifiedAt),
+    });
+  }
+  // 旧服务端没有这一项，不能当成未绑定
+  if (user.phone === undefined) {
+    return '-';
+  }
+  return user.phoneExemptedAt
+    ? t('admin_users.phone_exempted', {
+        time: formatDateTime(user.phoneExemptedAt),
+      })
+    : t('user.phone_unbound');
+};
+
 export const UserDetailDrawer = ({
   userId,
   open,
@@ -170,6 +195,9 @@ export const UserDetailDrawer = ({
                 span={2}
               >
                 {detail.user.email}
+              </Descriptions.Item>
+              <Descriptions.Item label={translate('user.phone')} span={2}>
+                {describePhone(detail.user, t)}
               </Descriptions.Item>
               <Descriptions.Item label={translate('admin_users.col_status')}>
                 <Badge

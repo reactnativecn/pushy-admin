@@ -2,6 +2,7 @@ import { LogoutOutlined } from '@ant-design/icons';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { Button, Descriptions, message, Popover, Spin } from 'antd';
 import { useTranslation } from 'react-i18next';
+import { PhoneSetting } from '@/components/phone-binding';
 import { api } from '@/services/api';
 import { logout } from '@/services/auth';
 import { useAppList, useUserInfo } from '@/utils/hooks';
@@ -144,6 +145,11 @@ function UserPanel() {
         <Descriptions.Item label={t('user.email')}>
           <span className="break-all">{email}</span>
         </Descriptions.Item>
+        {user.phoneVerification && (
+          <Descriptions.Item label={t('user.phone')}>
+            <PhoneSetting status={user.phoneVerification} />
+          </Descriptions.Item>
+        )}
         <Descriptions.Item label={t('user.security_settings')}>
           <div className="flex flex-wrap items-center gap-3">
             <EmailChangeButton currentEmail={email} />

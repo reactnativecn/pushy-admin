@@ -3,6 +3,15 @@ export type Tier =
 
 export type AdminRole = 'full' | 'readonly';
 
+/** 已有账户的手机号绑定；服务端未开放时 User 上没有这一项 */
+export interface PhoneVerification {
+  /** 打码后的号码，没绑定时为 null */
+  phone: string | null;
+  /** 是否显示提醒横幅 */
+  remind: boolean;
+  captcha: { region: string; prefix: string; sceneId: string };
+}
+
 export interface User {
   email: string;
   id: number;
@@ -22,6 +31,7 @@ export interface User {
   adminRole?: AdminRole;
   /** 已确认注销时的到期删除时间，到期前可撤回 */
   deletionScheduledAt?: string;
+  phoneVerification?: PhoneVerification;
 }
 
 export interface AdminUser {

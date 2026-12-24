@@ -10,17 +10,12 @@ import {
   type RegisterFormValues,
   shouldCooldownAfterError,
 } from '@/pages/register.logic';
-import {
-  type CaptchaConfig,
-  type CaptchaSession,
-  createCaptchaSession,
-} from '@/services/aliyun-captcha';
+import type { CaptchaConfig } from '@/services/aliyun-captcha';
 import { api } from '@/services/api';
 import { useLocalStorageCooldown } from '@/utils/hooks';
+import { useCaptcha } from './use-captcha';
 
 const CRESC_URL = 'https://cresc.dev';
-const CAPTCHA_ELEMENT_ID = 'register-captcha';
-const CAPTCHA_BUTTON_ID = 'register-captcha-button';
 
 /** 注册表单里的手机号与短信验证码，只在服务端要求验证手机号时渲染。 */
 export function RegisterPhoneFields({
@@ -28,7 +23,7 @@ export function RegisterPhoneFields({
 }: {
   captcha: CaptchaConfig | null;
 }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const form = Form.useFormInstance<RegisterFormValues>();
   // 只存发送时间，不存手机号
   const { isCoolingDown, remainingSeconds, startCooldown } =
@@ -50,49 +45,15 @@ export function RegisterPhoneFields({
     },
   });
 
-  const session = useRef<CaptchaSession | null>(null);
-  const language = i18n.language?.startsWith('en') ? 'en' : 'cn';
   // 脚本一加载就会采集设备信息，所以要等用户同意协议
   const agreed = Form.useWatch('agreed', form) === true;
-  useEffect(() => {
-    if (!captcha || !agreed) {
-      return;
-    }
-    const current = createCaptchaSession({
-      config: captcha,
-      language,
-      element: `#${CAPTCHA_ELEMENT_ID}`,
-      button: `#${CAPTCHA_BUTTON_ID}`,
-    });
-    session.current = current;
-    // 同意后就准备好，点按钮时不用等；失败了点按钮时会重试
-    current.prepare().catch(() => {});
-    return () => {
-      current.dispose();
-      session.current = null;
-    };
-  }, [captcha, language, agreed]);
-
-  const [preparing, setPreparing] = useState(false);
+  const { passCaptcha, preparing, elements } = useCaptcha({
+    config: captcha,
+    enabled: agreed,
+    id: 'register-captcha',
+  });
   // 弹窗打开前的连点靠它挡住；弹窗打开后放开，万一弹窗没出来还能再点
   const opening = useRef(false);
-  const passCaptcha = async () => {
-    const current = session.current;
-    try {
-      if (!current) {
-        throw Error('captcha is not configured');
-      }
-      setPreparing(true);
-      await current.prepare().finally(() => setPreparing(false));
-      return await current.verify();
-    } catch {
-      // 等待时取消了同意或换了语言，不算加载失败
-      if (session.current === current) {
-        message.error(t('register.captcha_load_failed'));
-      }
-      return null;
-    }
-  };
   const sendCode = async () => {
     if (opening.current) {
       return;
@@ -246,9 +207,7 @@ export function RegisterPhoneFields({
           }}
         />
       </Modal>
-      {/* 验证码 SDK 要求页面上有这两个元素；弹窗由代码打开，按钮不给用户点 */}
-      <div id={CAPTCHA_ELEMENT_ID} />
-      <div id={CAPTCHA_BUTTON_ID} hidden />
+      {elements}
     </>
   );
 }

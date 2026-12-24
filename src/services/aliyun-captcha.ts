@@ -1,5 +1,5 @@
 /**
- * 阿里云验证码 2.0（V3 架构，弹出式）。脚本只在注册需要短信验证时才加载。
+ * 阿里云验证码 2.0（V3 架构，弹出式）。脚本只在注册或绑定手机号需要发短信时才加载。
  * 文档：https://help.aliyun.com/zh/captcha/captcha2-0/user-guide/new-architecture-for-web-and-h5-client-access
  */
 
