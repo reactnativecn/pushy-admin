@@ -35,6 +35,9 @@
     "agreement_required": "请阅读并同意后勾选此处",
     "agreement_prefix": "已阅读并同意",
     "agreement_link": "用户协议",
+    "agreement_modal_title": "请先同意用户协议",
+    "agreement_modal_content": "获取短信验证码前，请阅读并同意<agreement>《用户协议》</agreement>。",
+    "agreement_modal_ok": "同意并继续",
     "create_button": "注册",
     "has_account": "已有帐号？"
   },

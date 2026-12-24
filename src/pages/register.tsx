@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
-import { Button, Checkbox, Form, Input, Row } from 'antd';
+import { Button, Checkbox, Form, Input } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { AGREEMENT_URL } from '@/constants/links';
 import { AuthFormShell } from '@/pages/auth/auth-form-shell';
 import { RegisterPhoneFields } from '@/pages/auth/register-phone-fields';
 import {
@@ -45,7 +46,7 @@ const Register = () => {
   return (
     <AuthFormShell slogan={t('register.slogan')}>
       <Form<RegisterFormValues> onFinish={(values) => submit(values)}>
-        <Form.Item name="name" hasFeedback>
+        <Form.Item name="name">
           <Input
             placeholder={t('register.username_placeholder')}
             size="large"
@@ -54,7 +55,6 @@ const Register = () => {
         </Form.Item>
         <Form.Item
           name="email"
-          hasFeedback
           validateTrigger="onBlur"
           rules={
             phoneRequired
@@ -78,50 +78,42 @@ const Register = () => {
         {phoneRequired && (
           <RegisterPhoneFields captcha={options?.captcha ?? null} />
         )}
-        <Form.Item>
+        {/* 获取验证码前就要同意协议，所以放在按钮上方 */}
+        <Form.Item
+          name="agreed"
+          valuePropName="checked"
+          rules={[
+            {
+              validator: (_, value) =>
+                value
+                  ? Promise.resolve()
+                  : Promise.reject(Error(t('register.agreement_required'))),
+            },
+          ]}
+        >
+          <Checkbox>
+            {t('register.agreement_prefix')}{' '}
+            <a target="_blank" href={AGREEMENT_URL} rel="noopener noreferrer">
+              {t('register.agreement_link')}
+            </a>
+          </Checkbox>
+        </Form.Item>
+        <Form.Item className="mb-5!">
           <Button
             type="primary"
             htmlType="submit"
             size="large"
             loading={loading}
             disabled={optionsPending}
+            block
           >
             {t('register.create_button')}
           </Button>
         </Form.Item>
-        <Form.Item>
-          <Row justify="space-between">
-            <Form.Item
-              name="agreed"
-              valuePropName="checked"
-              rules={[
-                {
-                  validator: (_, value) =>
-                    value
-                      ? Promise.resolve()
-                      : Promise.reject(Error(t('register.agreement_required'))),
-                },
-              ]}
-              hasFeedback
-              noStyle
-            >
-              <Checkbox>
-                <span>
-                  {t('register.agreement_prefix')}{' '}
-                  <a
-                    target="_blank"
-                    href="https://pushy.reactnative.cn/agreement/"
-                    rel="noopener noreferrer"
-                  >
-                    {t('register.agreement_link')}
-                  </a>
-                </span>
-              </Checkbox>
-            </Form.Item>
-            <span />
-            <Link to={rootRouterPath.login}>{t('register.has_account')}</Link>
-          </Row>
-        </Form.Item>
+        <div className="pb-6 text-center text-sm text-text-secondary">
+          {t('register.has_account')}{' '}
+          <Link to={rootRouterPath.login}>{t('login.login_button')}</Link>
+        </div>
       </Form>
     </AuthFormShell>
   );

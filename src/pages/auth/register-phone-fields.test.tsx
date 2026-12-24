@@ -134,7 +134,12 @@ test('does not send unless the captcha is passed', async () => {
   expect(sendMock).toHaveBeenCalledTimes(1);
 });
 
-test('loads the captcha only after the agreement is accepted', async () => {
+const modalButton = (kind: 'primary' | 'default') =>
+  document.querySelector(
+    `.ant-modal-footer .ant-btn-${kind}`,
+  ) as HTMLButtonElement;
+
+test('asks for the agreement, then sends without a second click', async () => {
   const { button, container, sendMock } = setup(
     async () => ({}),
     undefined,
@@ -143,17 +148,44 @@ test('loads the captcha only after the agreement is accepted', async () => {
   );
   fireEvent.click(button);
   await settle();
+  // 同意之前不能加载验证码脚本
   expect(inits).toBe(0);
   expect(sendMock).not.toHaveBeenCalled();
-  expect(container.querySelectorAll('.ant-form-item-has-error').length).toBe(1);
+  fireEvent.click(modalButton('primary'));
+  await waitFor(() => expect(sendMock).toHaveBeenCalledTimes(1));
+  await settle();
+  expect(sendMock).toHaveBeenCalledTimes(1);
+  expect(popups).toBe(1);
+  const agreed = container.querySelector(
+    'input[type="checkbox"]',
+  ) as HTMLInputElement;
+  expect(agreed.checked).toBe(true);
+});
+
+test('declining the agreement sends nothing and marks the checkbox', async () => {
+  const { button, container, sendMock } = setup(
+    async () => ({}),
+    undefined,
+    captcha,
+    false,
+  );
+  fireEvent.click(button);
+  await settle();
+  fireEvent.click(modalButton('default'));
+  await waitFor(() =>
+    expect(container.querySelectorAll('.ant-form-item-has-error').length).toBe(
+      1,
+    ),
+  );
+  expect(inits).toBe(0);
+  expect(sendMock).not.toHaveBeenCalled();
+  // 之后自己勾选只准备验证码，不会自动发送
   fireEvent.click(
     container.querySelector('input[type="checkbox"]') as HTMLInputElement,
   );
   await settle();
   expect(inits).toBe(1);
-  fireEvent.click(button);
-  await settle();
-  expect(sendMock).toHaveBeenCalledTimes(1);
+  expect(sendMock).not.toHaveBeenCalled();
 });
 
 test('does not send when the captcha is not configured', async () => {
