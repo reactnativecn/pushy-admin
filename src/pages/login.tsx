@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AuthFormShell } from '@/pages/auth/auth-form-shell';
+import { rootRouterPath } from '@/router';
 import { login } from '@/services/auth';
 
 const Login = () => {
@@ -11,7 +12,15 @@ const Login = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   return (
-    <AuthFormShell title={t('login.login_button')} slogan={t('login.slogan')}>
+    <AuthFormShell
+      title={t('login.title')}
+      alternative={
+        <>
+          {t('login.no_account')}{' '}
+          <Link to={rootRouterPath.register}>{t('login.register')}</Link>
+        </>
+      }
+    >
       <form
         onSubmit={async (e) => {
           e.preventDefault();
@@ -61,9 +70,6 @@ const Login = () => {
           block
         >
           {t('login.login_button')}
-        </Button>
-        <Button className="mt-3" size="large" block href="#/register">
-          {t('login.register')}
         </Button>
       </form>
     </AuthFormShell>

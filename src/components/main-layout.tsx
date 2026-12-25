@@ -34,7 +34,14 @@ const MainLayout = () => {
 
   return (
     <Layout>
-      <Layout>
+      {/* 登录、注册等未登录页面整页同一底色，顶栏和页脚不再分块 */}
+      <Layout
+        className={
+          usesPublicChrome
+            ? 'bg-container! [&_.ant-layout-footer]:bg-container! [&_.ant-layout-header]:border-transparent!'
+            : undefined
+        }
+      >
         <Layout.Header
           style={{ ...style.header, paddingInline: isMobile ? 12 : 24 }}
         >

@@ -51,8 +51,13 @@ const Register = () => {
 
   return (
     <AuthFormShell
-      title={t('register.create_button')}
-      slogan={t('register.slogan')}
+      title={t('register.title')}
+      alternative={
+        <>
+          {t('register.has_account')}{' '}
+          <Link to={rootRouterPath.login}>{t('login.login_button')}</Link>
+        </>
+      }
     >
       <Form<RegisterFormValues>
         layout="vertical"
@@ -121,7 +126,7 @@ const Register = () => {
             </a>
           </Checkbox>
         </Form.Item>
-        <Form.Item className="mb-5!">
+        <Form.Item className="mb-0!">
           <Button
             type="primary"
             htmlType="submit"
@@ -133,10 +138,6 @@ const Register = () => {
             {t('register.create_button')}
           </Button>
         </Form.Item>
-        <div className="pb-6 text-center text-sm text-text-secondary">
-          {t('register.has_account')}{' '}
-          <Link to={rootRouterPath.login}>{t('login.login_button')}</Link>
-        </div>
       </Form>
     </AuthFormShell>
   );
