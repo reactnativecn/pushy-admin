@@ -2,6 +2,7 @@ import {
   CheckCircleOutlined,
   DeleteOutlined,
   EditOutlined,
+  EllipsisOutlined,
   EyeOutlined,
   SearchOutlined,
   StopOutlined,
@@ -16,6 +17,7 @@ import {
   Button,
   Card,
   DatePicker,
+  Dropdown,
   Form,
   Input,
   message,
@@ -25,6 +27,7 @@ import {
   Spin,
   Table,
   Tag,
+  Tooltip,
   Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
@@ -317,6 +320,15 @@ export const Component = () => {
       sortOrder: sortOrderOf('name'),
     },
     {
+      // 列表接口只返回掩码和尾号，完整号码在用户详情里
+      title: t('user.phone'),
+      dataIndex: 'phoneMasked',
+      key: 'phoneMasked',
+      responsive: ['sm'],
+      width: 110,
+      render: (phone?: string) => phone || '-',
+    },
+    {
       title: t('admin_users.col_status'),
       dataIndex: 'status',
       key: 'status',
@@ -384,58 +396,74 @@ export const Component = () => {
     {
       title: t('admin_users.col_actions'),
       key: 'action',
-      width: canWrite ? 210 : 90,
+      width: canWrite ? 116 : 72,
       render: (_value, record) => (
-        <Space size="small">
-          <Button
-            type="link"
-            icon={<EyeOutlined />}
-            onClick={() => {
-              setViewingUserId(record.id);
-              setIsDetailOpen(true);
-            }}
-          >
-            {t('admin_users.view')}
-          </Button>
+        <Space size={4}>
+          <Tooltip title={t('admin_users.view')}>
+            <Button
+              type="link"
+              size="small"
+              aria-label={t('admin_users.view')}
+              icon={<EyeOutlined />}
+              onClick={() => {
+                setViewingUserId(record.id);
+                setIsDetailOpen(true);
+              }}
+            />
+          </Tooltip>
           {canWrite && (
             <>
-              <Button
-                type="link"
-                icon={<EditOutlined />}
-                onClick={() => handleEdit(record)}
-              >
-                {t('admin_users.edit')}
-              </Button>
-              <Button
-                type="link"
-                danger={!record.suspended}
-                icon={
-                  record.suspended ? <CheckCircleOutlined /> : <StopOutlined />
-                }
-                onClick={() => handleSuspension(record)}
-              >
-                {t(
-                  record.suspended
-                    ? 'admin_users.unsuspend'
-                    : 'admin_users.suspend',
-                )}
-              </Button>
-              {(record.status === 'dormant' ||
-                record.status === 'unverified' ||
-                record.status === 'suspended') && (
+              <Tooltip title={t('admin_users.edit')}>
                 <Button
                   type="link"
-                  danger
-                  icon={<DeleteOutlined />}
-                  loading={
-                    deleteMutation.isPending &&
-                    deleteMutation.variables === record.id
-                  }
-                  onClick={() => handleDelete(record)}
-                >
-                  {t('admin_users.delete')}
-                </Button>
-              )}
+                  size="small"
+                  aria-label={t('admin_users.edit')}
+                  icon={<EditOutlined />}
+                  onClick={() => handleEdit(record)}
+                />
+              </Tooltip>
+              <Dropdown
+                trigger={['click']}
+                menu={{
+                  items: [
+                    {
+                      key: 'suspension',
+                      icon: record.suspended ? (
+                        <CheckCircleOutlined />
+                      ) : (
+                        <StopOutlined />
+                      ),
+                      label: t(
+                        record.suspended
+                          ? 'admin_users.unsuspend'
+                          : 'admin_users.suspend',
+                      ),
+                      danger: !record.suspended,
+                      onClick: () => handleSuspension(record),
+                    },
+                    ...(record.status === 'dormant' ||
+                    record.status === 'unverified' ||
+                    record.status === 'suspended'
+                      ? [
+                          {
+                            key: 'delete',
+                            icon: <DeleteOutlined />,
+                            label: t('admin_users.delete'),
+                            danger: true,
+                            onClick: () => handleDelete(record),
+                          },
+                        ]
+                      : []),
+                  ],
+                }}
+              >
+                <Button
+                  type="link"
+                  size="small"
+                  aria-label={t('admin_users.more_actions')}
+                  icon={<EllipsisOutlined />}
+                />
+              </Dropdown>
             </>
           )}
         </Space>

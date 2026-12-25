@@ -936,6 +936,7 @@
     "has_quota": "有",
     "edit": "编辑",
     "view": "查看",
+    "more_actions": "更多操作",
     "title": "用户管理",
     "description": "当前搜索条件和分页会保留在 URL 中，方便排查问题时直接分享链接。",
     "search_placeholder": "搜索用户名或邮箱",

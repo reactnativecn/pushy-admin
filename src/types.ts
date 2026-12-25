@@ -48,6 +48,8 @@ export interface AdminUser {
   tierExpiresAt?: string | null;
   quota?: Quota | null;
   createdAt?: string;
+  /** "****" 加尾号；没绑定时、以及旧服务端都不返回 */
+  phoneMasked?: string;
 }
 
 export interface AdminEmailDomain {

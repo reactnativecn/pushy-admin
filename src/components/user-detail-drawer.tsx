@@ -118,7 +118,12 @@ export const UnbindPhoneButton = ({ userId }: { userId: number }) => {
     },
     // 失败时也刷新：可能已被别的管理员解绑
     onSettled: () =>
-      queryClient.invalidateQueries({ queryKey: adminKeys.userDetail(userId) }),
+      Promise.all([
+        queryClient.invalidateQueries({
+          queryKey: adminKeys.userDetail(userId),
+        }),
+        queryClient.invalidateQueries({ queryKey: adminKeys.users() }),
+      ]),
   });
   return (
     <Popconfirm

@@ -936,6 +936,7 @@
     "has_quota": "Yes",
     "edit": "Edit",
     "view": "View",
+    "more_actions": "More actions",
     "title": "User Management",
     "description": "Search and pagination stay in the URL so the same review context is easy to reopen.",
     "search_placeholder": "Search by name or email",
