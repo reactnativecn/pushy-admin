@@ -50,6 +50,8 @@ export interface AdminUser {
   createdAt?: string;
   /** "****" 加尾号；没绑定时、以及旧服务端都不返回 */
   phoneMasked?: string;
+  /** 没有绑定手机号，但已豁免绑定要求 */
+  phoneExempted?: boolean;
 }
 
 export interface AdminEmailDomain {

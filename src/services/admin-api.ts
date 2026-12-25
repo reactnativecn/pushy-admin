@@ -340,8 +340,8 @@ export const adminApi = {
     domain?: string;
     status?: string;
     tier?: string;
-    /** 是否已绑定手机号 */
-    phone?: 'bound' | 'unbound';
+    /** 手机号绑定情况，unbound 不含已豁免的账号 */
+    phone?: 'bound' | 'unbound' | 'exempted';
     orderBy?: string;
     order?: 'asc' | 'desc';
     limit?: number;

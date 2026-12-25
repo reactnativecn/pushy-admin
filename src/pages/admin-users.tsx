@@ -336,7 +336,9 @@ export const Component = () => {
         value,
       })),
       filteredValue: phoneFilter ? [phoneFilter] : null,
-      render: (phone?: string) => phone || '-',
+      render: (phone: string | undefined, record: AdminUser) =>
+        phone ||
+        (record.phoneExempted ? t('admin_users.phone_filter_exempted') : '-'),
     },
     {
       title: t('admin_users.col_status'),

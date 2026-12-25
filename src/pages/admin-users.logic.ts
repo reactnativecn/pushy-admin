@@ -80,7 +80,8 @@ export const getTierOptions = (t: (key: string) => string) =>
 export const parseUserStatusFilter = (value: string | null) =>
   pickAllowed(value, USER_STATUS_VALUES);
 
-export const PHONE_FILTER_VALUES = ['bound', 'unbound'] as const;
+// 三类互斥：已豁免指没有绑定且被豁免的账号，不计入未绑定
+export const PHONE_FILTER_VALUES = ['bound', 'unbound', 'exempted'] as const;
 
 export const parsePhoneFilter = (value: string | null) =>
   pickAllowed(value, PHONE_FILTER_VALUES);

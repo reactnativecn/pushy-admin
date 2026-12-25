@@ -970,6 +970,7 @@
     "phone_unbind_confirm_desc": "号码会被删除且不保留记录，用户可以重新绑定新的手机号。",
     "phone_filter_bound": "已绑定",
     "phone_filter_unbound": "未绑定",
+    "phone_filter_exempted": "已豁免",
     "phone_unbind_done": "已解绑手机号",
     "delete": "删除",
     "user_deleted": "已删除 {{email}}",

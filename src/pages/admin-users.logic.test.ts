@@ -74,9 +74,10 @@ describe('URL filter parsing', () => {
     expect(parseUserStatusFilter(null)).toBeUndefined();
   });
 
-  test('phone filter only accepts bound and unbound', () => {
+  test('phone filter only accepts known phone states', () => {
     expect(parsePhoneFilter('bound')).toBe('bound');
     expect(parsePhoneFilter('unbound')).toBe('unbound');
+    expect(parsePhoneFilter('exempted')).toBe('exempted');
     expect(parsePhoneFilter('13800138000')).toBeUndefined();
     expect(parsePhoneFilter(null)).toBeUndefined();
   });
