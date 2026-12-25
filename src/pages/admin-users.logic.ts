@@ -17,7 +17,7 @@ export const SORTABLE_COLUMNS = new Set([
 ]);
 
 // 表头单选筛选,值直接同步到同名 URL 参数
-export const FILTER_KEYS = ['status', 'tier'] as const;
+export const FILTER_KEYS = ['status', 'tier', 'phone'] as const;
 
 export const statusMeta = (
   status: string | null | undefined,
@@ -79,6 +79,11 @@ export const getTierOptions = (t: (key: string) => string) =>
 // URL 里的筛选值可能被手改，不认识的值不发给接口
 export const parseUserStatusFilter = (value: string | null) =>
   pickAllowed(value, USER_STATUS_VALUES);
+
+export const PHONE_FILTER_VALUES = ['bound', 'unbound'] as const;
+
+export const parsePhoneFilter = (value: string | null) =>
+  pickAllowed(value, PHONE_FILTER_VALUES);
 
 export const parseTierFilter = (value: string | null) =>
   pickAllowed(value, TIER_VALUES);

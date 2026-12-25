@@ -55,9 +55,11 @@ import {
   getExtendedTierExpiry,
   getInitialQuotaValue,
   getTierOptions,
+  parsePhoneFilter,
   parseQuotaInput,
   parseTierFilter,
   parseUserStatusFilter,
+  PHONE_FILTER_VALUES,
   SORTABLE_COLUMNS,
   statusMeta,
   USER_STATUS_VALUES,
@@ -111,6 +113,7 @@ export const Component = () => {
 
   const statusFilter = parseUserStatusFilter(searchParams.get('status'));
   const tierFilter = parseTierFilter(searchParams.get('tier'));
+  const phoneFilter = parsePhoneFilter(searchParams.get('phone'));
   const domainFilter = searchParams.get('domain') || undefined;
 
   const { data, isLoading, isPlaceholderData } = useQuery({
@@ -119,6 +122,7 @@ export const Component = () => {
       domainFilter,
       statusFilter,
       tierFilter,
+      phoneFilter,
       orderBy,
       order,
       currentPage,
@@ -130,6 +134,7 @@ export const Component = () => {
         domain: domainFilter,
         status: statusFilter,
         tier: tierFilter,
+        phone: phoneFilter,
         orderBy,
         order,
         limit: pageSize,
@@ -321,9 +326,16 @@ export const Component = () => {
       // 列表接口只返回掩码和尾号，完整号码在用户详情里
       title: t('user.phone'),
       dataIndex: 'phoneMasked',
-      key: 'phoneMasked',
+      // key 与 URL 筛选参数同名
+      key: 'phone',
       responsive: ['sm'],
-      width: 110,
+      width: 120,
+      filterMultiple: false,
+      filters: PHONE_FILTER_VALUES.map((value) => ({
+        text: t(`admin_users.phone_filter_${value}`),
+        value,
+      })),
+      filteredValue: phoneFilter ? [phoneFilter] : null,
       render: (phone?: string) => phone || '-',
     },
     {

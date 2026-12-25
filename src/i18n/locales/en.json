@@ -968,6 +968,8 @@
     "phone_unbind": "Remove number",
     "phone_unbind_confirm_title": "Remove this user's mobile number?",
     "phone_unbind_confirm_desc": "The number is deleted and no copy is kept. The user can then add a new one.",
+    "phone_filter_bound": "Added",
+    "phone_filter_unbound": "Not added",
     "phone_unbind_done": "Mobile number removed",
     "delete": "Delete",
     "user_deleted": "Deleted {{email}}",

@@ -340,6 +340,8 @@ export const adminApi = {
     domain?: string;
     status?: string;
     tier?: string;
+    /** 是否已绑定手机号 */
+    phone?: 'bound' | 'unbound';
     orderBy?: string;
     order?: 'asc' | 'desc';
     limit?: number;
@@ -350,6 +352,7 @@ export const adminApi = {
     if (params?.domain) queryParams.set('domain', params.domain);
     if (params?.status) queryParams.set('status', params.status);
     if (params?.tier) queryParams.set('tier', params.tier);
+    if (params?.phone) queryParams.set('phone', params.phone);
     if (params?.orderBy) queryParams.set('orderBy', params.orderBy);
     if (params?.order) queryParams.set('order', params.order);
     if (params?.limit) queryParams.set('limit', String(params.limit));

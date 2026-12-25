@@ -10,6 +10,7 @@ import {
   getExtendedTierExpiry,
   getInitialQuotaValue,
   getTierOptions,
+  parsePhoneFilter,
   parseQuotaInput,
   parseTierFilter,
   parseUserStatusFilter,
@@ -42,7 +43,7 @@ describe('table config', () => {
         'tierExpiresAt',
       ].sort(),
     );
-    expect(FILTER_KEYS).toEqual(['status', 'tier']);
+    expect(FILTER_KEYS).toEqual(['status', 'tier', 'phone']);
   });
 
   test('tier options cover every tier including custom', () => {
@@ -71,6 +72,13 @@ describe('URL filter parsing', () => {
     expect(parseUserStatusFilter('dormant')).toBe('dormant');
     expect(parseUserStatusFilter('deleted')).toBeUndefined();
     expect(parseUserStatusFilter(null)).toBeUndefined();
+  });
+
+  test('phone filter only accepts bound and unbound', () => {
+    expect(parsePhoneFilter('bound')).toBe('bound');
+    expect(parsePhoneFilter('unbound')).toBe('unbound');
+    expect(parsePhoneFilter('13800138000')).toBeUndefined();
+    expect(parsePhoneFilter(null)).toBeUndefined();
   });
 
   test('tier filter only accepts known tiers', () => {
