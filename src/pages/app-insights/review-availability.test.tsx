@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import i18n from 'i18next';
 import '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import { metricsKeys } from '@/utils/query-keys';
 import { summarizeBreakdown } from './breakdown.logic';
 import { FailuresPanel } from './failures-panel';
@@ -17,7 +18,7 @@ beforeEach(async () => {
     disconnect() {}
   } as any;
   global.ShadowRoot = class {} as any;
-  await i18n.changeLanguage('en');
+  await switchLanguage('en');
 });
 afterEach(() => {
   cleanup();
@@ -112,7 +113,7 @@ test('mixed availability keeps observed failures visible while explaining missin
   ).not.toBeNull();
 });
 test('Chinese availability distinguishes legacy missing buckets from an empty filter', async () => {
-  await i18n.changeLanguage('zh-CN');
+  await switchLanguage('zh-CN');
   const summary = summarizeBreakdown(
     [
       day(),

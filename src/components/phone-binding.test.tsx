@@ -8,7 +8,8 @@ import {
   waitFor,
 } from '@testing-library/react';
 import { api } from '@/services/api';
-import { BindPhoneForm, PhoneSetting } from './phone-binding';
+import { BindPhoneForm } from './bind-phone-modal';
+import { PhoneSetting } from './phone-binding';
 
 const mockedApi = api as unknown as Record<string, unknown>;
 const original = {

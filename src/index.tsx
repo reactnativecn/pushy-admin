@@ -8,7 +8,8 @@ import { useTranslation } from 'react-i18next';
 import { RouterProvider } from 'react-router-dom';
 
 import './index.css';
-import './i18n';
+import i18n from './i18n';
+import { switchLanguage } from './i18n/catalogs';
 import './utils/dayjs';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { router } from './router';
@@ -67,5 +68,8 @@ function App() {
 
 const root = document.getElementById('main');
 if (root) {
-  createRoot(root).render(<App />);
+  // 语言包和当前页面的代码同时下载。语言包重试后仍失败也照常渲染，不能留白屏
+  void switchLanguage(i18n.language)
+    .catch((error) => console.error('Failed to load translations', error))
+    .then(() => createRoot(root).render(<App />));
 }

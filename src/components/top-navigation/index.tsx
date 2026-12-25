@@ -23,9 +23,10 @@ import { useUserInfo } from '@/utils/hooks';
 import { type ThemeMode, useThemeMode } from '@/utils/theme-mode';
 import { ReactComponent as LogoH } from '../../assets/logo-h.svg';
 import { DailyCheckQuotaUserTrigger } from '../daily-check-quota';
-import { SwitchEndpointModal } from '../switch-endpoint-modal';
+import { lazyModal } from '../lazy-modal';
 import { AppSwitcher } from './app-switcher';
 import {
+  changeLanguage,
   getCurrentLanguage,
   getExternalItems,
   getLanguageMenuItem,
@@ -36,6 +37,10 @@ import {
 } from './nav-items';
 import { useManageAppDrawerPlacement } from './use-app-drawer-placement';
 import { WorkspaceSwitcher } from './workspace-switcher';
+
+const SwitchEndpointModal = lazyModal(() =>
+  import('../switch-endpoint-modal').then((m) => m.SwitchEndpointModal),
+);
 
 /** 只读管理员只能看授权账号的数据，全站数据的页面不出现在菜单里。 */
 const READONLY_ADMIN_MENU_KEYS = new Set([
@@ -333,7 +338,7 @@ export default function TopNavigation({
               `theme:${themeMode}`,
             ]}
             onLanguageChange={(language) => {
-              void i18n.changeLanguage(language);
+              changeLanguage(language);
             }}
             onThemeChange={setThemeMode}
             onOpenEndpointModal={() => setEndpointModalOpen(true)}

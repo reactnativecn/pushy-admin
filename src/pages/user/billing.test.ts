@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test';
-import { resources } from '@/i18n/resources';
+import en from '@/i18n/locales/en.json';
+import zhCN from '@/i18n/locales/zh-CN.json';
 import {
   getAnnualDiscount,
   isPurchasableTier,
@@ -60,7 +61,7 @@ describe('purchasable tiers', () => {
   });
 
   test('每个版本名称的文案 key 在两个语言包里都存在', () => {
-    for (const locale of [resources.en, resources['zh-CN']]) {
+    for (const locale of [en, zhCN]) {
       for (const key of Object.values(PURCHASABLE_TIER_LABEL_KEY)) {
         const value = key
           .split('.')
@@ -69,7 +70,7 @@ describe('purchasable tiers', () => {
               node && typeof node === 'object'
                 ? (node as Record<string, unknown>)[part]
                 : undefined,
-            locale.translation,
+            locale,
           );
         expect(typeof value).toBe('string');
       }

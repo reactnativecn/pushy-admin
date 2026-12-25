@@ -3,6 +3,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
 import i18n from 'i18next';
 import '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import en from '@/i18n/locales/en.json';
 import zhCN from '@/i18n/locales/zh-CN.json';
 import { metricsKeys } from '@/utils/query-keys';
@@ -21,7 +22,7 @@ beforeEach(async () => {
     disconnect() {}
   } as any;
   global.ShadowRoot = class {} as any;
-  await i18n.changeLanguage('en');
+  await switchLanguage('en');
 });
 afterEach(() => {
   cleanup();

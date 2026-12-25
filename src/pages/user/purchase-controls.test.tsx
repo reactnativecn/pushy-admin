@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, expect, test } from 'bun:test';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
-import i18n from 'i18next';
 import '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import type { OrderQuotes } from './billing';
 import { getPopoverContentMaxHeight } from './purchase-action-popover';
 import {
@@ -87,7 +87,7 @@ describe('UpgradePurchaseControls', () => {
   });
 
   test('renders monthly and annual upgrade options for free accounts', async () => {
-    await i18n.changeLanguage('zh-CN');
+    await switchLanguage('zh-CN');
 
     render(
       <ConfigProvider>
@@ -179,7 +179,7 @@ describe('RenewalPurchaseButton', () => {
   });
 
   test('marks only the annual renewal of a gifting tier', async () => {
-    await i18n.changeLanguage('zh-CN');
+    await switchLanguage('zh-CN');
     render(
       <ConfigProvider>
         <RenewalPurchaseButton
@@ -197,7 +197,7 @@ describe('RenewalPurchaseButton', () => {
   });
 
   test('custom plans renew without a Token gift', async () => {
-    await i18n.changeLanguage('zh-CN');
+    await switchLanguage('zh-CN');
     render(
       <ConfigProvider>
         <RenewalPurchaseButton

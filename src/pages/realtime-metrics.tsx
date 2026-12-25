@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { AppDetailHeader } from '@/components/app-detail-header';
 import { AppDrawerLayout } from '@/components/app-drawer';
-import { useAppSettingsModal } from '@/components/app-settings-modal';
+import { useAppSettingsModal } from '@/components/use-app-settings-modal';
 import { appViewPath, rootRouterPath, router } from '@/router';
 import { rememberRecentApp } from '@/utils/app-preferences';
 import { patchSearchParams } from '@/utils/helper';

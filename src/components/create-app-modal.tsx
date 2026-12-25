@@ -4,11 +4,13 @@ import { createApp } from '@/services/mutations';
 import { notifyError } from '@/utils/notify-error';
 import PlatformIcon from './platform-icon';
 
+export interface CreateAppModalOptions {
+  onCreated?: (id: number) => void | Promise<void>;
+}
+
 export const showCreateAppModal = ({
   onCreated,
-}: {
-  onCreated?: (id: number) => void | Promise<void>;
-} = {}) => {
+}: CreateAppModalOptions = {}) => {
   const t = i18n.t.bind(i18n);
   let name = '';
   let platform = 'android';

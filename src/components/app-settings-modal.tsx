@@ -10,7 +10,7 @@ import {
   Switch,
   Typography,
 } from 'antd';
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppTransferSection } from '@/components/app-transfer-section';
 import { IgnoreCheckHelp } from '@/components/ignore-check-help';
@@ -21,7 +21,7 @@ import type { App } from '@/types';
 import { useUserInfo } from '@/utils/hooks';
 import { notifyError } from '@/utils/notify-error';
 import { appKeys } from '@/utils/query-keys';
-import { useModalWidth } from '@/utils/responsive';
+import type { useModalWidth } from '@/utils/responsive';
 
 export interface AppSettingsTarget {
   id: number;
@@ -37,47 +37,68 @@ type AppSettingsFormValues = Pick<
   'appKey' | 'downloadUrl' | 'ignoreBuildTime' | 'name' | 'status'
 >;
 
-export function useAppSettingsModal() {
+/** 每次打开都是一个新对象，连续两次打开同一个应用也能触发。 */
+export interface AppSettingsRequest {
+  app: AppSettingsTarget;
+  /** 由页面算好传入：这个组件首次挂载时还拿不到屏幕断点，会误判成手机。 */
+  width: ReturnType<typeof useModalWidth>;
+}
+
+export interface AppSettingsHostProps {
+  request: AppSettingsRequest;
+}
+
+/** 收到新的 request 就弹出设置。页面里通过 use-app-settings-modal 使用。 */
+export function AppSettingsHost({ request }: AppSettingsHostProps) {
   const { t } = useTranslation();
   const [modal, contextHolder] = Modal.useModal();
   const [form] = Form.useForm<AppSettingsFormValues>();
-  const modalWidth = useModalWidth(520);
   const updateApp = useUpdateApp();
 
-  const openAppSettings = (app: AppSettingsTarget) => {
-    form.resetFields();
-    form.setFieldsValue(normalizeAppSettings(app));
-    modal.confirm({
-      title: t('app_settings_modal.title'),
-      icon: null,
-      closable: true,
-      maskClosable: true,
-      width: modalWidth,
-      content: (
-        <AppSettingsModalContent appId={app.id} form={form} initialApp={app} />
-      ),
-      async onOk() {
-        try {
-          const values = form.getFieldsValue();
-          await updateApp.mutateAsync({
-            appId: app.id,
-            params: {
-              name: values.name,
-              downloadUrl: values.downloadUrl,
-              status: values.status,
-              ignoreBuildTime: values.ignoreBuildTime,
-            },
-          });
-        } catch (error) {
-          notifyError(error);
-          return Promise.reject(error);
-        }
-        message.success(t('app_settings_modal.updated'));
-      },
-    });
-  };
+  const openAppSettings = useEffectEvent(
+    ({ app, width }: AppSettingsRequest) => {
+      form.resetFields();
+      form.setFieldsValue(normalizeAppSettings(app));
+      modal.confirm({
+        title: t('app_settings_modal.title'),
+        icon: null,
+        closable: true,
+        maskClosable: true,
+        width,
+        content: (
+          <AppSettingsModalContent
+            appId={app.id}
+            form={form}
+            initialApp={app}
+          />
+        ),
+        async onOk() {
+          try {
+            const values = form.getFieldsValue();
+            await updateApp.mutateAsync({
+              appId: app.id,
+              params: {
+                name: values.name,
+                downloadUrl: values.downloadUrl,
+                status: values.status,
+                ignoreBuildTime: values.ignoreBuildTime,
+              },
+            });
+          } catch (error) {
+            notifyError(error);
+            return Promise.reject(error);
+          }
+          message.success(t('app_settings_modal.updated'));
+        },
+      });
+    },
+  );
 
-  return { contextHolder, openAppSettings };
+  useEffect(() => {
+    openAppSettings(request);
+  }, [request]);
+
+  return contextHolder;
 }
 
 function AppSettingsModalContent({

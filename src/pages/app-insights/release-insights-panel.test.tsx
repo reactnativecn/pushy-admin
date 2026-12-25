@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, expect, test } from 'bun:test';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, render, screen } from '@testing-library/react';
-import i18n from 'i18next';
 import '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import { metricsKeys } from '@/utils/query-keys';
 import { ReleaseInsightsPanel } from './release-insights-panel';
 import type { ReleaseInsights } from './release-insights-types';
@@ -14,7 +14,7 @@ beforeEach(async () => {
     disconnect() {}
   } as any;
   global.ShadowRoot = class {} as any;
-  await i18n.changeLanguage('en');
+  await switchLanguage('en');
 });
 afterEach(cleanup);
 function show(releaseInsights?: ReleaseInsights, isAdmin = false) {
@@ -69,7 +69,7 @@ test('optional API failure renders without throwing', () => {
   client.clear();
 });
 test('partial day and Hermes metadata render in Chinese with accessible day selector', async () => {
-  await i18n.changeLanguage('zh-CN');
+  await switchLanguage('zh-CN');
   const client = show(
     {
       status: 'available',

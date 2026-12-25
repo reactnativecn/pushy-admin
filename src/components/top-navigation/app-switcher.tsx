@@ -23,9 +23,9 @@ import {
 import { type AppDrawerItem, useAppWorkspaceList } from '@/utils/app-workspace';
 import { cn } from '@/utils/helper';
 import { useWorkspacePermissions } from '@/utils/hooks';
-import { useAppSettingsModal } from '../app-settings-modal';
-import { showCreateAppModal } from '../create-app-modal';
+import { openCreateAppModal } from '../open-create-app-modal';
 import PlatformIcon, { PLATFORM_LABELS } from '../platform-icon';
+import { useAppSettingsModal } from '../use-app-settings-modal';
 import { useManageAppDrawerPlacement } from './use-app-drawer-placement';
 
 type AppItem = AppDrawerItem;
@@ -99,7 +99,7 @@ export function AppSwitcher({ compact }: { compact: boolean }) {
 
   const createApp = () => {
     setOpen(false);
-    showCreateAppModal({
+    void openCreateAppModal({
       onCreated: (id) => {
         setRecentAppIds(rememberRecentApp(id));
         return router.navigate(rootRouterPath.versions(String(id)));

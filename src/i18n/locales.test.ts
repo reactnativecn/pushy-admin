@@ -2,10 +2,8 @@ import { describe, expect, it } from 'bun:test';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { resources } from './resources';
 
-// Validate both the base JSON catalogs and the effective runtime resources.
-// Runtime overlays must not bypass key parity, missing-key or markup checks.
+// Validate the JSON catalogs; catalogs.test.ts checks the runtime uses them as is.
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const LOCALES_DIR = join(HERE, 'locales');
 const SRC_DIR = join(HERE, '..');
@@ -68,17 +66,11 @@ function valueAt(locale: Json, path: string): string | undefined {
   return typeof found === 'string' ? found : undefined;
 }
 
-const en = resources.en.translation;
-const zh = resources['zh-CN'].translation;
+const en = loadLocale('en.json');
+const zh = loadLocale('zh-CN.json');
 
 describe('i18n locales', () => {
-  it('base JSON catalogs keep identical key sets', () => {
-    expect(leafKeys(loadLocale('en.json')).sort()).toEqual(
-      leafKeys(loadLocale('zh-CN.json')).sort(),
-    );
-  });
-
-  it('en 与 zh-CN 的运行时键集完全一致', () => {
+  it('en 与 zh-CN 的键集完全一致', () => {
     const enKeys = new Set(leafKeys(en));
     const zhKeys = new Set(leafKeys(zh));
     const missingInZh = [...enKeys].filter((key) => !zhKeys.has(key)).sort();
@@ -89,7 +81,7 @@ describe('i18n locales', () => {
     });
   });
 
-  it('源码里静态引用的 key 在两个运行时语言包里都存在', () => {
+  it('源码里静态引用的 key 在两个语言包里都存在', () => {
     const enKeys = new Set(leafKeys(en));
     const zhKeys = new Set(leafKeys(zh));
     const referenced = new Set(

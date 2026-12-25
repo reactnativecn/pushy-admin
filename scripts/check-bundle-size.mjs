@@ -7,7 +7,7 @@ const jsDir = join(process.cwd(), 'dist/static/js');
 const KB = 1024;
 const LIMITS = {
   // 首屏同步加载的所有 JS（index + lib-* + 公共 vendor）
-  initialTotal: 1400 * KB,
+  initialTotal: 1200 * KB,
   // 单个按需 chunk（最大的是 G2 图表库，约 1.5MB）
   asyncChunk: 1600 * KB,
   // 所有 JS 加起来

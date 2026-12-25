@@ -1,6 +1,8 @@
-import { afterEach, expect, mock, test } from 'bun:test';
+import { afterEach, beforeEach, expect, mock, test } from 'bun:test';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { cleanup, fireEvent, render, waitFor } from '@testing-library/react';
+import '@/i18n';
+import { switchLanguage } from '@/i18n/catalogs';
 import { api } from '@/services/api';
 import { clearSession, setToken } from '@/services/session';
 import { clearWorkspace, setWorkspaceAccountId } from '@/services/workspace';
@@ -14,6 +16,8 @@ const original = {
   cancel: mockedApi.cancelAccountDeletion,
   workspaces: mockedApi.listWorkspaces,
 };
+
+beforeEach(() => switchLanguage('zh-CN'));
 
 afterEach(() => {
   cleanup();

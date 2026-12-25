@@ -4,9 +4,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AppDrawerLayout } from '@/components/app-drawer';
-import { useAppSettingsModal } from '@/components/app-settings-modal';
-import { showCreateAppModal } from '@/components/create-app-modal';
+import { openCreateAppModal } from '@/components/open-create-app-modal';
 import PlatformIcon, { PLATFORM_LABELS } from '@/components/platform-icon';
+import { useAppSettingsModal } from '@/components/use-app-settings-modal';
 import { rootRouterPath } from '@/router';
 import { rememberRecentApp } from '@/utils/app-preferences';
 import { type AppDrawerItem, useAppWorkspaceList } from '@/utils/app-workspace';
@@ -45,7 +45,7 @@ export const Component = () => {
   }, 0);
 
   const createApp = () => {
-    showCreateAppModal({
+    void openCreateAppModal({
       onCreated: openManageApp,
     });
   };
