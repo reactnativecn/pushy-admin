@@ -19,8 +19,8 @@ given date and app. The primary app is used for the site screenshots.
 
 ## Capture workflow
 
-Use the browser, sign in, select the app and hide the app drawer using its
-visible Hide / 隐藏 control. The real navigation then retains the app name.
+Use the browser, sign in, select the app and hide the app drawer from its
+"…" menu (Hide / 隐藏). The real navigation then retains the app name.
 Capture at the browser's default 1280 × 720 viewport after charts finish rendering:
 
 - `overview`: Overview, 7 days, at the top.

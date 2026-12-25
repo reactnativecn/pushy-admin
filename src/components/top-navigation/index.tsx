@@ -273,6 +273,11 @@ export default function TopNavigation({
         ]
       : [];
 
+  // 桌面端横排只留文字，图标留给手机上的竖排菜单
+  const desktopItems = [...authenticatedItems, ...externalItems].map(
+    (item) => item && { ...item, icon: undefined },
+  ) as MenuItems;
+
   const mobileItems: MenuItems = [
     getThemeMenuItem(t, themeMode),
     getLanguageMenuItem(t, currentLanguage),
@@ -295,7 +300,7 @@ export default function TopNavigation({
   ];
 
   return (
-    <div className="flex min-h-16 w-full min-w-0 items-center gap-1.5 md:gap-3">
+    <div className="flex min-h-14 w-full min-w-0 items-center gap-1.5 md:gap-3">
       <Link
         to={rootRouterPath.home}
         className="flex shrink-0 items-center no-underline"
@@ -320,7 +325,7 @@ export default function TopNavigation({
           <button
             aria-label={t('nav.open_menu')}
             className={cn(
-              'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border-0 bg-primary text-white shadow-sm transition-colors hover:bg-primary-hover',
+              'flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border-0 bg-transparent text-text transition-colors hover:bg-slate-100',
               showAuthenticatedChrome && user ? undefined : 'ml-auto',
             )}
             onClick={() => setMobileMenuOpen(true)}
@@ -350,20 +355,20 @@ export default function TopNavigation({
             className="min-w-0 flex-1 border-b-0!"
             mode="horizontal"
             selectedKeys={selectedKeys}
-            items={[...authenticatedItems, ...externalItems]}
+            items={desktopItems}
             onClick={({ key }) => {
               if (key === 'admin-endpoint') {
                 setEndpointModalOpen(true);
               }
             }}
-            style={{ height: 64, lineHeight: '64px' }}
+            style={{ height: 34, lineHeight: '34px' }}
           />
           {readonlyAdminTag}
           <NavControls />
           {showAuthenticatedChrome && user && (
             <Link
               to={rootRouterPath.user}
-              className="flex h-14 w-40 items-center rounded-xl px-2 text-slate-700 no-underline transition-colors hover:bg-slate-50"
+              className="flex h-12 w-40 items-center rounded-lg px-2 text-slate-700 no-underline transition-colors hover:bg-slate-50"
             >
               <DailyCheckQuotaUserTrigger
                 showPlanDetails

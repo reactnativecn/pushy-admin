@@ -175,7 +175,6 @@ export const Component = () => {
             ? () => openAppSettings(selectedApp)
             : undefined
         }
-        sectionLabel={t('version_health.title')}
       />
       <Card>
         <div className="mb-5 flex flex-wrap items-center gap-2">

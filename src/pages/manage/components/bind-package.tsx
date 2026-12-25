@@ -1,7 +1,7 @@
 import {
   CloudDownloadOutlined,
   ExperimentOutlined,
-  LinkOutlined,
+  PlusOutlined,
   RestOutlined,
   ThunderboltOutlined,
 } from '@ant-design/icons';
@@ -37,6 +37,17 @@ import {
 } from './bind-package.logic';
 import { DepsChangeConfirmContent } from './deps-change-confirm';
 import DiffStatusTag from './diff-status-tag';
+
+/** 发布进度标记：全量是实心圆，灰度按比例填充的饼图。 */
+const RolloutMark = ({ percent }: { percent: number }) => (
+  <span
+    aria-hidden
+    className="inline-block size-2.5 rounded-full"
+    style={{
+      background: `conic-gradient(var(--ant-color-primary) ${percent}%, var(--ant-color-primary-border) 0)`,
+    }}
+  />
+);
 
 const BindPackage = ({
   versionId,
@@ -377,11 +388,14 @@ const BindPackage = ({
       const button = (
         <Button
           size="small"
-          color="primary"
-          variant={isFull ? 'filled' : 'dashed'}
+          icon={<RolloutMark percent={isFull ? 100 : rolloutConfigNumber} />}
         >
-          <span className="font-bold">{p.name}</span>
-          <span className="text-xs">{isFull ? '' : `(${rolloutConfig}%)`}</span>
+          <span className="tabular-nums">{p.name}</span>
+          {!isFull && (
+            <span className="text-text-secondary text-xs tabular-nums">
+              {rolloutConfig}%
+            </span>
+          )}
           {binding.config?.forceBoot ? (
             <Popover
               overlayStyle={{ maxWidth: 420 }}
@@ -416,7 +430,12 @@ const BindPackage = ({
           }}
           className="ant-typography-edit"
         >
-          <Button type="link" size="small" icon={<LinkOutlined />}>
+          <Button
+            type="text"
+            size="small"
+            className="text-text-secondary first:-ml-2"
+            icon={<PlusOutlined />}
+          >
             {t('bind_package.publish')}
           </Button>
         </Dropdown>

@@ -154,6 +154,24 @@ a.ant-typography:hover .ant-typography {
   color: var(--ant-color-primary-hover);
 }
 
+.rollout-field [data-updated] {
+  background-color: var(--ant-color-primary);
+  animation: rollout-reach 0.5s ease-out backwards;
+}
+
+@keyframes rollout-reach {
+  from {
+    background-color: var(--ant-color-border);
+    transform: scale(0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rollout-field [data-updated] {
+    animation: none;
+  }
+}
+
 [draggable] {
   cursor: default;
 }

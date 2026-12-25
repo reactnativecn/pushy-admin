@@ -25,7 +25,7 @@ const Footer = () => {
       <Typography.Paragraph type="secondary">
         {t('footer.copyright', { year: new Date().getFullYear() })}
       </Typography.Paragraph>
-      <Typography.Paragraph className="flex flex-wrap items-center justify-center gap-2">
+      <Typography.Paragraph className="flex flex-wrap items-center justify-center gap-2 [&_a]:text-text-tertiary [&_a:hover]:text-primary">
         <a href="http://beian.miit.gov.cn/">鄂ICP备20002031号-3</a>
         <img
           className="h-6 my-0 mx-1"

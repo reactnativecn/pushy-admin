@@ -1266,6 +1266,7 @@
     "deletion_records": "Deletion Records"
   },
   "app_drawer": {
+    "placement": "List position",
     "drag_to_sort": "Drag to reorder pinned apps",
     "expand": "Expand app list",
     "collapse": "Collapse app list",
@@ -1384,7 +1385,6 @@
     "tab_versions": "OTA Versions",
     "tab_packages": "Native Packages",
     "loading_app": "Loading app",
-    "breadcrumb_apps": "Apps",
     "select_visible_packages": "Select visible {{filter}} packages"
   },
   "version_table": {

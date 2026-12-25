@@ -7,7 +7,6 @@ import {
 import {
   Button,
   Checkbox,
-  Col,
   Dropdown,
   Form,
   Input,
@@ -15,7 +14,6 @@ import {
   message,
   Modal,
   Popover,
-  Row,
   Select,
   Tag,
   Typography,
@@ -95,10 +93,11 @@ const PackageList = ({
       loading={loading}
       className="packages"
       size="small"
+      split={false}
       dataSource={dataSource}
       footer={
         hasSelectedVisiblePackages && canPublish ? (
-          <div className="px-2">
+          <div className="px-4">
             <Button
               className="w-full sm:w-auto"
               danger
@@ -440,84 +439,72 @@ const Item = ({
     expired: t('package_list.status_map_expired'),
   };
   return (
-    <div className="bg-container my-0 [&_li]:px-0!">
-      <List.Item className="p-2">
-        <List.Item.Meta
-          title={
-            <Row align="middle" className="w-full" wrap={false}>
-              <Col flex="none" className="pr-4 leading-none">
-                <Checkbox
-                  checked={selected}
-                  onChange={({ target }) => onSelectedChange(target.checked)}
+    <div>
+      <List.Item className="px-4! py-2! transition-colors hover:bg-slate-50">
+        <div className="flex w-full min-w-0 gap-3">
+          <Checkbox
+            className="mt-1.5 self-start"
+            checked={selected}
+            onChange={({ target }) => onSelectedChange(target.checked)}
+          />
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center">
+              <PackageNameCell
+                item={item}
+                canPublish={canPublish}
+                onEdit={() => setEditing(true)}
+                onDelete={() =>
+                  confirmDelete({
+                    title: t('package_list.single_delete_title', {
+                      name: item.name,
+                    }),
+                    warning: t('package_list.single_delete_warning'),
+                    onOk: () =>
+                      deletePackage.mutateAsync({
+                        appId,
+                        packageId: item.id,
+                      }),
+                  })
+                }
+              />
+              {hasMetricWarning && realtimeMetricsPath && (
+                <MetricWarning
+                  warnings={warnings}
+                  realtimeMetricsPath={realtimeMetricsPath}
                 />
-              </Col>
-              <Col flex="auto" className="min-w-0">
-                <div className="flex items-center">
-                  <PackageNameCell
-                    item={item}
-                    canPublish={canPublish}
-                    onEdit={() => setEditing(true)}
-                    onDelete={() =>
-                      confirmDelete({
-                        title: t('package_list.single_delete_title', {
-                          name: item.name,
-                        }),
-                        warning: t('package_list.single_delete_warning'),
-                        onOk: () =>
-                          deletePackage.mutateAsync({
-                            appId,
-                            packageId: item.id,
-                          }),
-                      })
-                    }
-                  />
-                  {hasMetricWarning && realtimeMetricsPath && (
-                    <MetricWarning
-                      warnings={warnings}
-                      realtimeMetricsPath={realtimeMetricsPath}
-                    />
-                  )}
-                  {item.status && item.status !== 'normal' && (
-                    <Tag className="ml-2 shrink-0">
-                      {statusMap[item.status]}
-                    </Tag>
-                  )}
-                </div>
-              </Col>
-            </Row>
-          }
-          description={
-            <div>
-              {item.note && (
-                <Typography.Paragraph
-                  className="mb-0"
-                  type="secondary"
-                  ellipsis={{ tooltip: item.note }}
-                >
-                  {t('package_list.note_prefix')}
-                  {item.note}
-                </Typography.Paragraph>
               )}
-              <div className="text-xs flex flex-col gap-1 text-[var(--ant-color-text-secondary)]">
-                {/* 内容指纹(新 CLI 上传才有)优先于构建时间:它才是精确的
-                    二进制身份;老包回退展示 buildTime */}
-                {item.bundleHash ? (
-                  <div>
-                    {t('package_list.bundle_hash')}{' '}
-                    <code className="text-[var(--ant-color-text)]">
-                      {item.bundleHash.slice(0, 16)}…
-                    </code>
-                  </div>
-                ) : (
-                  <div>
-                    {t('package_list.build_time')}
-                    {item.buildTime}
-                  </div>
-                )}
-              </div>
+              {item.status && item.status !== 'normal' && (
+                <Tag className="m-0 ml-2 shrink-0">
+                  {statusMap[item.status]}
+                </Tag>
+              )}
             </div>
-          }
-        />
+            {item.note && (
+              <Typography.Paragraph
+                className="mb-0.5! text-text-secondary text-xs"
+                ellipsis={{ tooltip: item.note }}
+              >
+                {t('package_list.note_prefix')}
+                {item.note}
+              </Typography.Paragraph>
+            )}
+            {/* 内容指纹(新 CLI 上传才有)优先于构建时间:它才是精确的
+                二进制身份;老包回退展示 buildTime */}
+            <div className="truncate text-text-tertiary text-xs">
+              {item.bundleHash ? (
+                <>
+                  {t('package_list.bundle_hash')}{' '}
+                  <code>{item.bundleHash.slice(0, 16)}…</code>
+                </>
+              ) : (
+                <span className="tabular-nums">
+                  {t('package_list.build_time')}
+                  {item.buildTime}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
       </List.Item>
       {editing && (
         <EditPackageModal

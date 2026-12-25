@@ -1,6 +1,6 @@
 import {
-  InfoCircleOutlined,
   QrcodeOutlined,
+  QuestionCircleOutlined,
   SearchOutlined,
 } from '@ant-design/icons';
 import {
@@ -9,7 +9,6 @@ import {
   Input,
   Popover,
   Table,
-  Tag,
   Tooltip,
   Typography,
 } from 'antd';
@@ -70,9 +69,9 @@ const HermesBaseTag = ({ record }: { record: Version }) => {
     <Tooltip
       title={<span className="whitespace-pre-wrap break-all">{tip}</span>}
     >
-      <Tag color="green" className="mt-0.5 text-[11px] leading-4 px-1 mr-0">
+      <span className="block text-text-tertiary text-xs">
         {t('version_table.hermes_base_used')}
-      </Tag>
+      </span>
     </Tooltip>
   );
 };
@@ -241,7 +240,7 @@ function getColumns(
           recordKey="metaInfo"
           title={t('version_table.col_metadata')}
           canPublish={canPublish}
-          className="block max-w-[8rem] md:w-32"
+          className="block max-w-[8rem] font-mono text-text-secondary text-xs md:w-32"
           showPopover
         />
       ),
@@ -249,10 +248,12 @@ function getColumns(
     {
       title: (
         <Popover content={<PublishFeatureTable />}>
-          {t('version_table.col_publish')}
-          <span className="text-amber-600">
-            (<InfoCircleOutlined />
-            {t('version_table.col_publish_info')})
+          <span className="cursor-help">
+            {t('version_table.col_publish')}
+            <QuestionCircleOutlined
+              aria-label={t('version_table.col_publish_info')}
+              className="ml-1.5"
+            />
           </span>
         </Popover>
       ),
@@ -288,6 +289,7 @@ function getColumns(
           recordKey="createdAt"
           isEditable={false}
           canPublish={canPublish}
+          className="block text-text-secondary tabular-nums"
         />
       ),
     },
@@ -344,7 +346,7 @@ export default function VersionTable() {
     [versions, normalizedSearch],
   );
 
-  return (
+  const table = (
     <Table
       className="versions"
       rowKey="id"
@@ -353,21 +355,6 @@ export default function VersionTable() {
           cell: ResizableHeaderCell,
         },
       }}
-      title={() => (
-        <div className="flex items-center gap-2">
-          {!isMobile && <span>{t('version_table.title')}</span>}
-          <Input
-            allowClear
-            variant="borderless"
-            prefix={<SearchOutlined className="text-gray-400" />}
-            placeholder={t('common.search')}
-            value={search}
-            onChange={({ target }) => setSearch(target.value)}
-            className="shrink-0 rounded bg-gray-100 px-2 text-sm leading-8"
-            style={{ width: 100 }}
-          />
-        </div>
-      )}
       columns={columns}
       dataSource={filteredVersions}
       size={isMobile ? 'small' : 'middle'}
@@ -424,5 +411,26 @@ export default function VersionTable() {
           : undefined
       }
     />
+  );
+
+  return (
+    <>
+      <div className="flex h-14 items-center gap-3 border-border-secondary border-b px-3 md:px-4">
+        {!isMobile && (
+          <h2 className="m-0 flex-1 font-medium text-sm">
+            {t('version_table.title')}
+          </h2>
+        )}
+        <Input
+          allowClear
+          prefix={<SearchOutlined className="text-text-tertiary" />}
+          placeholder={t('common.search')}
+          value={search}
+          onChange={({ target }) => setSearch(target.value)}
+          className="w-full md:w-60"
+        />
+      </div>
+      {table}
+    </>
   );
 }

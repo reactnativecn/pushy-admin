@@ -95,7 +95,6 @@ export const Component = () => {
             ? () => openAppSettings(selectedApp)
             : undefined
         }
-        sectionLabel={t('realtime_metrics.title')}
       />
       <Card className="insights-page">
         <div className="mb-4 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-between">

@@ -1266,6 +1266,7 @@
     "deletion_records": "删除记录"
   },
   "app_drawer": {
+    "placement": "列表位置",
     "drag_to_sort": "拖动可调整置顶顺序",
     "expand": "展开应用列表",
     "collapse": "收起应用列表",
@@ -1384,7 +1385,6 @@
     "tab_versions": "热更包",
     "tab_packages": "原生包",
     "loading_app": "加载应用",
-    "breadcrumb_apps": "应用",
     "select_visible_packages": "选择当前可见的{{filter}}原生包"
   },
   "version_table": {

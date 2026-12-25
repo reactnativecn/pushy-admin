@@ -61,7 +61,7 @@ export default MainLayout;
 const style: Style = {
   header: {
     background: 'var(--ant-color-bg-container)',
-    minHeight: 64,
+    minHeight: 56,
     height: 'auto',
     lineHeight: 'normal',
     display: 'flex',

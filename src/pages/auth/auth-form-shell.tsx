@@ -1,40 +1,26 @@
-import type { CSSProperties, ReactNode } from 'react';
-import { ReactComponent as Logo } from '@/assets/logo.svg';
+import type { ReactNode } from 'react';
+import { RolloutField } from './rollout-field';
 
-/** 登录、注册页共用的外框：居中窄栏 + Logo 与标语，表单作为 children 传入。 */
+/** 登录、注册页共用的外框：标题与标语在上，表单作为 children 传入。 */
 export function AuthFormShell({
+  title,
   slogan,
   children,
 }: {
+  title: ReactNode;
   slogan: ReactNode;
   children: ReactNode;
 }) {
   return (
-    <div style={style.body}>
-      <div style={style.container}>
-        <div style={style.logo}>
-          <Logo className="mx-auto" />
-          <div style={style.slogan}>{slogan}</div>
-        </div>
+    <div className="mx-auto grid w-full max-w-[1080px] items-center gap-16 py-8 md:py-16 lg:grid-cols-[360px_minmax(0,1fr)] lg:gap-24">
+      <div className="mx-auto w-full max-w-[360px]">
+        <h1 className="m-0 font-semibold text-[28px] text-text leading-tight">
+          {title}
+        </h1>
+        <p className="mt-2 mb-8 text-text-secondary">{slogan}</p>
         {children}
       </div>
+      <RolloutField className="hidden lg:block" />
     </div>
   );
 }
-
-const style: Record<'body' | 'container' | 'logo' | 'slogan', CSSProperties> = {
-  body: { display: 'flex', flexDirection: 'column', height: '100%' },
-  container: {
-    width: '100%',
-    maxWidth: 360,
-    margin: 'auto',
-    padding: '16px 16px 0',
-    flex: 1,
-  },
-  logo: { textAlign: 'center', margin: '48px 0' },
-  slogan: {
-    marginTop: 16,
-    color: 'var(--ant-color-text-secondary)',
-    fontSize: 18,
-  },
-};

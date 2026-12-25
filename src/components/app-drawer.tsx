@@ -1,5 +1,5 @@
 import {
-  AppstoreOutlined,
+  EllipsisOutlined,
   LeftOutlined,
   PushpinFilled,
   PushpinOutlined,
@@ -7,7 +7,7 @@ import {
   SearchOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
-import { Empty, Input, Radio, Tag } from 'antd';
+import { Button, Dropdown, Empty, Input, type MenuProps, Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -69,79 +69,74 @@ function AppDrawer({
     return app.id === currentAppId;
   };
 
+  const placementItems: MenuProps['items'] = [
+    { key: 'left', label: t('app_drawer.placement_left') },
+    { key: 'right', label: t('app_drawer.placement_right') },
+    { key: 'hidden', label: t('app_drawer.placement_hide') },
+  ];
+  const toggleLabel = collapsed
+    ? t('app_drawer.expand')
+    : t('app_drawer.collapse');
+  const toggleButton = (
+    <Button
+      aria-label={toggleLabel}
+      icon={<ToggleIcon />}
+      onClick={() => onCollapsedChange(!collapsed)}
+      size="small"
+      title={toggleLabel}
+      type="text"
+    />
+  );
+
   return (
     <div
       className={cn(
-        'sticky top-6 h-[calc(100dvh-112px)] max-h-[calc(100dvh-112px)] overflow-hidden rounded-lg border border-slate-200 bg-container shadow-sm',
-        collapsed ? 'w-16' : 'w-[280px]',
+        // sticky 从滚动容器的内边距内侧算起，那 24px 已经是间距，不用再加 top
+        'sticky top-0 h-[calc(100dvh-105px)]',
+        collapsed ? 'w-11' : 'w-[240px]',
       )}
     >
       <div className="flex h-full flex-col">
-        <button
-          aria-label={
-            collapsed ? t('app_drawer.expand') : t('app_drawer.collapse')
-          }
-          className={cn(
-            'flex w-full items-center border-0 border-slate-100 border-b bg-transparent text-left transition-colors hover:bg-slate-50',
-            collapsed ? 'h-14 justify-center' : 'justify-between p-3',
-          )}
-          onClick={() => onCollapsedChange(!collapsed)}
-          title={collapsed ? t('app_drawer.expand') : t('app_drawer.collapse')}
-          type="button"
-        >
-          {collapsed ? (
-            <ToggleIcon className="text-slate-500" />
-          ) : (
-            <>
-              <div className="flex min-w-0 items-center gap-2">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-                  <AppstoreOutlined className="text-slate-500" />
-                </span>
-                <div className="min-w-0">
-                  <div className="font-medium text-slate-900">
-                    {t('app_drawer.app_list')}
-                  </div>
-                  <div className="text-slate-500 text-xs">
-                    {t('app_drawer.apps_count', {
-                      count: apps.length,
-                    })}
-                  </div>
-                </div>
-              </div>
-              <ToggleIcon className="shrink-0 text-slate-500" />
-            </>
-          )}
-        </button>
-
-        {!collapsed && (
+        {collapsed ? (
+          <div className="mb-2 flex h-9 items-center justify-center">
+            {toggleButton}
+          </div>
+        ) : (
           <>
-            <div className="border-slate-100 border-b px-3 py-3">
-              <Radio.Group
-                buttonStyle="solid"
-                onChange={(event) => {
-                  onPlacementChange(
-                    event.target.value as ManageAppDrawerPlacement,
-                  );
-                }}
-                optionType="button"
-                size="small"
-                value={placement}
+            <div className="flex h-9 items-center gap-1 pl-3">
+              <span className="font-medium text-sm">
+                {t('app_drawer.app_list')}
+              </span>
+              <span
+                className="flex-1 pl-1 text-text-tertiary text-xs tabular-nums"
+                title={t('app_drawer.apps_count', { count: apps.length })}
               >
-                <Radio.Button value="left">
-                  {t('app_drawer.placement_left')}
-                </Radio.Button>
-                <Radio.Button value="right">
-                  {t('app_drawer.placement_right')}
-                </Radio.Button>
-                <Radio.Button value="hidden">
-                  {t('app_drawer.placement_hide')}
-                </Radio.Button>
-              </Radio.Group>
+                {apps.length}
+              </span>
+              <Dropdown
+                menu={{
+                  items: placementItems,
+                  selectable: true,
+                  selectedKeys: [placement],
+                  onClick: ({ key }) =>
+                    onPlacementChange(key as ManageAppDrawerPlacement),
+                }}
+                trigger={['click']}
+              >
+                <Button
+                  aria-label={t('app_drawer.placement')}
+                  icon={<EllipsisOutlined />}
+                  size="small"
+                  title={t('app_drawer.placement')}
+                  type="text"
+                />
+              </Dropdown>
+              {toggleButton}
             </div>
-            <div className="border-slate-100 border-b p-3">
+            <div className="py-3">
               <Input
                 allowClear
-                prefix={<SearchOutlined />}
+                prefix={<SearchOutlined className="text-text-tertiary" />}
                 placeholder={t('app_drawer.search_apps')}
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
@@ -150,7 +145,7 @@ function AppDrawer({
           </>
         )}
 
-        <div className="min-h-0 flex-1 overflow-y-auto p-2">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           {collapsed ? (
             <div className="space-y-1">
               {apps.map((app) => (
@@ -164,7 +159,7 @@ function AppDrawer({
             </div>
           ) : filteredApps.length > 0 ? (
             <ul
-              className="m-0 list-none space-y-1.5 p-0"
+              className="m-0 list-none space-y-0.5 p-0"
               // 行之间的空隙也要接受放置，否则松手时会有回弹动画
               onDragOver={(event) => {
                 if (draggingAppId !== null) {
@@ -257,11 +252,11 @@ export function AppDrawerLayout({
     />
   );
 
-  const appDrawerWidth = isAppDrawerCollapsed ? '64px' : '280px';
+  const appDrawerWidth = isAppDrawerCollapsed ? '44px' : '240px';
 
   const grid = (
     <div
-      className="grid items-start gap-4"
+      className="grid items-start gap-6"
       style={{
         gridTemplateColumns:
           appDrawerPlacement === 'left'
@@ -291,8 +286,10 @@ function AppIconButton({
   return (
     <button
       className={cn(
-        'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-xl border-0 bg-transparent transition-colors hover:bg-slate-100',
-        isActive ? 'bg-primary text-white hover:bg-primary' : undefined,
+        'flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg border transition-colors',
+        isActive
+          ? 'border-border-secondary bg-container'
+          : 'border-transparent bg-transparent hover:bg-slate-100',
       )}
       onClick={() => onSelect(app)}
       title={`${app.name} · ${formatCheckCount(app, t)}`}
@@ -329,8 +326,10 @@ function AppDrawerRow({
     <li
       aria-current={isActive ? 'page' : undefined}
       className={cn(
-        'group relative flex w-full cursor-pointer items-center rounded-lg border-0 bg-transparent text-left transition-colors hover:bg-slate-50',
-        isActive ? 'bg-blue-100 text-blue-800 hover:bg-blue-100' : undefined,
+        'group relative flex w-full cursor-pointer items-center rounded-lg border text-left transition-colors',
+        isActive
+          ? 'border-border-secondary bg-container'
+          : 'border-transparent bg-transparent hover:bg-slate-100',
         isDragging ? 'opacity-50' : undefined,
       )}
       draggable={isPinned}
@@ -344,23 +343,18 @@ function AppDrawerRow({
       }}
       title={isPinned ? t('app_drawer.drag_to_sort') : undefined}
     >
-      {isActive && (
-        <span className="absolute top-1/2 left-2 h-2 w-2 -translate-y-1/2 rounded-full bg-primary" />
-      )}
       <button
-        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent py-2.5 pr-2 pl-5 text-left text-inherit"
+        className="flex min-w-0 flex-1 cursor-pointer items-center gap-3 border-0 bg-transparent py-2 pr-2 pl-3 text-left text-inherit"
         onClick={() => onSelect(app)}
         type="button"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100">
-          <PlatformIcon platform={app.platform} />
-        </span>
+        <PlatformIcon platform={app.platform} className="shrink-0 text-base!" />
         <span className="min-w-0 flex-1">
           <span className="flex min-w-0 items-center gap-1.5">
             <span
               className={cn(
-                'truncate font-medium text-sm',
-                isActive ? 'font-semibold text-[15px]' : undefined,
+                'truncate text-sm',
+                isActive ? 'font-medium text-text' : 'text-text-secondary',
               )}
             >
               {app.name}
@@ -369,12 +363,7 @@ function AppDrawerRow({
               <Tag className="m-0 shrink-0">{t('app_drawer.paused')}</Tag>
             )}
           </span>
-          <span
-            className={cn(
-              'block truncate text-xs',
-              isActive ? 'text-blue-700' : 'text-slate-500',
-            )}
-          >
+          <span className="block truncate text-text-tertiary text-xs tabular-nums">
             {formatCheckCount(app, t)}
           </span>
         </span>
@@ -400,7 +389,7 @@ function AppDrawerRow({
           aria-label={t('app_drawer.open_app_settings', { name: app.name })}
           className={cn(
             'flex h-8 w-0 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border-0 bg-transparent p-0 text-slate-400 opacity-0 transition-all hover:bg-container/80 hover:text-primary focus-visible:mr-2 focus-visible:w-8 focus-visible:opacity-100 group-hover:mr-2 group-hover:w-8 group-hover:opacity-100',
-            isActive ? 'text-primary hover:bg-blue-50' : undefined,
+            isActive ? 'hover:bg-slate-100' : undefined,
           )}
           onClick={() => onSettings(app)}
           title={t('app_drawer.app_settings')}

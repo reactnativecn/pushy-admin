@@ -140,8 +140,8 @@ export function AppSwitcher({ compact }: { compact: boolean }) {
   const trigger = (
     <button
       className={cn(
-        'flex h-16 min-w-0 cursor-pointer items-center border-0 border-slate-200 border-x bg-slate-50 px-4 text-left transition-colors hover:bg-container',
-        compact ? 'max-w-[150px] flex-1 px-2' : 'w-72 lg:w-80',
+        'flex h-9 min-w-0 cursor-pointer items-center rounded-lg border border-border-secondary bg-transparent px-3 text-left transition-colors hover:bg-slate-50',
+        compact ? 'max-w-[150px] flex-1 px-2' : 'w-56',
       )}
       onClick={compact ? () => setOpen(true) : undefined}
       aria-expanded={canOpenAppList ? open : undefined}

@@ -50,7 +50,10 @@ const Register = () => {
   }
 
   return (
-    <AuthFormShell slogan={t('register.slogan')}>
+    <AuthFormShell
+      title={t('register.create_button')}
+      slogan={t('register.slogan')}
+    >
       <Form<RegisterFormValues> onFinish={(values) => submit(values)}>
         <Form.Item name="name">
           <Input
