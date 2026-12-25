@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
 import { Alert, Button, Form, Input, message, Modal } from 'antd';
-import { useRef, useState } from 'react';
+import { lazy, Suspense, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bindPhoneSmsCooldownStorageKey } from '@/constants/local-storage';
 import { useCaptcha } from '@/pages/auth/use-captcha';
@@ -11,10 +11,14 @@ import {
 } from '@/pages/register.logic';
 import { api } from '@/services/api';
 import type { PhoneVerification } from '@/types';
+import dayjs from '@/utils/dayjs';
 import { useLocalStorageCooldown, useUserInfo } from '@/utils/hooks';
 import { userKeys } from '@/utils/query-keys';
 import { queryClient } from '@/utils/queryClient';
-import { shouldRemindPhone } from './phone-binding.logic';
+import { phoneDeadlineDays, shouldRemindPhone } from './phone-binding.logic';
+
+// 点开才用得到，不进首屏包
+const PhoneNoticeModal = lazy(() => import('./phone-notice-modal'));
 
 interface BindPhoneValues {
   phone: string;
@@ -62,6 +66,10 @@ export function BindPhoneForm({
     onSuccess: () => {
       message.success(t('user.phone_bound'));
       onBound();
+      if (status.suspended) {
+        // 暂停期间其他数据都被拒绝了，恢复后全部重新读取
+        queryClient.invalidateQueries();
+      }
     },
     // 失败时也刷新：可能已在别的标签页绑过，或绑定成功但响应丢了
     onSettled: () =>
@@ -210,6 +218,7 @@ export function PhoneReminderBanner() {
   const { t } = useTranslation();
   const { user } = useUserInfo();
   const [open, setOpen] = useState(false);
+  const [noticeOpen, setNoticeOpen] = useState(false);
   // 打开时的状态：之后刷新读不到或不再提醒，填到一半的表单也不能消失
   const [opened, setOpened] = useState<PhoneVerification | null>(null);
   const status = user?.phoneVerification ?? opened;
@@ -217,27 +226,58 @@ export function PhoneReminderBanner() {
   if (!user || !status) {
     return null;
   }
+  const days = phoneDeadlineDays(status.deadline);
+  const bind = () => {
+    setNoticeOpen(false);
+    setOpened(status);
+    setOpen(true);
+  };
+  const reminder = () => {
+    if (status.suspended) {
+      return t('user.phone_reminder_suspended');
+    }
+    return days
+      ? t('user.phone_reminder_deadline', {
+          date: dayjs(days.lastDay).format(t('user.phone_notice_short_date')),
+        })
+      : t('user.phone_reminder');
+  };
   return (
     <>
       {shouldRemindPhone(user) && (
         <Alert
           banner
           className="mb-4"
-          type="warning"
-          title={t('user.phone_reminder')}
+          type={status.suspended ? 'error' : 'warning'}
+          title={
+            <>
+              {reminder()}
+              {days && (
+                <Button
+                  type="link"
+                  className="ml-1 h-auto p-0"
+                  onClick={() => setNoticeOpen(true)}
+                >
+                  {t('user.phone_notice_view')}
+                </Button>
+              )}
+            </>
+          }
           action={
-            <Button
-              size="small"
-              type="primary"
-              onClick={() => {
-                setOpened(status);
-                setOpen(true);
-              }}
-            >
+            <Button size="small" type="primary" onClick={bind}>
               {t('user.bind_phone')}
             </Button>
           }
         />
+      )}
+      {days && noticeOpen && (
+        <Suspense fallback={null}>
+          <PhoneNoticeModal
+            {...days}
+            onClose={() => setNoticeOpen(false)}
+            onBind={bind}
+          />
+        </Suspense>
       )}
       <BindPhoneModal
         status={status}

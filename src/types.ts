@@ -9,6 +9,10 @@ export interface PhoneVerification {
   phone: string | null;
   /** 是否显示提醒横幅 */
   remind: boolean;
+  /** 已因逾期未绑定而暂停全部服务；旧版服务端不返回 */
+  suspended?: boolean;
+  /** 从这个时刻起未绑定的账户会被暂停；没有设置时不返回 */
+  deadline?: string;
   captcha: { region: string; prefix: string; sceneId: string };
 }
 
