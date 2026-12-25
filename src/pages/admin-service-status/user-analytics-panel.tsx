@@ -1,6 +1,6 @@
 import { GlobalOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Card, Space, Table, Tag, Typography } from 'antd';
+import { Space, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
@@ -120,7 +120,7 @@ export const UserAnalyticsPanel = () => {
             title={t('user_analytics.hit_rate')}
             value={formatPercent(hitRate(today.hit))}
           />
-          <Card className="md:col-span-2" size="small">
+          <div className="min-w-0 md:col-span-2">
             <Text type="secondary">{t('user_analytics.col_countries')}</Text>
             <div className="mt-2">
               <Space size={4} wrap>
@@ -131,7 +131,7 @@ export const UserAnalyticsPanel = () => {
                 ))}
               </Space>
             </div>
-          </Card>
+          </div>
         </div>
       )}
       <Table

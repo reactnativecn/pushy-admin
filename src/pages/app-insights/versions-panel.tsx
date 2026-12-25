@@ -2,6 +2,7 @@ import { Alert, Card, Spin, Table } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { type ReactNode, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Stat, StatGroup } from '@/components/stat-group';
 import { formatInteger } from '@/utils/format';
 import { cn } from '@/utils/helper';
 import {
@@ -29,7 +30,6 @@ import {
   HeaderHint,
   InsightsError,
   Question,
-  StatTile,
   useAppTraffic,
   useAppVersionFunnel,
   VersionLabel,
@@ -296,16 +296,16 @@ export const VersionDetail = ({
       {row.retained && (
         <Card size="small" title={t('app_insights.retained_title')}>
           <Question>{t('app_insights.retained_scope')}</Question>
-          <div className="grid gap-2 md:grid-cols-2">
-            <StatTile
+          <StatGroup plain className="md:grid-cols-2">
+            <Stat
               label={t('app_insights.adopted_mark')}
               value={observedInteger(row.retained.mark)}
             />
-            <StatTile
+            <Stat
               label={t('app_insights.adopted_download')}
               value={observedInteger(row.retained.download)}
             />
-          </div>
+          </StatGroup>
           <Footnote>{t('app_insights.retained_hint')}</Footnote>
           <div className="mt-4 grid gap-4 md:grid-cols-2">
             <LagTable
@@ -461,17 +461,17 @@ export const VersionsPanel = ({
         stale={!!funnel.error && !!funnel.data}
       />
       <Spin spinning={funnel.isLoading}>
-        <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-          <StatTile
+        <StatGroup className="md:grid-cols-2">
+          <Stat
             label={t('app_insights.window_served')}
             value={formatInteger(totals?.offeredTargets)}
             hint={t('app_insights.window_served_hint')}
           />
-          <StatTile
+          <Stat
             label={t('app_insights.window_rollbacks')}
             value={formatInteger(totals?.events.rollback)}
           />
-        </div>
+        </StatGroup>
       </Spin>
       {totals?.unattributed && (
         <Footnote>

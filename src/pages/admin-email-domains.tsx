@@ -12,7 +12,6 @@ import {
 } from '@tanstack/react-query';
 import {
   Button,
-  Card,
   Checkbox,
   Input,
   message,
@@ -28,6 +27,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { DangerousConfirmModal } from '@/components/dangerous-confirm-modal';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { rootRouterPath } from '@/router';
 import { adminApi } from '@/services/admin-api';
 import type { AdminEmailDomain } from '@/types';
@@ -51,7 +52,7 @@ import {
   SORTABLE_COLUMNS,
 } from './admin-email-domains.logic';
 
-const { Title, Text } = Typography;
+const { Text } = Typography;
 
 export const Component = () => {
   const { t } = useTranslation();
@@ -365,41 +366,36 @@ export const Component = () => {
   const suspendable = blockTarget ? activeUsers(blockTarget) : 0;
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <Title level={4} className="m-0!">
-              {t('admin_email_domains.title')}
-            </Title>
-            <div className="text-sm text-gray-500">
-              {t('admin_email_domains.description')}
-            </div>
-          </div>
-          <Space wrap>
-            {canWrite && (
-              <Button
-                danger
-                icon={<StopOutlined />}
-                onClick={() => {
-                  setDomainInput('');
-                  setInputOpen(true);
-                }}
-              >
-                {t('admin_email_domains.block')}
-              </Button>
-            )}
-            <Input
-              placeholder={t('admin_email_domains.search_placeholder')}
-              prefix={<SearchOutlined />}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              allowClear
-              className="w-full md:w-72"
-            />
-          </Space>
-        </div>
-
+    <PageContainer
+      title={t('admin_email_domains.title')}
+      description={t('admin_email_domains.description')}
+      extra={
+        canWrite && (
+          <Button
+            danger
+            icon={<StopOutlined />}
+            onClick={() => {
+              setDomainInput('');
+              setInputOpen(true);
+            }}
+          >
+            {t('admin_email_domains.block')}
+          </Button>
+        )
+      }
+    >
+      <TablePanel
+        toolbar={
+          <Input
+            placeholder={t('admin_email_domains.search_placeholder')}
+            prefix={<SearchOutlined />}
+            value={searchInput}
+            onChange={(event) => setSearchInput(event.target.value)}
+            allowClear
+            className="w-full md:w-72"
+          />
+        }
+      >
         <Table
           dataSource={data?.data ?? []}
           columns={columns}
@@ -412,7 +408,7 @@ export const Component = () => {
           )}
           scroll={{ x: 760 }}
         />
-      </Card>
+      </TablePanel>
 
       <Modal
         title={t('admin_email_domains.block_input_title')}
@@ -513,6 +509,6 @@ export const Component = () => {
           </div>
         </div>
       </Modal>
-    </div>
+    </PageContainer>
   );
 };

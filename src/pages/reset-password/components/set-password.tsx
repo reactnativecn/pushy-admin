@@ -17,7 +17,9 @@ export default function SetPassword() {
   const [loading, setLoading] = useState<boolean>(false);
   return (
     <Form
-      className="m-auto w-80"
+      className="max-w-[360px]"
+      layout="vertical"
+      requiredMark={false}
       onFinish={async (values: { newPwd: string; pwd2: string }) => {
         setLoading(true);
         try {
@@ -39,18 +41,20 @@ export default function SetPassword() {
       <Form.Item
         hasFeedback
         name="newPwd"
+        label={t('reset_password.new_password_placeholder')}
         rules={[passwordFormatRule(t('reset_password.password_rules'))]}
       >
         <Input
           type="password"
-          placeholder={t('reset_password.new_password_placeholder')}
-          autoComplete=""
+          size="large"
+          autoComplete="new-password"
           required
         />
       </Form.Item>
       <Form.Item
         hasFeedback
         name="pwd2"
+        label={t('reset_password.confirm_placeholder')}
         rules={[
           confirmPasswordRule({
             field: 'newPwd',
@@ -61,13 +65,19 @@ export default function SetPassword() {
       >
         <Input
           type="password"
-          placeholder={t('reset_password.confirm_placeholder')}
-          autoComplete=""
+          size="large"
+          autoComplete="new-password"
           required
         />
       </Form.Item>
       <Form.Item>
-        <Button type="primary" htmlType="submit" loading={loading} block>
+        <Button
+          type="primary"
+          htmlType="submit"
+          size="large"
+          loading={loading}
+          block
+        >
           {t('reset_password.save_button')}
         </Button>
       </Form.Item>

@@ -281,6 +281,7 @@ export function InstancesPanel({
 
   return (
     <Card
+      size="small"
       className="mb-4"
       title={t('admin_deploy.title')}
       extra={

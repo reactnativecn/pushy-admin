@@ -1,7 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
-import { Modal, Tabs, Typography } from 'antd';
+import { Modal, Tabs } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageContainer } from '@/components/page-container';
 import { adminApi } from '@/services/admin-api';
 import { serviceStatusKeys } from '@/utils/query-keys';
 import { CdnStatusPanel } from './cdn-status-panel';
@@ -19,8 +20,6 @@ import { ServiceTargetCards } from './target-cards';
 import { UserAnalyticsPanel } from './user-analytics-panel';
 import { VersionHealthOverviewPanel } from './version-health-overview-panel';
 import { WorkerStatsPanel } from './worker-stats-panel';
-
-const { Text, Title } = Typography;
 
 const ServerStatusTab = () => {
   // null = 未选中：节点面板默认不渲染（连带停掉它的轮询）
@@ -112,13 +111,10 @@ export const Component = () => {
   const { t } = useTranslation();
 
   return (
-    <div className="page-section">
-      <div className="mb-4">
-        <Title level={4} className="m-0!">
-          {t('admin_service_status.title')}
-        </Title>
-        <Text type="secondary">{t('admin_service_status.description')}</Text>
-      </div>
+    <PageContainer
+      title={t('admin_service_status.title')}
+      description={t('admin_service_status.description')}
+    >
       {/* 隐藏的 Tab 卸载，不在后台轮询；切回来时查询缓存里的数据还在。 */}
       <Tabs
         defaultActiveKey="server"
@@ -136,6 +132,6 @@ export const Component = () => {
           },
         ]}
       />
-    </div>
+    </PageContainer>
   );
 };

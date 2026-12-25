@@ -2,18 +2,19 @@ import { useQuery } from '@tanstack/react-query';
 import type { TableColumnsType } from 'antd';
 import {
   Alert,
-  Card,
   Collapse,
   Descriptions,
   Drawer,
   Select,
   Space,
   Table,
-  Tag,
   Typography,
 } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CodeBlock } from '@/components/code-block';
+import { StatusText } from '@/components/status-text';
+import { TablePanel } from '@/components/table-panel';
 import { api, type ClientErrorIssueSummary } from '@/services/api';
 import { formatDateTime } from '@/utils/format';
 import { clientErrorKeys } from '@/utils/query-keys';
@@ -107,9 +108,13 @@ export function VersionHealthErrors({
         width: 100,
         render: (isFatal: boolean) =>
           isFatal ? (
-            <Tag color="error">{t('version_health.error_fatal')}</Tag>
+            <StatusText tone="error">
+              {t('version_health.error_fatal')}
+            </StatusText>
           ) : (
-            <Tag>{t('version_health.error_handled')}</Tag>
+            <StatusText tone="neutral">
+              {t('version_health.error_handled')}
+            </StatusText>
           ),
       },
       {
@@ -133,10 +138,8 @@ export function VersionHealthErrors({
 
   return (
     <>
-      <Card
+      <TablePanel
         title={t('version_health.error_title')}
-        size="small"
-        style={{ marginTop: 16 }}
         extra={
           <Select<FatalFilter>
             size="small"
@@ -176,7 +179,7 @@ export function VersionHealthErrors({
             onClick: () => setSelectedIssueId(row.id),
           })}
         />
-      </Card>
+      </TablePanel>
 
       <Drawer
         title={t('version_health.error_detail_title')}
@@ -274,9 +277,9 @@ export function VersionHealthErrors({
               <div className="mb-2 font-medium">
                 {t('version_health.error_stack')}
               </div>
-              <pre className="max-h-[28rem] overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-3 text-xs dark:bg-gray-900">
+              <CodeBlock className="max-h-[28rem]">
                 {displayedStack || '-'}
-              </pre>
+              </CodeBlock>
             </section>
 
             {symbolicated && symbolicated.stack !== detail.rawStack && (
@@ -301,14 +304,14 @@ export function VersionHealthErrors({
                 <div className="mb-2 font-medium">
                   {t('version_health.error_source_context')}
                 </div>
-                <pre className="overflow-auto rounded bg-gray-50 p-3 text-xs dark:bg-gray-900">
+                <CodeBlock wrap={false}>
                   {symbolicated.firstSnippet.lines
                     .map(
                       (line) =>
                         `${line.number === symbolicated.firstSnippet?.line ? '>' : ' '} ${String(line.number).padStart(4)} | ${line.text}`,
                     )
                     .join('\n')}
-                </pre>
+                </CodeBlock>
               </section>
             )}
 
@@ -317,9 +320,9 @@ export function VersionHealthErrors({
                 <div className="mb-2 font-medium">
                   {t('version_health.error_component_stack')}
                 </div>
-                <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-3 text-xs dark:bg-gray-900">
+                <CodeBlock className="max-h-64">
                   {detail.componentStack}
-                </pre>
+                </CodeBlock>
               </section>
             )}
 
@@ -328,9 +331,9 @@ export function VersionHealthErrors({
                 <div className="mb-2 font-medium">
                   {t('version_health.error_context')}
                 </div>
-                <pre className="max-h-64 overflow-auto whitespace-pre-wrap break-all rounded bg-gray-50 p-3 text-xs dark:bg-gray-900">
+                <CodeBlock className="max-h-64">
                   {JSON.stringify(detail.context, null, 2)}
-                </pre>
+                </CodeBlock>
               </section>
             )}
           </Space>

@@ -1,4 +1,4 @@
-import { Card, Steps } from 'antd';
+import { Steps } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import SendEmail from './components/send-email';
@@ -15,9 +15,13 @@ const ResetPassword = () => {
   const { t } = useTranslation();
   const { step = '0' } = useParams() as { step?: keyof typeof body };
   return (
-    <Card className="reset-card">
+    <div className="mx-auto w-full max-w-[560px] py-6 md:py-14">
+      <h1 className="m-0 mb-8 font-semibold text-2xl">
+        {t('reset_password.title')}
+      </h1>
       <Steps
-        className="mb-12"
+        className="mb-10"
+        size="small"
         current={step === '3' ? 2 : Number(step)}
         items={[
           { title: t('reset_password.step_email') },
@@ -26,7 +30,7 @@ const ResetPassword = () => {
         ]}
       />
       {body[step]}
-    </Card>
+    </div>
   );
 };
 

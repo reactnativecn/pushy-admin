@@ -1,20 +1,12 @@
 import { KeyOutlined } from '@ant-design/icons';
-import {
-  Button,
-  Checkbox,
-  Form,
-  Radio,
-  Select,
-  Space,
-  Table,
-  Tag,
-  Typography,
-} from 'antd';
+import { Button, Checkbox, Form, Radio, Select, Space, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { NewTokenRevealModal } from '@/components/new-token-reveal-modal';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { getTokenColumns } from '@/components/token-columns';
 import {
   TokenAppsFormItem,
@@ -29,8 +21,6 @@ import { formatDateTime } from '@/utils/format';
 import { apiTokenKeys } from '@/utils/query-keys';
 import { useIsMobile } from '@/utils/responsive';
 import { useTokenCrud } from '@/utils/use-token-crud';
-
-const { Paragraph } = Typography;
 
 function ApiTokensPage() {
   const { t } = useTranslation();
@@ -134,19 +124,15 @@ function ApiTokensPage() {
         record.scopes?.length ? (
           <Space wrap size={[4, 4]}>
             {record.scopes.map((scope) => (
-              <Tag key={scope} color="geekblue" className="font-mono">
+              <Tag key={scope} className="font-mono">
                 {scope}
               </Tag>
             ))}
           </Space>
         ) : (
           <Space>
-            {permissions?.read && (
-              <Tag color="blue">{t('api_tokens.perm_read')}</Tag>
-            )}
-            {permissions?.write && (
-              <Tag color="green">{t('api_tokens.perm_write')}</Tag>
-            )}
+            {permissions?.read && <Tag>{t('api_tokens.perm_read')}</Tag>}
+            {permissions?.write && <Tag>{t('api_tokens.perm_write')}</Tag>}
             {permissions?.delete && (
               <Tag color="red">{t('api_tokens.perm_delete')}</Tag>
             )}
@@ -167,40 +153,42 @@ function ApiTokensPage() {
   ];
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-container p-4 shadow-sm md:p-5">
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <div className="text-lg font-semibold">{t('api_tokens.title')}</div>
-          <Paragraph type="secondary" className="mb-0 mt-1">
-            {t('api_tokens.description_prefix')}{' '}
-            <a
-              target="_blank"
-              href="https://update.reactnative.cn/api/openapi"
-              rel="noopener noreferrer"
-            >
-              {t('api_tokens.pushy_api')}
-            </a>
-            {t('api_tokens.description_suffix')}
-          </Paragraph>
-        </div>
+    <PageContainer
+      title={t('api_tokens.title')}
+      description={
+        <>
+          {t('api_tokens.description_prefix')}{' '}
+          <a
+            target="_blank"
+            href="https://update.reactnative.cn/api/openapi"
+            rel="noopener noreferrer"
+          >
+            {t('api_tokens.pushy_api')}
+          </a>
+          {t('api_tokens.description_suffix')}
+        </>
+      }
+      extra={
         <Button
           type="primary"
           icon={<KeyOutlined />}
           onClick={() => setCreateModalVisible(true)}
-          className="w-full md:w-auto"
         >
           {t('api_tokens.create_token')}
         </Button>
-      </div>
-      <Table
-        columns={columns}
-        dataSource={tokens}
-        loading={isLoading}
-        rowKey="id"
-        size={isMobile ? 'small' : 'middle'}
-        pagination={false}
-        scroll={{ x: 720 }}
-      />
+      }
+    >
+      <TablePanel>
+        <Table
+          columns={columns}
+          dataSource={tokens}
+          loading={isLoading}
+          rowKey="id"
+          size={isMobile ? 'small' : 'middle'}
+          pagination={false}
+          scroll={{ x: 720 }}
+        />
+      </TablePanel>
 
       <TokenCreateModal
         title={t('api_tokens.create_modal_title')}
@@ -318,7 +306,7 @@ function ApiTokensPage() {
         copyText={t('api_tokens.copy_button')}
         copiedText={t('api_tokens.copied')}
       />
-    </div>
+    </PageContainer>
   );
 }
 

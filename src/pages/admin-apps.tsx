@@ -13,22 +13,21 @@ import {
 } from '@tanstack/react-query';
 import {
   Button,
-  Card,
   Form,
   Input,
   message,
   Modal,
   Select,
   Space,
-  Spin,
   Table,
-  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { PageContainer } from '@/components/page-container';
 import { PLATFORM_OPTIONS } from '@/components/platform-icon';
+import { TablePanel } from '@/components/table-panel';
 import { UserDetailDrawer } from '@/components/user-detail-drawer';
 import { rootRouterPath } from '@/router';
 import { adminApi } from '@/services/admin-api';
@@ -50,8 +49,6 @@ import {
   parseStatusFilter,
   SORTABLE_COLUMNS,
 } from './admin-apps.logic';
-
-const { Title } = Typography;
 
 export const Component = () => {
   const { t } = useTranslation();
@@ -222,8 +219,8 @@ export const Component = () => {
       sorter: true,
       sortOrder: sortOrderOf('appKey'),
       render: (key: string) => (
-        <Space wrap size={[4, 8]}>
-          <span className="font-mono text-xs break-all">{key}</span>
+        <Space size={4}>
+          <span className="whitespace-nowrap font-mono text-xs">{key}</span>
           <Button
             type="text"
             size="small"
@@ -391,9 +388,14 @@ export const Component = () => {
       key: 'action',
       width: isMobile ? 136 : 220,
       render: (_value, record) => (
-        <Space size={[0, 0]} wrap>
+        <Space size={[12, 4]} wrap={isMobile}>
           <Link to={rootRouterPath.versions(String(record.id))}>
-            <Button type="link" icon={<LinkOutlined />}>
+            <Button
+              type="link"
+              size="small"
+              className="px-0"
+              icon={<LinkOutlined />}
+            >
               {t('admin_apps.open')}
             </Button>
           </Link>
@@ -402,13 +404,20 @@ export const Component = () => {
               appKey: record.appKey,
             }).toString()}`}
           >
-            <Button type="link" icon={<LineChartOutlined />}>
+            <Button
+              type="link"
+              size="small"
+              className="px-0"
+              icon={<LineChartOutlined />}
+            >
               {t('admin_apps.metrics')}
             </Button>
           </Link>
           {canWrite && (
             <Button
               type="link"
+              size="small"
+              className="px-0"
               icon={<EditOutlined />}
               onClick={() => handleEdit(record)}
             >
@@ -421,17 +430,12 @@ export const Component = () => {
   ];
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <Title level={4} className="m-0!">
-              {t('admin_apps.title')}
-            </Title>
-            <div className="text-sm text-gray-500">
-              {t('admin_apps.description')}
-            </div>
-          </div>
+    <PageContainer
+      title={t('admin_apps.title')}
+      description={t('admin_apps.description')}
+    >
+      <TablePanel
+        toolbar={
           <Input
             placeholder={t('admin_apps.search_placeholder')}
             prefix={<SearchOutlined />}
@@ -440,22 +444,21 @@ export const Component = () => {
             allowClear
             className="w-full md:w-72"
           />
-        </div>
-
-        <Spin spinning={isLoading}>
-          <Table
-            dataSource={data?.data || []}
-            columns={columns}
-            rowKey="id"
-            size={isMobile ? 'small' : 'middle'}
-            onChange={handleTableChange}
-            pagination={getTablePagination(tableState, total, (count) =>
-              t('admin_apps.apps_count', { count }),
-            )}
-            scroll={{ x: 1000 }}
-          />
-        </Spin>
-      </Card>
+        }
+      >
+        <Table
+          loading={isLoading}
+          dataSource={data?.data || []}
+          columns={columns}
+          rowKey="id"
+          size={isMobile ? 'small' : 'middle'}
+          onChange={handleTableChange}
+          pagination={getTablePagination(tableState, total, (count) =>
+            t('admin_apps.apps_count', { count }),
+          )}
+          scroll={{ x: 1000 }}
+        />
+      </TablePanel>
 
       <UserDetailDrawer
         userId={viewingUserId}
@@ -571,6 +574,6 @@ export const Component = () => {
           </Space>
         </Form>
       </Modal>
-    </div>
+    </PageContainer>
   );
 };

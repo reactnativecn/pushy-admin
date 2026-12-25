@@ -1,15 +1,5 @@
-import { SwapOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Button,
-  Card,
-  message,
-  Popconfirm,
-  Space,
-  Table,
-  Tag,
-  Typography,
-} from 'antd';
+import { Button, message, Popconfirm, Space, Table, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +12,7 @@ import type { AppTransfer } from '@/types';
 import { appTransferKeys } from '@/utils/query-keys';
 import { useIsMobile } from '@/utils/responsive';
 import { formatTransferApp, formatTransferParty } from './app-transfer.logic';
+import { TablePanel } from './table-panel';
 
 const ignoreHandled = () => {
   // The MutationCache default already toasted the failure.
@@ -61,11 +52,7 @@ export function AppTransfersCard() {
       key: 'direction',
       width: 110,
       render: (_, record) =>
-        record.incoming ? (
-          <Tag color="blue">{t('app_transfer.incoming')}</Tag>
-        ) : (
-          <Tag>{t('app_transfer.outgoing')}</Tag>
-        ),
+        t(record.incoming ? 'app_transfer.incoming' : 'app_transfer.outgoing'),
     },
     {
       title: t('app_transfer.col_counterparty'),
@@ -143,14 +130,7 @@ export function AppTransfersCard() {
   ];
 
   return (
-    <Card
-      title={
-        <Space>
-          <SwapOutlined />
-          {t('app_transfer.card_title')}
-        </Space>
-      }
-    >
+    <TablePanel title={t('app_transfer.card_title')}>
       <Table
         rowKey="id"
         size={isMobile ? 'small' : 'middle'}
@@ -158,8 +138,9 @@ export function AppTransfersCard() {
         columns={columns}
         dataSource={data?.data ?? []}
         pagination={false}
+        scroll={isMobile ? { x: 'max-content' } : undefined}
         locale={{ emptyText: t('app_transfer.empty') }}
       />
-    </Card>
+    </TablePanel>
   );
 }

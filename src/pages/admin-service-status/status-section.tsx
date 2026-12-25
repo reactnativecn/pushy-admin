@@ -1,11 +1,4 @@
-import {
-  Card,
-  type CardProps,
-  Space,
-  Statistic,
-  type StatisticProps,
-  Typography,
-} from 'antd';
+import { Card, Space, Statistic, type StatisticProps, Typography } from 'antd';
 import type { ReactNode } from 'react';
 
 const { Text } = Typography;
@@ -40,12 +33,13 @@ export function StatusSection({
   }
   return (
     <Card
+      size="small"
       className="mt-4"
       extra={extra}
       loading={loading}
       title={
         <Space wrap>
-          {icon}
+          <span className="text-text-tertiary">{icon}</span>
           {title}
           {titleExtra}
         </Space>
@@ -56,12 +50,11 @@ export function StatusSection({
   );
 }
 
-/** 指标小卡片：Statistic 加一行说明，其余内容（进度条、标签等）放 children。 */
+/** 单个指标：Statistic 加一行说明，其余内容（进度条、标签等）放 children。靠留白分组，不套卡片。 */
 export function StatCard({
   children,
   detail,
   detailType = 'secondary',
-  size = 'small',
   suffix,
   title,
   value,
@@ -70,18 +63,19 @@ export function StatCard({
   /** Statistic 下方的说明行 */
   detail?: ReactNode;
   detailType?: 'secondary' | 'warning' | 'danger';
-  size?: CardProps['size'];
   suffix?: ReactNode;
   title: ReactNode;
   value: StatisticProps['value'];
 }) {
   return (
-    <Card size={size}>
+    <div className="min-w-0">
       <Statistic suffix={suffix} title={title} value={value} />
       {detail != null && detail !== false && (
-        <Text type={detailType}>{detail}</Text>
+        <Text className="text-xs" type={detailType}>
+          {detail}
+        </Text>
       )}
       {children}
-    </Card>
+    </div>
   );
 }

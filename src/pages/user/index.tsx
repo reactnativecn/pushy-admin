@@ -1,13 +1,14 @@
 import { LogoutOutlined } from '@ant-design/icons';
 import { useQueries, useQuery } from '@tanstack/react-query';
-import { Button, Descriptions, message, Popover, Spin } from 'antd';
+import { Button, message, Popover, Spin } from 'antd';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageContainer } from '@/components/page-container';
 import { PhoneSetting } from '@/components/phone-binding';
 import { api } from '@/services/api';
 import { logout } from '@/services/auth';
 import { useAppList, useUserInfo } from '@/utils/hooks';
 import { userKeys } from '@/utils/query-keys';
-import { useIsMobile } from '@/utils/responsive';
 import { PRICING_LINK } from '../../constants/links';
 import { quotas } from '../../constants/quotas';
 import {
@@ -40,7 +41,6 @@ function UserPanel() {
   const { t } = useTranslation();
   const { user, displayExpireDay, displayRemainingDays } = useUserInfo();
   const { apps } = useAppList();
-  const isMobile = useIsMobile();
   const appList = apps ?? [];
   const versionCountQueries = useQueries({
     queries: appList.map((app) => ({
@@ -129,40 +129,54 @@ function UserPanel() {
   };
 
   return (
-    <div className="body">
-      <Descriptions
-        title={t('user.account_info')}
-        column={1}
-        layout={isMobile ? 'vertical' : 'horizontal'}
-        size={isMobile ? 'small' : undefined}
-        styles={{
-          content: { wordBreak: 'break-word' },
-          label: isMobile ? undefined : { width: 134 },
-        }}
-        bordered
-      >
-        <Descriptions.Item label={t('user.username')}>{name}</Descriptions.Item>
-        <Descriptions.Item label={t('user.email')}>
+    <PageContainer
+      className="max-w-[960px]!"
+      title={t('user.account_info')}
+      extra={
+        <div className="flex flex-wrap gap-2">
+          <Button href={PRICING_LINK} target="_blank" rel="noopener noreferrer">
+            {t('user.view_pricing')}
+          </Button>
+          <Button
+            href="https://pushy.reactnative.cn/docs/faq.html#%E5%8F%AF%E4%BB%A5%E4%BD%BF%E7%94%A8%E9%93%B6%E8%A1%8C%E8%BD%AC%E8%B4%A6%E4%BB%98%E6%AC%BE%E5%90%97"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            {t('user.bank_transfer')}
+          </Button>
+          <Button icon={<LogoutOutlined />} onClick={handleLogout}>
+            {t('user.logout')}
+          </Button>
+        </div>
+      }
+    >
+      <SettingList>
+        <SettingRow label={t('user.username')}>{name}</SettingRow>
+        <SettingRow label={t('user.email')}>
           <span className="break-all">{email}</span>
-        </Descriptions.Item>
+        </SettingRow>
         {user.phoneVerification && (
-          <Descriptions.Item label={t('user.phone')}>
+          <SettingRow label={t('user.phone')}>
             <PhoneSetting status={user.phoneVerification} />
-          </Descriptions.Item>
+          </SettingRow>
         )}
-        <Descriptions.Item label={t('user.security_settings')}>
-          <div className="flex flex-wrap items-center gap-3">
+        <SettingRow label={t('user.security_settings')}>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
             <EmailChangeButton currentEmail={email} />
             <PasswordChangeButton />
             {!user.admin && !user.deletionScheduledAt && (
               <DeleteAccountButton email={email} />
             )}
           </div>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.service_version')}>
-          <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(160px,180px)_160px] sm:items-center">
-            <span className="shrink-0 whitespace-nowrap">{tierDisplay}</span>
-            {!quota && defaultQuota && (
+        </SettingRow>
+      </SettingList>
+
+      <SettingList>
+        <SettingRow
+          label={t('user.service_version')}
+          action={
+            !quota &&
+            defaultQuota && (
               <UpgradePurchaseControls
                 currentTier={tier}
                 quotes={orderQuotesQuery.data}
@@ -170,25 +184,14 @@ function UserPanel() {
                 serverTime={user.serverTime}
                 tierExpiresAt={user.tierExpiresAt}
               />
-            )}
-          </div>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.service_expire')}>
-          <div className="grid min-w-0 gap-3 sm:grid-cols-[minmax(160px,180px)_160px] sm:items-start">
-            <div>
-              {displayExpireDay ? (
-                <>
-                  <div>{displayExpireDay}</div>
-                  {displayRemainingDays && (
-                    <div className="mt-1 text-gray-500 text-sm">
-                      {displayRemainingDays}
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div>{t('user.no_expire')}</div>
-              )}
-            </div>
+            )
+          }
+        >
+          <span className="font-medium">{tierDisplay}</span>
+        </SettingRow>
+        <SettingRow
+          label={t('user.service_expire')}
+          action={
             <RenewalPurchaseButton
               quotes={orderQuotesQuery.data}
               quotesLoading={orderQuotesQuery.isLoading}
@@ -196,62 +199,65 @@ function UserPanel() {
               tier={tier}
               tierExpiresAt={user.tierExpiresAt}
             />
-          </div>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.purchase_note')}>
-          <div className="text-sm text-gray-500">
-            {t('user.purchasing_note')}
-            <div className="mt-2">
-              <Popover content={getInvoiceHint(t)} trigger="click">
-                <a className="font-semibold">{t('user.view_invoice')}</a>
-              </Popover>
+          }
+        >
+          {displayExpireDay || t('user.no_expire')}
+          {displayExpireDay && displayRemainingDays && (
+            <div className="mt-0.5 text-sm text-text-tertiary">
+              {displayRemainingDays}
             </div>
+          )}
+        </SettingRow>
+        <SettingRow label={t('user.purchase_note')}>
+          <div className="text-sm text-text-secondary">
+            {t('user.purchasing_note')}{' '}
+            <Popover content={getInvoiceHint(t)} trigger="click">
+              <a>{t('user.view_invoice')}</a>
+            </Popover>
           </div>
-        </Descriptions.Item>
-        <Descriptions.Item label={t('user.quota_details')}>
-          <QuotaDetailsPanel
-            dailyQuota={currentQuota.pv}
-            last7dAvg={user.last7dAvg}
-            last7dCounts={user.last7dCounts}
-            quota={quota}
-            remainingChecks={remainingChecks}
-            rows={quotaUsageRows}
-            quotes={orderQuotesQuery.data}
-            quotesLoading={orderQuotesQuery.isLoading}
-            sizeLimits={quotaSizeLimits}
-            tier={tier}
-            tierExpiresAt={user.tierExpiresAt}
-          />
-        </Descriptions.Item>
-      </Descriptions>
-      <br />
-      <div className="flex flex-col gap-3 md:flex-row md:items-center">
-        <Button
-          href={PRICING_LINK}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="w-full md:w-auto"
-        >
-          {t('user.view_pricing')}
-        </Button>
-        <Button
-          type="primary"
-          className="w-full md:w-auto"
-          href="https://pushy.reactnative.cn/docs/faq.html#%E5%8F%AF%E4%BB%A5%E4%BD%BF%E7%94%A8%E9%93%B6%E8%A1%8C%E8%BD%AC%E8%B4%A6%E4%BB%98%E6%AC%BE%E5%90%97"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {t('user.bank_transfer')}
-        </Button>
-        <Button
-          danger
-          icon={<LogoutOutlined />}
-          onClick={handleLogout}
-          className="w-full md:w-auto"
-        >
-          {t('user.logout')}
-        </Button>
-      </div>
+        </SettingRow>
+      </SettingList>
+
+      <QuotaDetailsPanel
+        dailyQuota={currentQuota.pv}
+        last7dAvg={user.last7dAvg}
+        last7dCounts={user.last7dCounts}
+        quota={quota}
+        remainingChecks={remainingChecks}
+        rows={quotaUsageRows}
+        quotes={orderQuotesQuery.data}
+        quotesLoading={orderQuotesQuery.isLoading}
+        sizeLimits={quotaSizeLimits}
+        tier={tier}
+        tierExpiresAt={user.tierExpiresAt}
+      />
+    </PageContainer>
+  );
+}
+
+function SettingList({ children }: { children: ReactNode }) {
+  return (
+    <div className="mb-4 divide-y divide-border-secondary rounded-xl border border-border-secondary bg-container">
+      {children}
+    </div>
+  );
+}
+
+/** 一行设置：左侧名称、中间内容、右侧操作，手机上依次换行。 */
+function SettingRow({
+  label,
+  action,
+  children,
+}: {
+  label: ReactNode;
+  action?: ReactNode;
+  children: ReactNode;
+}) {
+  return (
+    <div className="flex flex-col gap-x-6 gap-y-1.5 px-4 py-3.5 md:min-h-[62px] md:flex-row md:items-center md:px-5">
+      <div className="w-32 shrink-0 text-sm text-text-secondary">{label}</div>
+      <div className="min-w-0 flex-1">{children}</div>
+      {action}
     </div>
   );
 }

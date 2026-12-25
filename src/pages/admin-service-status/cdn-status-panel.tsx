@@ -3,7 +3,6 @@ import { useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Badge,
-  Card,
   Progress,
   Space,
   Spin,
@@ -41,6 +40,7 @@ import {
   usageRatio,
 } from './redis-status-panel.logic';
 import { StatCard, StatusSection } from './status-section';
+import { SubSection } from './sub-section';
 
 const { Text } = Typography;
 
@@ -172,8 +172,7 @@ const NodeStats = ({
   const memoryRatio = usageRatio(memoryUsed, node.memoryTotalBytes);
 
   return (
-    <Card
-      size="small"
+    <SubSection
       title={
         <Space size={4} wrap>
           <Tag color="success">
@@ -269,7 +268,7 @@ const NodeStats = ({
         </StatCard>
       </div>
       {children}
-    </Card>
+    </SubSection>
   );
 };
 

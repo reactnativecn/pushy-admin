@@ -27,7 +27,7 @@ const Inactivated = () => {
             ? t('inactivated.resend_countdown', { seconds: remainingSeconds })
             : t('inactivated.resend_button')}
         </Button>,
-        <Button key="back" href={rootRouterPath.login}>
+        <Button key="back" href={`#${rootRouterPath.login}`}>
           {t('inactivated.back_login')}
         </Button>,
       ]}

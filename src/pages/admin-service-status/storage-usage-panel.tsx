@@ -1,6 +1,6 @@
 import { DatabaseOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Card, Space, Statistic, Table, Tag, Typography } from 'antd';
+import { Alert, Space, Statistic, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import {
@@ -20,6 +20,7 @@ import {
   buildTableRows,
   type StorageTableRow,
 } from './storage-usage-panel.logic';
+import { SubSection } from './sub-section';
 
 const { Text } = Typography;
 
@@ -135,8 +136,7 @@ export const StorageUsagePanel = () => {
       title={t('storage_usage.title')}
     >
       <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-        <Card
-          size="small"
+        <SubSection
           title={
             database?.schema
               ? `${t('storage_usage.database')} · ${database.schema}`
@@ -169,9 +169,8 @@ export const StorageUsagePanel = () => {
           ) : (
             sectionError(database?.error)
           )}
-        </Card>
-        <Card
-          size="small"
+        </SubSection>
+        <SubSection
           title={
             oss?.bucket
               ? `${t('storage_usage.oss')} · ${oss.bucket}`
@@ -219,7 +218,7 @@ export const StorageUsagePanel = () => {
           ) : (
             sectionError(oss?.error)
           )}
-        </Card>
+        </SubSection>
       </div>
       {database?.available && database.tables.length > 0 && (
         <Table

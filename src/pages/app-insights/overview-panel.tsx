@@ -1,8 +1,9 @@
-import { Alert, Card, Radio, Spin, Table, Tag } from 'antd';
+import { Alert, Button, Card, Segmented, Spin, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AsyncColumn } from '@/components/lazy-chart';
+import { Stat, StatGroup } from '@/components/stat-group';
 import { formatInteger } from '@/utils/format';
 import {
   buildFunnelRows,
@@ -21,9 +22,9 @@ import {
   Footnote,
   HeaderHint,
   InsightsError,
+  LiveLabel,
   LoadingOrEmpty,
   Question,
-  StatTile,
   useAppTraffic,
   useAppVersionFunnel,
   useColumnChartBase,
@@ -216,19 +217,17 @@ export const OverviewPanel = ({
         stale={!!traffic.error && !!traffic.data}
       />
       <Spin spinning={traffic.isLoading}>
-        <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-          <StatTile
-            label={t('app_insights.today_requests')}
+        <StatGroup className="grid-cols-2 lg:grid-cols-4">
+          <Stat
+            label={<LiveLabel>{t('app_insights.today_requests')}</LiveLabel>}
             value={formatInteger(summary.today?.requests)}
-            live
           />
-          <StatTile
-            label={t('app_insights.today_dau')}
+          <Stat
+            label={<LiveLabel>{t('app_insights.today_dau')}</LiveLabel>}
             value={observedInteger(summary.today?.dau)}
             hint={t('app_insights.dau_hint')}
-            live
           />
-          <StatTile
+          <Stat
             label={t('app_insights.window_requests', { days })}
             value={formatInteger(hasRequests ? summary.requests : null)}
             hint={t('app_insights.daily_average', {
@@ -237,7 +236,7 @@ export const OverviewPanel = ({
               days: summary.completedDays,
             })}
           />
-          <StatTile
+          <Stat
             label={t('app_insights.peak_dau', { days })}
             value={observedInteger(summary.peakDau)}
             hint={t('app_insights.dau_average', {
@@ -246,7 +245,7 @@ export const OverviewPanel = ({
               days: summary.completedDays,
             })}
           />
-        </div>
+        </StatGroup>
       </Spin>
       {warnings.map((outcome) => (
         <Alert
@@ -273,16 +272,18 @@ export const OverviewPanel = ({
         size="small"
         title={t('app_insights.daily_title')}
         extra={
-          <Radio.Group
-            value={dailyMetric}
-            onChange={(event) => setDailyMetric(event.target.value)}
+          <Segmented
             size="small"
-          >
-            <Radio.Button value="requests">
-              {t('app_insights.daily_requests')}
-            </Radio.Button>
-            <Radio.Button value="dau">{t('app_insights.dau')}</Radio.Button>
-          </Radio.Group>
+            value={dailyMetric}
+            onChange={setDailyMetric}
+            options={[
+              {
+                value: 'requests',
+                label: t('app_insights.daily_requests'),
+              },
+              { value: 'dau', label: t('app_insights.dau') },
+            ]}
+          />
         }
       >
         <LoadingOrEmpty
@@ -315,13 +316,13 @@ export const OverviewPanel = ({
         size="small"
         title={t('app_insights.versions_glance_title')}
         extra={
-          <button
-            type="button"
-            className="cursor-pointer border-0 bg-transparent text-primary"
+          <Button
+            type="link"
+            className="px-0!"
             onClick={() => onNavigate('versions')}
           >
             {t('app_insights.view_all_versions')}
-          </button>
+          </Button>
         }
       >
         <Question>{t('app_insights.versions_glance_question')}</Question>

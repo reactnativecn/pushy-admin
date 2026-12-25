@@ -1,4 +1,4 @@
-import { Card, Radio } from 'antd';
+import { Card, Segmented } from 'antd';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AsyncColumn } from '@/components/lazy-chart';
@@ -46,19 +46,18 @@ export const TrafficPanel = ({ appKey }: { appKey: string | undefined }) => {
         title={t('app_insights.hourly_title')}
         extra={
           summary.hourlyDays.length > 1 && (
-            <Radio.Group
+            <Segmented
               size="small"
               value={hourlyDay?.date}
-              onChange={(event) => setHourlyDate(event.target.value)}
-            >
-              {summary.hourlyDays.map((item) => (
-                <Radio.Button key={item.date} value={item.date}>
-                  {item.date === today
+              onChange={setHourlyDate}
+              options={summary.hourlyDays.map((item) => ({
+                value: item.date,
+                label:
+                  item.date === today
                     ? t('app_insights.today')
-                    : item.date.slice(5)}
-                </Radio.Button>
-              ))}
-            </Radio.Group>
+                    : item.date.slice(5),
+              }))}
+            />
           )
         }
       >

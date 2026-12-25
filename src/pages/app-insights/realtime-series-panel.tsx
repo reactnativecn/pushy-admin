@@ -1,10 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, DatePicker, Radio, Spin } from 'antd';
+import { Card, DatePicker, Segmented, Spin } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { AsyncLine } from '@/components/lazy-chart';
+import { Stat, StatGroup } from '@/components/stat-group';
 import { RANGE_PRESET_LABEL_KEY } from '@/constants/i18n-keys';
 import { api } from '@/services/api';
 import {
@@ -20,7 +21,7 @@ import {
 } from '@/utils/metrics';
 import { metricsKeys } from '@/utils/query-keys';
 import { useThemeMode } from '@/utils/theme-mode';
-import { Question } from './shared';
+import { BarList, EmptyState, Question } from './shared';
 
 // 5 分钟粒度的实时曲线（/metrics/app），从原实时数据页原样搬过来：
 // 原生包时间戳/指纹告警的入口链接带着 attribute / range / focus 跳到这里。
@@ -223,8 +224,6 @@ export const RealtimeSeriesPanel = ({
     [filteredChartData],
   );
 
-  const topCategoryMax = topCategories[0]?.[1] ?? 0;
-
   const dateRangeLabel = useMemo(() => {
     return `${dateRange[0].format('YYYY/MM/DD HH:mm')} - ${dateRange[1].format('YYYY/MM/DD HH:mm')}`;
   }, [dateRange]);
@@ -283,23 +282,14 @@ export const RealtimeSeriesPanel = ({
       title={t('realtime_metrics.request_overview')}
       extra={
         <div className="flex flex-wrap items-center gap-2">
-          <Radio.Group
+          <Segmented<MetricAttribute>
             size="small"
             value={selectedAttribute}
-            onChange={(e) => {
-              patchSearchParams(setSearchParams, {
-                attribute: e.target.value as MetricAttribute,
-              });
-            }}
-            optionType="button"
-            buttonStyle="solid"
-          >
-            {attributeOptions.map((option) => (
-              <Radio.Button key={option.value} value={option.value}>
-                {option.label}
-              </Radio.Button>
-            ))}
-          </Radio.Group>
+            onChange={(attribute) =>
+              patchSearchParams(setSearchParams, { attribute })
+            }
+            options={attributeOptions}
+          />
           <RangePicker
             size="small"
             showTime
@@ -320,95 +310,37 @@ export const RealtimeSeriesPanel = ({
             {t('realtime_metrics.please_select_app')}
           </div>
         ) : (
-          <div className="mb-4 grid gap-3 xl:grid-cols-[280px_minmax(0,1fr)]">
-            <div className="grid grid-cols-2 gap-2 xl:grid-cols-1">
-              <div className="rounded border border-gray-100 bg-gray-50 px-3 py-2">
-                <div className="text-xs text-gray-500">
-                  {t('realtime_metrics.total_requests')}
-                </div>
-                <div className="mt-1 text-2xl font-semibold leading-none tabular-nums">
-                  {isLoading ? '-' : totalRequests.toLocaleString()}
-                </div>
-                <div className="mt-1 text-[11px] text-gray-500">
-                  {dateRangeLabel}
-                </div>
-              </div>
-              <div className="rounded border border-gray-100 bg-gray-50 px-3 py-2">
-                <div className="text-xs text-gray-500">
-                  {t('realtime_metrics.category_count')}
-                </div>
-                <div className="mt-1 text-2xl font-semibold leading-none tabular-nums">
-                  {categoryTotals.size}
-                </div>
-                <div className="mt-1 text-[11px] text-gray-500">
-                  {t('realtime_metrics.current_dimension_label', {
-                    dimension: selectedAttributeLabel,
-                  })}
-                </div>
-              </div>
-            </div>
+          <div className="mb-6 grid gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
+            <StatGroup plain className="grid-cols-2 self-start xl:grid-cols-1">
+              <Stat
+                label={t('realtime_metrics.total_requests')}
+                value={isLoading ? '-' : totalRequests.toLocaleString()}
+                hint={<span title={dateRangeLabel}>{dateRangeLabel}</span>}
+              />
+              <Stat
+                label={t('realtime_metrics.category_count')}
+                value={categoryTotals.size}
+                hint={t('realtime_metrics.current_dimension_label', {
+                  dimension: selectedAttributeLabel,
+                })}
+              />
+            </StatGroup>
 
             {topCategories.length > 0 ? (
-              <div>
-                <div
-                  className="grid gap-2"
-                  style={{
-                    gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                  }}
-                >
-                  {topCategories.map(([category, value], index) => {
-                    const relativePercent =
-                      topCategoryMax > 0 ? (value / topCategoryMax) * 100 : 0;
-                    const barWidth =
-                      value > 0 ? Math.max(relativePercent, 6) : 0;
-                    const rankBadgeClass =
-                      index === 0
-                        ? 'border-amber-200 bg-amber-50 text-amber-700'
-                        : index === 1
-                          ? 'border-slate-200 bg-slate-50 text-slate-700'
-                          : index === 2
-                            ? 'border-orange-200 bg-orange-50 text-orange-700'
-                            : 'border-gray-200 bg-gray-50 text-gray-600';
-
-                    return (
-                      <div
-                        key={category}
-                        className="min-w-0 rounded border border-gray-200 bg-container px-3 py-2.5"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span
-                            className={`inline-flex items-center rounded border px-1.5 py-0.5 text-[11px] font-medium ${rankBadgeClass}`}
-                          >
-                            TOP {index + 1}
-                          </span>
-                        </div>
-
-                        <div className="mt-2 text-xl font-semibold leading-none tabular-nums text-gray-900">
-                          {value.toLocaleString()}
-                        </div>
-
-                        <div className="mt-2 h-1.5 overflow-hidden rounded bg-gray-100">
-                          <div
-                            className="h-full rounded bg-primary"
-                            style={{ width: `${barWidth}%` }}
-                          />
-                        </div>
-
-                        <div
-                          className="mt-2 truncate text-xs text-gray-500"
-                          title={category}
-                        >
-                          {category}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
+              <BarList
+                items={topCategories.map(([category, count]) => ({
+                  key: category,
+                  label: category,
+                  title: category,
+                  count,
+                  percent:
+                    totalRequests > 0 ? (count / totalRequests) * 100 : 0,
+                }))}
+              />
             ) : (
-              <div className="h-20 flex items-center justify-center text-gray-400">
+              <EmptyState height="h-20">
                 {t('realtime_metrics.no_top_data')}
-              </div>
+              </EmptyState>
             )}
           </div>
         )}

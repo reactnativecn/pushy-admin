@@ -137,10 +137,10 @@ export function PurchaseActionPopover({
           options.map((option) => (
             <button
               className={cn(
-                'w-full rounded border border-transparent px-3 py-2 text-left transition',
+                'w-full rounded-lg border-0 bg-transparent px-3 py-2 text-left transition-colors',
                 option.disabled || loading
                   ? 'cursor-not-allowed text-slate-400'
-                  : 'cursor-pointer hover:border-blue-200 hover:bg-blue-50',
+                  : 'cursor-pointer hover:bg-slate-100',
               )}
               disabled={option.disabled || loading}
               key={option.key}
@@ -178,13 +178,9 @@ export function PurchaseActionPopover({
                   {option.description && (
                     <span className="text-slate-500">{option.description}</span>
                   )}
-                  {option.tag && (
-                    <Tag color="gold" className="m-0">
-                      {option.tag}
-                    </Tag>
-                  )}
+                  {option.tag && <Tag className="m-0">{option.tag}</Tag>}
                   {option.bonusTag && (
-                    <Tag color="magenta" className="m-0 font-semibold">
+                    <Tag color="processing" className="m-0">
                       🎁 {option.bonusTag}
                     </Tag>
                   )}
@@ -207,10 +203,10 @@ export function PurchaseActionPopover({
                       </div>
                       <div
                         className={cn(
-                          'mt-0.5 truncate font-semibold text-sm tabular-nums',
+                          'mt-0.5 truncate font-medium text-sm tabular-nums',
                           option.disabled || loading
                             ? 'text-slate-400'
-                            : 'text-primary',
+                            : 'text-slate-900',
                         )}
                       >
                         {detail.value}

@@ -19,6 +19,9 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CodeBlock } from '@/components/code-block';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { adminApi } from '@/services/admin-api';
 import { RequestError } from '@/services/response';
 import { useAdminWriteAccess } from '@/utils/hooks';
@@ -36,7 +39,7 @@ import { ConfigEditor } from './admin-config/config-editor';
 import { IssueList } from './admin-config/issue-list';
 import { LegacyConfigPage } from './admin-config/legacy-config';
 
-const { Title, Text, Paragraph } = Typography;
+const { Text, Paragraph } = Typography;
 
 const STATE_COLOR: Record<ConfigState, string | undefined> = {
   unset: undefined,
@@ -83,7 +86,7 @@ function ConfigEntry({
   const preview = previewValue(item);
 
   return (
-    <div className="flex flex-col gap-2 border-0 border-b border-solid border-gray-100 py-4 last:border-b-0 md:flex-row md:items-start md:justify-between md:gap-6">
+    <div className="flex flex-col gap-2 border-border-secondary border-b py-4 first:pt-1 last:border-b-0 last:pb-1 md:flex-row md:items-start md:justify-between md:gap-6">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <Text strong>{localize(item.title, locale) || item.key}</Text>
@@ -109,9 +112,9 @@ function ConfigEntry({
           />
         )}
         {preview && (
-          <pre className="m-0 mt-2 max-h-32 overflow-auto rounded bg-gray-100 p-2 text-xs">
+          <CodeBlock className="mt-2 max-h-32" wrap={false}>
             {preview}
-          </pre>
+          </CodeBlock>
         )}
       </div>
       {onEdit && (
@@ -215,45 +218,48 @@ function SchemaConfigPage({
   const sections = groupItems(data);
 
   return (
-    <div className="page-section flex flex-col gap-4">
-      <Title level={4} className="m-0!">
-        {t('admin_config.title')}
-      </Title>
-      {sections.map((section) => (
-        <Card
-          key={section.key || '__other'}
-          title={
-            section.title
-              ? localize(section.title, locale)
-              : t('admin_config.group_other')
-          }
-          size="small"
-        >
-          {section.items.map((item) => (
-            <ConfigEntry
-              key={item.key}
-              item={item}
-              locale={locale}
-              onEdit={
-                canWrite
-                  ? (target) => {
-                      setEditing(target);
-                      setEditorOpen(true);
-                    }
-                  : undefined
-              }
-            />
-          ))}
-        </Card>
-      ))}
-      {data.unregistered.length > 0 && (
-        <Card title={t('admin_config.unregistered_title')} size="small">
-          <Paragraph type="secondary" className="text-sm">
-            {t('admin_config.unregistered_hint')}
-          </Paragraph>
-          <UnregisteredTable rows={data.unregistered} canWrite={canWrite} />
-        </Card>
-      )}
+    <PageContainer title={t('admin_config.title')}>
+      <div className="flex flex-col gap-4">
+        {sections.map((section) => (
+          <Card
+            key={section.key || '__other'}
+            title={
+              section.title
+                ? localize(section.title, locale)
+                : t('admin_config.group_other')
+            }
+            size="small"
+          >
+            {section.items.map((item) => (
+              <ConfigEntry
+                key={item.key}
+                item={item}
+                locale={locale}
+                onEdit={
+                  canWrite
+                    ? (target) => {
+                        setEditing(target);
+                        setEditorOpen(true);
+                      }
+                    : undefined
+                }
+              />
+            ))}
+          </Card>
+        ))}
+        {data.unregistered.length > 0 && (
+          <TablePanel
+            title={t('admin_config.unregistered_title')}
+            toolbar={
+              <span className="text-sm text-text-secondary">
+                {t('admin_config.unregistered_hint')}
+              </span>
+            }
+          >
+            <UnregisteredTable rows={data.unregistered} canWrite={canWrite} />
+          </TablePanel>
+        )}
+      </div>
       {editing && (
         <ConfigEditor
           key={editing.key}
@@ -264,7 +270,7 @@ function SchemaConfigPage({
           afterClose={() => setEditing(null)}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }
 

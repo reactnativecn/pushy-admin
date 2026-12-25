@@ -67,7 +67,14 @@ export const getThemeConfig = (isDark: boolean): ThemeConfig => ({
       primaryShadow: 'none',
       dangerShadow: 'none',
     },
-    Card: { headerFontSize: 15 },
+    Card: {
+      headerFontSize: 15,
+      headerFontSizeSM: 15,
+      headerHeightSM: 48,
+      headerPaddingSM: 16,
+      bodyPaddingSM: 16,
+      fontWeightStrong: 500,
+    },
     Menu: {
       activeBarHeight: 0,
       horizontalItemBorderRadius: 8,

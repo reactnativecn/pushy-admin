@@ -7,7 +7,6 @@ import {
 } from '@tanstack/react-query';
 import {
   Button,
-  Card,
   Form,
   Input,
   InputNumber,
@@ -22,6 +21,8 @@ import {
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import {
   adminApi,
   type CustomOrder,
@@ -38,7 +39,7 @@ import {
   useUrlTableState,
 } from '@/utils/table-state';
 
-const { Title, Paragraph, Text } = Typography;
+const { Text } = Typography;
 
 const STATUS_COLORS: Record<CustomOrderStatus, string> = {
   pending: 'orange',
@@ -205,25 +206,22 @@ export const Component = () => {
   ];
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-          <Title level={4} className="m-0!">
-            {t('admin_custom_orders.title')}
-          </Title>
-          {canWrite && (
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => setIsCreateOpen(true)}
-            >
-              {t('admin_custom_orders.create')}
-            </Button>
-          )}
-        </div>
-        <Paragraph type="secondary">
-          {t('admin_custom_orders.description')}
-        </Paragraph>
+    <PageContainer
+      title={t('admin_custom_orders.title')}
+      description={t('admin_custom_orders.description')}
+      extra={
+        canWrite && (
+          <Button
+            type="primary"
+            icon={<PlusOutlined />}
+            onClick={() => setIsCreateOpen(true)}
+          >
+            {t('admin_custom_orders.create')}
+          </Button>
+        )
+      }
+    >
+      <TablePanel>
         <Table
           rowKey="orderNo"
           columns={columns}
@@ -233,7 +231,7 @@ export const Component = () => {
           onChange={handleTableChange}
           pagination={getTablePagination(tableState, total)}
         />
-      </Card>
+      </TablePanel>
 
       <Modal
         title={t('admin_custom_orders.create_title')}
@@ -340,6 +338,6 @@ export const Component = () => {
           </Space>
         )}
       </Modal>
-    </div>
+    </PageContainer>
   );
 };

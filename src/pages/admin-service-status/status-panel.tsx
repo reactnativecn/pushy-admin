@@ -4,11 +4,12 @@ import {
   useQuery,
   useQueryClient,
 } from '@tanstack/react-query';
-import { Button, Card, Empty, Spin, Table, Tag, Typography } from 'antd';
+import { Alert, Button, Card, Empty, Spin, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AsyncLine } from '@/components/lazy-chart';
+import { TablePanel } from '@/components/table-panel';
 import type { NodeTelemetrySnapshot } from '@/services/admin-api';
 import {
   api,
@@ -60,7 +61,7 @@ function MetricLineCard({
 }) {
   const { isDark } = useThemeMode();
   return (
-    <Card title={title}>
+    <Card size="small" title={title}>
       {data.length > 0 ? (
         <AsyncLine
           {...buildTimeSeriesLineConfig({
@@ -315,12 +316,14 @@ export function ServiceStatusPanel({
       </div>
 
       {error && (
-        <Card className="mb-4">
-          <Text type="danger">
-            {(error as Error).message ||
-              t('admin_service_status.request_failed')}
-          </Text>
-        </Card>
+        <Alert
+          className="mb-4"
+          type="error"
+          showIcon
+          title={
+            (error as Error).message || t('admin_service_status.request_failed')
+          }
+        />
       )}
 
       <InstancesPanel nodeSnapshot={nodeSnapshot} target={target} />
@@ -330,26 +333,22 @@ export function ServiceStatusPanel({
           <StatCard
             detail={`5xx ${formatCount(totalErrors)} / ${formatPercent(totalErrors / totalRequests, 2)}`}
             detailType={totalErrors > 0 ? 'danger' : 'secondary'}
-            size="default"
             title={t('admin_service_status.api_requests')}
             value={formatCount(totalRequests)}
           />
           <StatCard
             detail={`p95 ${formatMs(estimatePercentile(apiDuration, snapshot?.config, 0.95))}`}
-            size="default"
             title={t('admin_service_status.api_latency')}
             value={formatMs(getAverageMs(apiDuration))}
           />
           <StatCard
             detail={`L1 ${formatCount(l1Hits)} / Redis ${formatCount(redisHits)} / Stale ${formatCount(staleHits)}`}
-            size="default"
             title={t('admin_service_status.cache_hit')}
             value={formatPercent(cacheHitRate, 2)}
           />
           <StatCard
             detail={`fallback ${formatCount(redisFallbacks)} / short ${formatCount(redisShortCircuits)} / open ${formatCount(redisCircuitOpens)}`}
             detailType={redisCircuitOpens > 0 ? 'warning' : 'secondary'}
-            size="default"
             title={t('admin_service_status.redis_degrade')}
             value={formatCount(redisFallbacks + redisShortCircuits)}
           />
@@ -377,7 +376,10 @@ export function ServiceStatusPanel({
           />
         </div>
 
-        <Card className="mb-4" title={t('admin_service_status.top_api_paths')}>
+        <TablePanel
+          className="mb-4"
+          title={t('admin_service_status.top_api_paths')}
+        >
           <Table
             columns={getEndpointColumns(t)}
             dataSource={endpointRows.slice(0, 12)}
@@ -386,9 +388,9 @@ export function ServiceStatusPanel({
             scroll={{ x: 760 }}
             size="small"
           />
-        </Card>
+        </TablePanel>
 
-        <Card
+        <TablePanel
           className="mb-4"
           extra={
             api5xxEventsQuery.data ? (
@@ -412,7 +414,7 @@ export function ServiceStatusPanel({
           title={t('admin_service_status.events_5xx')}
         >
           {api5xxEventsQuery.error && (
-            <div className="mb-3">
+            <div className="px-4 pt-3">
               <Text type="danger">
                 {(api5xxEventsQuery.error as Error).message ||
                   t('admin_service_status.request_failed')}
@@ -444,7 +446,7 @@ export function ServiceStatusPanel({
             scroll={{ x: 1100 }}
             size="small"
           />
-        </Card>
+        </TablePanel>
       </Spin>
     </>
   );

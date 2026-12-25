@@ -122,12 +122,6 @@ a:hover {
   padding: 24px;
 }
 
-.reset-card {
-  width: 100%;
-  max-width: 640px;
-  margin: 0 auto;
-}
-
 .ant-layout-header .ant-menu {
   border-bottom: 0;
 }
@@ -139,11 +133,6 @@ a:hover {
 #main,
 #main > .ant-layout {
   height: 100%;
-}
-
-.body {
-  padding: 16px;
-  background: var(--ant-color-bg-container);
 }
 
 a.ant-typography .ant-typography {
@@ -180,18 +169,32 @@ a.ant-typography:hover .ant-typography {
   .ant-layout-content {
     padding: 12px;
   }
-
-  .body {
-    padding: 12px;
-  }
-
-  .reset-card {
-    margin: 0;
-  }
 }
 
-/* 数据分析页：表头比默认紧凑表格更醒目（字号与高度都加大）。 */
 @layer components {
+  /* 表格贴边放进面板：首尾两列与面板标题对齐，分页留出边距。 */
+  .table-panel .ant-table-cell:first-child:not(.ant-table-selection-column) {
+    padding-inline-start: 16px;
+  }
+
+  .table-panel .ant-table-cell:last-child {
+    padding-inline-end: 16px;
+  }
+
+  .table-panel .ant-table-pagination.ant-pagination {
+    margin: 0;
+    padding: 12px 16px;
+  }
+
+  .table-panel .ant-table-tbody > tr:last-child > td {
+    border-bottom: 0;
+  }
+
+  .table-panel .ant-table-wrapper:has(.ant-table-pagination) .ant-table {
+    border-bottom: 1px solid var(--ant-color-border-secondary);
+  }
+
+  /* 数据分析页：表头比默认紧凑表格更醒目（字号与高度都加大）。 */
   .insights-page .ant-table-thead > tr > th,
   .insights-page .ant-table-thead > tr > td {
     font-size: 15px;
@@ -204,17 +207,26 @@ a.ant-typography:hover .ant-typography {
   }
 
   @media (max-width: 767px) {
-    .insights-page > .ant-card-body {
-      padding: 16px;
-    }
-
     .insights-view-switch .ant-segmented-item-label {
       padding-inline: 8px;
     }
 
-    .insights-page .ant-radio-button-wrapper {
-      padding-inline: 4px;
-      white-space: nowrap;
+    /* 手机上标题和筛选控件各占一行，标题不会被挤没。 */
+    .insights-page .ant-card-head-wrapper {
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-block: 10px;
+    }
+
+    .insights-page .ant-card-extra {
+      max-width: 100%;
+      margin-inline-start: 0;
+      overflow-x: auto;
+    }
+
+    .insights-page .ant-card-head-title {
+      flex: 0 1 auto;
+      margin-inline-end: auto;
     }
   }
 }

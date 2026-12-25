@@ -255,10 +255,8 @@
     "no_search_results": "No apps match this search",
     "no_apps": "No apps yet",
     "create_first": "Create First App",
-    "active": "Active",
     "paused": "Paused",
     "checks": "Checks",
-    "open_manage": "Open app management",
     "key_pending": "App Key pending"
   },
   "api_tokens": {
@@ -1194,6 +1192,7 @@
     "close": "Close"
   },
   "reset_password": {
+    "title": "Reset password",
     "step_email": "Enter email",
     "step_password": "Set new password",
     "step_success": "Done",

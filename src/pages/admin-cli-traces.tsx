@@ -3,7 +3,6 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   Alert,
   Button,
-  Card,
   DatePicker,
   Descriptions,
   Drawer,
@@ -20,6 +19,8 @@ import type { Dayjs } from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { UserDetailDrawer } from '@/components/user-detail-drawer';
 import { rootRouterPath } from '@/router';
 import { adminApi } from '@/services/admin-api';
@@ -55,7 +56,7 @@ import {
 } from './audit-logs.logic';
 
 const { RangePicker } = DatePicker;
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 const OutcomeTag = ({ outcome }: { outcome: AdminCliTrace['outcome'] }) => {
   const { t } = useTranslation();
@@ -276,18 +277,27 @@ export const Component = () => {
   );
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="mb-4 flex flex-col gap-3">
-          <div>
-            <Title level={4} className="m-0!">
-              {t('admin_cli_traces.title')}
-            </Title>
-            <div className="text-sm text-gray-500">
-              {t('admin_cli_traces.description')}
-            </div>
-          </div>
-          <div className="flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+    <PageContainer
+      title={t('admin_cli_traces.title')}
+      description={t('admin_cli_traces.description')}
+    >
+      {(invalidSearch || emailNotFound || isError) && (
+        <Alert
+          className="mb-4"
+          type="error"
+          showIcon
+          title={
+            invalidSearch
+              ? t('admin_cli_traces.invalid_search')
+              : emailNotFound
+                ? t('admin_cli_traces.email_not_found')
+                : t('admin_cli_traces.load_failed')
+          }
+        />
+      )}
+      <TablePanel
+        toolbar={
+          <>
             <Select<SearchField>
               aria-label={t('admin_cli_traces.search_field')}
               className="w-full md:w-40"
@@ -328,22 +338,9 @@ export const Component = () => {
             >
               {t('admin_cli_traces.refresh')}
             </Button>
-          </div>
-          {(invalidSearch || emailNotFound || isError) && (
-            <Alert
-              type="error"
-              showIcon
-              title={
-                invalidSearch
-                  ? t('admin_cli_traces.invalid_search')
-                  : emailNotFound
-                    ? t('admin_cli_traces.email_not_found')
-                    : t('admin_cli_traces.load_failed')
-              }
-            />
-          )}
-        </div>
-
+          </>
+        }
+      >
         <Table
           dataSource={result?.data ?? []}
           columns={columns}
@@ -356,7 +353,7 @@ export const Component = () => {
           )}
           scroll={{ x: 1100 }}
         />
-      </Card>
+      </TablePanel>
 
       <Drawer
         title={t('admin_cli_traces.detail_title', { id: selected?.id })}
@@ -514,6 +511,6 @@ export const Component = () => {
         isMobile={isMobile}
         zIndex={1050}
       />
-    </div>
+    </PageContainer>
   );
 };

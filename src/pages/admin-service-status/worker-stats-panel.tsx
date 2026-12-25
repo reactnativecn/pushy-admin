@@ -120,7 +120,7 @@ export const WorkerStatsPanel = () => {
       dataIndex: 'byFailure',
       render: failureTags,
       title: t('worker_stats.col_by_failure'),
-      width: 300,
+      width: 170,
     },
     {
       align: 'right',
@@ -128,7 +128,7 @@ export const WorkerStatsPanel = () => {
       render: (dist: WorkerStatsDistribution | null) =>
         distText(dist, formatMs),
       title: `${t('worker_stats.col_duration')} (avg/p50/p95/max)`,
-      width: 260,
+      width: 230,
     },
     {
       align: 'right',
@@ -136,7 +136,7 @@ export const WorkerStatsPanel = () => {
       render: (dist: WorkerStatsDistribution | null) =>
         distText(dist, formatBytes),
       title: `${t('worker_stats.col_patch')} (avg/p50/p95/max)`,
-      width: 280,
+      width: 250,
     },
     {
       align: 'right',

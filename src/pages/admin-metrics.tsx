@@ -1,19 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
-import {
-  Card,
-  DatePicker,
-  Radio,
-  Select,
-  Spin,
-  Statistic,
-  Tabs,
-  Typography,
-} from 'antd';
+import { Card, DatePicker, Segmented, Select, Spin, Tabs } from 'antd';
 import type { Dayjs } from 'dayjs';
 import { useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 import { AsyncLine } from '@/components/lazy-chart';
+import { PageContainer } from '@/components/page-container';
+import { Stat, StatGroup } from '@/components/stat-group';
 import { RANGE_PRESET_LABEL_KEY } from '@/constants/i18n-keys';
 import { adminApi } from '@/services/admin-api';
 import { api } from '@/services/api';
@@ -49,8 +42,8 @@ import {
   TOTAL_SERIES_LABEL,
 } from './admin-metrics.logic';
 import { UNKNOWN_REGION } from './app-insights/geo.logic';
+import { BarList } from './app-insights/shared';
 
-const { Title } = Typography;
 const { RangePicker } = DatePicker;
 const DISTRIBUTION_DAYS = 30;
 
@@ -235,23 +228,18 @@ export const Component = () => {
 
   const requestOverview = (
     <>
-      <div className="mb-6 flex flex-col gap-3 md:flex-row md:flex-wrap md:items-center md:justify-end">
-        <Radio.Group
+      <div className="mb-4 flex flex-col gap-2 md:flex-row md:flex-wrap md:items-center">
+        <Segmented<MetricMode>
+          className="self-start md:self-auto"
           value={mode}
-          onChange={(event) => {
-            patchSearchParams(setSearchParams, {
-              mode: event.target.value as MetricMode,
-            });
-          }}
-          className="w-full md:w-auto"
-        >
-          <Radio.Button value="pv">
-            {t('admin_metrics.mode_requests')}
-          </Radio.Button>
-          <Radio.Button value="uv">
-            {t('admin_metrics.mode_users')}
-          </Radio.Button>
-        </Radio.Group>
+          onChange={(value) =>
+            patchSearchParams(setSearchParams, { mode: value })
+          }
+          options={[
+            { value: 'pv', label: t('admin_metrics.mode_requests') },
+            { value: 'uv', label: t('admin_metrics.mode_users') },
+          ]}
+        />
         <Select
           placeholder={t('admin_metrics.key_prefix')}
           showSearch
@@ -273,21 +261,17 @@ export const Component = () => {
       </div>
 
       <Spin spinning={isChartLoading}>
-        <div className="mb-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card size="small">
-            <Statistic
-              title={t('admin_metrics.total_requests')}
-              value={isLoadingPv ? '-' : totalPv.toLocaleString()}
-            />
-          </Card>
-          <Card size="small">
-            <Statistic
-              title={t('admin_metrics.total_users')}
-              value={isLoadingUv ? '-' : totalUv.toLocaleString()}
-            />
-          </Card>
-        </div>
-        <Card size="small" style={{ marginBottom: 20 }}>
+        <StatGroup className="mb-4 grid-cols-2">
+          <Stat
+            label={t('admin_metrics.total_requests')}
+            value={isLoadingPv ? '-' : totalPv.toLocaleString()}
+          />
+          <Stat
+            label={t('admin_metrics.total_users')}
+            value={isLoadingUv ? '-' : totalUv.toLocaleString()}
+          />
+        </StatGroup>
+        <Card size="small" className="mb-4">
           {lineData.length > 0 ? (
             <AsyncLine {...lineConfig} />
           ) : (
@@ -298,28 +282,15 @@ export const Component = () => {
         </Card>
         {topCategories.length > 0 && (
           <Card title={t('admin_metrics.category_breakdown')} size="small">
-            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-5">
-              {topCategories.map(([category, value]) => (
-                <div key={category} className="rounded bg-gray-50 p-3">
-                  <div
-                    className="truncate text-xs text-gray-500"
-                    title={category}
-                  >
-                    {category}
-                  </div>
-                  <div className="text-lg font-semibold">
-                    {value.toLocaleString()}
-                  </div>
-                  <div className="text-xs text-gray-500">
-                    {t('admin_metrics.share')}{' '}
-                    {displayTotal > 0
-                      ? ((value / displayTotal) * 100).toFixed(1)
-                      : '0.0'}
-                    %
-                  </div>
-                </div>
-              ))}
-            </div>
+            <BarList
+              items={topCategories.map(([category, count]) => ({
+                key: category,
+                label: category,
+                title: category,
+                count,
+                percent: displayTotal > 0 ? (count / displayTotal) * 100 : 0,
+              }))}
+            />
           </Card>
         )}
       </Spin>
@@ -327,64 +298,57 @@ export const Component = () => {
   );
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="mb-4">
-          <Title level={4} className="m-0!">
-            {t('admin_metrics.title')}
-          </Title>
-          <div className="text-sm text-gray-500">
-            {t('admin_metrics.description')}
-          </div>
-        </div>
-        <Tabs
-          activeKey={activeTab}
-          onChange={(tab) => {
-            patchSearchParams(setSearchParams, {
-              tab: tab === 'requests' ? undefined : tab,
-            });
-          }}
-          items={[
-            {
-              key: 'requests',
-              label: t('admin_metrics.tab_requests'),
-              children: requestOverview,
-            },
-            {
-              key: 'request-regions',
-              label: t('admin_metrics.tab_request_regions'),
-              children: (
-                <DistributionPanel
-                  rows={customerRegionRows}
-                  loading={customerRegions.isLoading}
-                  labelOf={regionLabel}
-                />
-              ),
-            },
-            {
-              key: 'write-regions',
-              label: t('admin_metrics.tab_write_regions'),
-              children: (
-                <DistributionPanel
-                  rows={writeRegions.data?.data}
-                  loading={writeRegions.isLoading}
-                  labelOf={regionLabel}
-                />
-              ),
-            },
-            {
-              key: 'write-clients',
-              label: t('admin_metrics.tab_write_clients'),
-              children: (
-                <DistributionPanel
-                  rows={writeClients.data?.data}
-                  loading={writeClients.isLoading}
-                />
-              ),
-            },
-          ]}
-        />
-      </Card>
-    </div>
+    <PageContainer
+      title={t('admin_metrics.title')}
+      description={t('admin_metrics.description')}
+    >
+      <Tabs
+        activeKey={activeTab}
+        onChange={(tab) => {
+          patchSearchParams(setSearchParams, {
+            tab: tab === 'requests' ? undefined : tab,
+          });
+        }}
+        items={[
+          {
+            key: 'requests',
+            label: t('admin_metrics.tab_requests'),
+            children: requestOverview,
+          },
+          {
+            key: 'request-regions',
+            label: t('admin_metrics.tab_request_regions'),
+            children: (
+              <DistributionPanel
+                rows={customerRegionRows}
+                loading={customerRegions.isLoading}
+                labelOf={regionLabel}
+              />
+            ),
+          },
+          {
+            key: 'write-regions',
+            label: t('admin_metrics.tab_write_regions'),
+            children: (
+              <DistributionPanel
+                rows={writeRegions.data?.data}
+                loading={writeRegions.isLoading}
+                labelOf={regionLabel}
+              />
+            ),
+          },
+          {
+            key: 'write-clients',
+            label: t('admin_metrics.tab_write_clients'),
+            children: (
+              <DistributionPanel
+                rows={writeClients.data?.data}
+                loading={writeClients.isLoading}
+              />
+            ),
+          },
+        ]}
+      />
+    </PageContainer>
   );
 };

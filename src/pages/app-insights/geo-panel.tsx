@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Alert, Card, Spin } from 'antd';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Stat, StatGroup } from '@/components/stat-group';
 import { api } from '@/services/api';
 import { formatCount, formatInteger } from '@/utils/format';
 import { metricsKeys } from '@/utils/query-keys';
@@ -12,7 +13,7 @@ import {
   summarizeGeo,
   UNKNOWN_REGION,
 } from './geo.logic';
-import { BarList, EmptyState, StatTile } from './shared';
+import { BarList, EmptyState } from './shared';
 
 // 地区分布只有天粒度（服务端按北京时间自然日累加），天数跟随页面顶部的选择。
 
@@ -72,7 +73,6 @@ export const GeoPanel = ({
         </span>
       }
       size="small"
-      style={{ marginBottom: 16 }}
     >
       {!appKey ? (
         <EmptyState height="h-20">
@@ -88,21 +88,21 @@ export const GeoPanel = ({
               message={t('realtime_metrics.geo_resolver_missing')}
             />
           )}
-          <div className="grid gap-3 xl:grid-cols-[280px_minmax(0,1fr)]">
-            <div className="grid grid-cols-2 gap-2 xl:grid-cols-1">
-              <StatTile
+          <div className="grid gap-6 xl:grid-cols-[240px_minmax(0,1fr)]">
+            <StatGroup plain className="grid-cols-2 self-start xl:grid-cols-1">
+              <Stat
                 label={t('realtime_metrics.geo_total')}
                 value={formatCount(isLoading ? null : summary.total)}
                 hint={t('app_insights.days_option', { days })}
               />
-              <StatTile
+              <Stat
                 label={t('realtime_metrics.geo_region_count')}
                 value={formatInteger(isLoading ? null : summary.regions.length)}
                 hint={t('realtime_metrics.geo_unknown_share', {
                   percent: unknownPercent.toFixed(1),
                 })}
               />
-            </div>
+            </StatGroup>
             {items.length > 0 ? (
               <div className="min-w-0">
                 <BarList

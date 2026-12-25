@@ -1,14 +1,8 @@
-import {
-  DeleteOutlined,
-  MailOutlined,
-  TeamOutlined,
-  UserAddOutlined,
-} from '@ant-design/icons';
+import { DeleteOutlined, UserAddOutlined } from '@ant-design/icons';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   Alert,
   Button,
-  Card,
   Form,
   Input,
   message,
@@ -25,6 +19,8 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppTransfersCard } from '@/components/app-transfers-card';
 import { PageContainer } from '@/components/page-container';
+import { StatusText } from '@/components/status-text';
+import { TablePanel } from '@/components/table-panel';
 import {
   MEMBER_ROLE_DESC_KEY,
   MEMBER_ROLE_LABEL_KEY,
@@ -45,15 +41,9 @@ import {
   getRoleOptions,
 } from './members.logic';
 
-const ROLE_COLORS: Record<MemberRole, string> = {
-  admin: 'gold',
-  developer: 'blue',
-  viewer: 'default',
-};
-
 function RoleTag({ role }: { role: MemberRole }) {
   const { t } = useTranslation();
-  return <Tag color={ROLE_COLORS[role]}>{t(MEMBER_ROLE_LABEL_KEY[role])}</Tag>;
+  return <Tag>{t(MEMBER_ROLE_LABEL_KEY[role])}</Tag>;
 }
 
 function MembersPage() {
@@ -192,9 +182,7 @@ function MembersPage() {
         record.appIds === null ? (
           <Tag>{t('members.all_apps')}</Tag>
         ) : (
-          <Tag color="blue">
-            {t('members.n_apps', { count: record.appIds.length })}
-          </Tag>
+          <Tag>{t('members.n_apps', { count: record.appIds.length })}</Tag>
         ),
     },
     {
@@ -203,9 +191,9 @@ function MembersPage() {
       width: 100,
       render: (_, record) =>
         record.status === 'active' ? (
-          <Tag color="green">{t('members.status_active')}</Tag>
+          <StatusText tone="success">{t('members.status_active')}</StatusText>
         ) : (
-          <Tag color="orange">{t('members.status_pending')}</Tag>
+          <StatusText tone="warning">{t('members.status_pending')}</StatusText>
         ),
     },
     {
@@ -222,7 +210,7 @@ function MembersPage() {
             title={t('members.remove_confirm')}
             onConfirm={() => removeMutation.mutate(record.id)}
           >
-            <Button danger size="small" icon={<DeleteOutlined />} />
+            <Button danger type="text" size="small" icon={<DeleteOutlined />} />
           </Popconfirm>
         );
       },
@@ -254,9 +242,9 @@ function MembersPage() {
       width: 100,
       render: (_, record) =>
         record.status === 'active' ? (
-          <Tag color="green">{t('members.status_joined')}</Tag>
+          <StatusText tone="success">{t('members.status_joined')}</StatusText>
         ) : (
-          <Tag color="orange">{t('members.status_pending')}</Tag>
+          <StatusText tone="warning">{t('members.status_pending')}</StatusText>
         ),
     },
     {
@@ -295,15 +283,10 @@ function MembersPage() {
 
   return (
     <PageContainer>
-      <Space direction="vertical" size="large" className="w-full">
+      <div className="flex flex-col gap-4">
         {canManage && (
-          <Card
-            title={
-              <Space>
-                <TeamOutlined />
-                {t('members.team_title')}
-              </Space>
-            }
+          <TablePanel
+            title={t('members.team_title')}
             extra={
               <Button
                 type="primary"
@@ -315,7 +298,11 @@ function MembersPage() {
             }
           >
             {membersError ? (
-              <Alert type="warning" message={(membersError as Error).message} />
+              <Alert
+                banner
+                type="warning"
+                message={(membersError as Error).message}
+              />
             ) : (
               <Table
                 rowKey="id"
@@ -324,32 +311,27 @@ function MembersPage() {
                 columns={memberColumns}
                 dataSource={membersData?.data ?? []}
                 pagination={false}
+                scroll={isMobile ? { x: 'max-content' } : undefined}
                 locale={{ emptyText: t('members.empty') }}
               />
             )}
-          </Card>
+          </TablePanel>
         )}
 
         <AppTransfersCard />
 
-        <Card
-          title={
-            <Space>
-              <MailOutlined />
-              {t('members.workspaces_title')}
-            </Space>
-          }
-        >
+        <TablePanel title={t('members.workspaces_title')}>
           <Table
             rowKey="id"
             size={isMobile ? 'small' : 'middle'}
             columns={workspaceColumns}
             dataSource={workspaces}
             pagination={false}
+            scroll={isMobile ? { x: 'max-content' } : undefined}
             locale={{ emptyText: t('members.workspaces_empty') }}
           />
-        </Card>
-      </Space>
+        </TablePanel>
+      </div>
 
       <Modal
         title={t('members.invite_title')}

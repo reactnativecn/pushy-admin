@@ -1,15 +1,17 @@
 import { useQuery } from '@tanstack/react-query';
-import { Alert, Card, Input, Table, Tag, Typography } from 'antd';
+import { Alert, Input, Table, Tag, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { adminApi } from '@/services/admin-api';
 import type { DeletedAccountRecord, DeletedAppRecord } from '@/types';
 import { formatDateTime } from '@/utils/format';
 import { patchSearchParams } from '@/utils/helper';
 import { adminKeys } from '@/utils/query-keys';
 
-const { Text, Title } = Typography;
+const { Text } = Typography;
 
 export const Component = () => {
   const { t } = useTranslation();
@@ -133,14 +135,11 @@ export const Component = () => {
   ];
 
   return (
-    <div className="page-section">
-      <Card>
-        <Title level={4} className="m-0!">
-          {t('admin_deletion_records.title')}
-        </Title>
-        <div className="mb-4 text-sm text-gray-500">
-          {t('admin_deletion_records.description')}
-        </div>
+    <PageContainer
+      title={t('admin_deletion_records.title')}
+      description={t('admin_deletion_records.description')}
+    >
+      <div className="mb-4">
         <Input.Search
           // 地址栏里的条件变了（后退）就重置输入框
           key={search}
@@ -155,17 +154,17 @@ export const Component = () => {
             })
           }
         />
-        {isError && (
-          <Alert
-            className="mt-4"
-            type="error"
-            showIcon
-            title={t('admin_deletion_records.load_failed')}
-          />
-        )}
-        <Title level={5} className="mt-6!">
-          {t('admin_deletion_records.apps')}
-        </Title>
+      </div>
+      {isError && (
+        <Alert
+          className="mb-4"
+          type="error"
+          showIcon
+          title={t('admin_deletion_records.load_failed')}
+        />
+      )}
+
+      <TablePanel className="mb-4" title={t('admin_deletion_records.apps')}>
         <Table
           dataSource={data?.apps ?? []}
           columns={appColumns}
@@ -175,9 +174,8 @@ export const Component = () => {
           pagination={{ hideOnSinglePage: true, showSizeChanger: false }}
           scroll={{ x: 1100 }}
         />
-        <Title level={5} className="mt-6!">
-          {t('admin_deletion_records.accounts')}
-        </Title>
+      </TablePanel>
+      <TablePanel title={t('admin_deletion_records.accounts')}>
         <Table
           dataSource={data?.accounts ?? []}
           columns={accountColumns}
@@ -191,8 +189,8 @@ export const Component = () => {
             expandedRowRender: (row) => <RequestTrail record={row} />,
           }}
         />
-      </Card>
-    </div>
+      </TablePanel>
+    </PageContainer>
   );
 };
 

@@ -54,13 +54,13 @@ const Register = () => {
       title={t('register.create_button')}
       slogan={t('register.slogan')}
     >
-      <Form<RegisterFormValues> onFinish={(values) => submit(values)}>
-        <Form.Item name="name">
-          <Input
-            placeholder={t('register.username_placeholder')}
-            size="large"
-            required
-          />
+      <Form<RegisterFormValues>
+        layout="vertical"
+        requiredMark={false}
+        onFinish={(values) => submit(values)}
+      >
+        <Form.Item name="name" label={t('register.username_placeholder')}>
+          <Input size="large" autoComplete="nickname" required />
         </Form.Item>
         <RegisterCodeFields
           captcha={options?.captcha ?? null}
@@ -69,12 +69,12 @@ const Register = () => {
         <Form.Item
           hasFeedback
           name="pwd"
+          label={t('register.password_placeholder')}
           validateTrigger="onBlur"
           rules={[passwordFormatRule(t('register.password_rules'))]}
         >
           <Input
             type="password"
-            placeholder={t('register.password_placeholder')}
             size="large"
             autoComplete="new-password"
             required
@@ -83,6 +83,7 @@ const Register = () => {
         <Form.Item
           hasFeedback
           name="pwd2"
+          label={t('register.confirm_password_placeholder')}
           dependencies={['pwd']}
           validateTrigger="onBlur"
           rules={[
@@ -95,7 +96,6 @@ const Register = () => {
         >
           <Input
             type="password"
-            placeholder={t('register.confirm_password_placeholder')}
             size="large"
             autoComplete="new-password"
             required

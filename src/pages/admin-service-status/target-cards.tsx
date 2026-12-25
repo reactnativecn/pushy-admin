@@ -34,9 +34,10 @@ export function ServiceTargetCards({
         return (
           <button
             className={cn(
-              'min-w-0 cursor-pointer rounded-lg border bg-container p-3 text-left shadow-sm transition-all',
-              'hover:border-blue-300 hover:shadow-md',
-              isError ? 'border-red-200' : 'border-slate-200',
+              'min-w-0 cursor-pointer rounded-xl border bg-container p-4 text-left transition-colors',
+              isError
+                ? 'border-red-300 hover:border-red-500'
+                : 'border-border-secondary hover:border-border',
             )}
             key={target.key}
             onClick={() => onSelect(target.key)}
@@ -44,7 +45,7 @@ export function ServiceTargetCards({
             type="button"
           >
             <span className="flex min-w-0 items-center gap-2">
-              <span className="shrink-0 font-semibold text-base text-slate-900">
+              <span className="shrink-0 font-medium text-base text-text">
                 {target.label}
               </span>
               <span
@@ -55,7 +56,7 @@ export function ServiceTargetCards({
               </span>
               <span
                 className={cn(
-                  'h-2.5 w-2.5 shrink-0 rounded-full',
+                  'h-2 w-2 shrink-0 rounded-full',
                   isError
                     ? 'bg-red-500'
                     : isFetching && !hasData
@@ -65,28 +66,28 @@ export function ServiceTargetCards({
                 title={statusTitle}
               />
             </span>
-            <span className="mt-2 grid grid-cols-3 gap-2 text-xs">
+            <span className="mt-3 grid grid-cols-3 gap-2 text-xs">
               <span className="min-w-0">
-                <span className="block text-slate-400">
+                <span className="block text-text-tertiary">
                   {t('admin_service_status.sidebar_req_err')}
                 </span>
-                <span className="block truncate font-medium text-slate-700 tabular-nums">
+                <span className="block truncate mt-0.5 text-text tabular-nums">
                   {summary.requestText}
                 </span>
               </span>
               <span className="min-w-0">
-                <span className="block text-slate-400">
+                <span className="block text-text-tertiary">
                   {t('admin_service_status.sidebar_latency')}
                 </span>
-                <span className="block truncate font-medium text-slate-700 tabular-nums">
+                <span className="block truncate mt-0.5 text-text tabular-nums">
                   {summary.delayText}
                 </span>
               </span>
               <span className="min-w-0">
-                <span className="block text-slate-400">
+                <span className="block text-text-tertiary">
                   {t('admin_service_status.sidebar_hit')}
                 </span>
-                <span className="block truncate font-medium text-slate-700 tabular-nums">
+                <span className="block truncate mt-0.5 text-text tabular-nums">
                   {summary.hitText}
                 </span>
               </span>

@@ -1,7 +1,6 @@
 import { ApiOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
 import {
-  Alert,
   Button,
   Form,
   Input,
@@ -16,6 +15,8 @@ import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NewTokenRevealModal } from '@/components/new-token-reveal-modal';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { getTokenColumns } from '@/components/token-columns';
 import {
   TokenAppsFormItem,
@@ -133,7 +134,7 @@ function McpConnectionsPage() {
       render: (scopes: string[]) => (
         <Space wrap size={[4, 4]}>
           {scopes.map((scope) => (
-            <Tag key={scope} color="geekblue" className="font-mono">
+            <Tag key={scope} className="font-mono">
               {scope}
             </Tag>
           ))}
@@ -149,57 +150,53 @@ function McpConnectionsPage() {
   const endpoint = apiBase ? `${apiBase.replace(/\/$/, '')}/mcp` : '';
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-container p-4 shadow-sm md:p-5">
-      <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <div className="text-lg font-semibold">{t('mcp.title')}</div>
-          <Paragraph type="secondary" className="mb-0 mt-1">
-            {t('mcp.description')}{' '}
-            <a
-              target="_blank"
-              href="https://pushy.reactnative.cn/docs/mcp"
-              rel="noopener noreferrer"
-            >
-              {t('mcp.docs_link')}
-            </a>
-          </Paragraph>
-        </div>
+    <PageContainer
+      title={t('mcp.title')}
+      description={
+        <>
+          {t('mcp.description')}{' '}
+          <a
+            target="_blank"
+            href="https://pushy.reactnative.cn/docs/mcp"
+            rel="noopener noreferrer"
+          >
+            {t('mcp.docs_link')}
+          </a>
+        </>
+      }
+      extra={
         <Button
           type="primary"
           icon={<ApiOutlined />}
           onClick={() => setCreateModalVisible(true)}
-          className="w-full md:w-auto"
         >
           {t('mcp.create_token')}
         </Button>
+      }
+    >
+      <div className="mb-4 rounded-xl border border-border-secondary bg-container px-4 py-3.5">
+        <div className="text-text-secondary text-xs">
+          {t('mcp.endpoint_label')}
+        </div>
+        <Text copyable className="mt-1 block break-all font-mono text-[13px]!">
+          {endpoint}
+        </Text>
+        <div className="mt-2 text-text-tertiary text-xs">
+          {t('mcp.privacy_notice')}
+        </div>
       </div>
 
-      <Alert
-        type="info"
-        showIcon
-        className="mb-4"
-        message={t('mcp.endpoint_label')}
-        description={
-          <Space direction="vertical" size={4} className="w-full">
-            <Text copyable className="font-mono text-xs break-all">
-              {endpoint}
-            </Text>
-            <Text type="secondary" className="text-xs">
-              {t('mcp.privacy_notice')}
-            </Text>
-          </Space>
-        }
-      />
-
-      <Table
-        columns={columns}
-        dataSource={tokens}
-        loading={isLoading}
-        rowKey="id"
-        size={isMobile ? 'small' : 'middle'}
-        pagination={false}
-        scroll={{ x: 860 }}
-      />
+      <TablePanel>
+        <Table
+          columns={columns}
+          dataSource={tokens}
+          loading={isLoading}
+          rowKey="id"
+          size={isMobile ? 'small' : 'middle'}
+          pagination={false}
+          scroll={{ x: 860 }}
+        />
+      </TablePanel>
 
       <TokenCreateModal
         title={t('mcp.create_modal_title')}
@@ -291,7 +288,7 @@ function McpConnectionsPage() {
           )}
         />
       </NewTokenRevealModal>
-    </div>
+    </PageContainer>
   );
 }
 

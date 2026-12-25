@@ -214,6 +214,7 @@ export function RegisterCodeFields({
     <>
       <Form.Item
         name="email"
+        label={t('register.email_placeholder')}
         validateTrigger="onBlur"
         rules={[
           {
@@ -224,7 +225,6 @@ export function RegisterCodeFields({
         ]}
       >
         <Input
-          placeholder={t('register.email_placeholder')}
           size="large"
           type="email"
           autoComplete="email"
@@ -234,13 +234,14 @@ export function RegisterCodeFields({
       </Form.Item>
       <CodeField
         name="emailCode"
-        placeholder={t('register.email_code_placeholder')}
+        label={t('register.email_code_placeholder')}
         button={codeButton('email', email)}
       />
       {phoneRequired && (
         <>
           <Form.Item
             name="phone"
+            label={t('register.phone_placeholder')}
             className="mb-0!"
             validateTrigger="onBlur"
             rules={[
@@ -253,7 +254,6 @@ export function RegisterCodeFields({
             ]}
           >
             <Input
-              placeholder={t('register.phone_placeholder')}
               size="large"
               prefix={<span className="mr-1 text-text-secondary">+86</span>}
               type="tel"
@@ -268,7 +268,7 @@ export function RegisterCodeFields({
               i18nKey="register.phone_hint"
               components={{
                 cresc: (
-                  // biome-ignore lint/a11y/useAnchorContent: 文字由翻译填入
+                  // 文字由翻译填入
                   <a
                     href={CRESC_URL}
                     target="_blank"
@@ -280,7 +280,7 @@ export function RegisterCodeFields({
           </div>
           <CodeField
             name="smsCode"
-            placeholder={t('register.sms_code_placeholder')}
+            label={t('register.sms_code_placeholder')}
             button={codeButton('sms', sms)}
           />
         </>
@@ -300,7 +300,7 @@ export function RegisterCodeFields({
           i18nKey="register.agreement_modal_content"
           components={{
             agreement: (
-              // biome-ignore lint/a11y/useAnchorContent: 文字由翻译填入
+              // 文字由翻译填入
               <a
                 href={AGREEMENT_URL}
                 target="_blank"
@@ -317,34 +317,37 @@ export function RegisterCodeFields({
 
 function CodeField({
   name,
-  placeholder,
+  label,
   button,
 }: {
   name: 'emailCode' | 'smsCode';
-  placeholder: string;
+  label: string;
   button: ReactNode;
 }) {
   const { t } = useTranslation();
   const form = Form.useFormInstance<RegisterFormValues>();
   return (
-    <div className="flex gap-2">
-      <Form.Item
-        name={name}
-        className="min-w-0 flex-1"
-        normalize={normalizeCode}
-        validateTrigger="onBlur"
-        rules={[{ pattern: /^\d{6}$/, message: t('register.code_invalid') }]}
-      >
-        <Input
-          placeholder={placeholder}
-          size="large"
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          onChange={() => form.setFields([{ name, errors: [] }])}
-          required
-        />
-      </Form.Item>
-      {button}
-    </div>
+    <Form.Item label={label} htmlFor={name}>
+      <div className="flex gap-2">
+        {/* noStyle 的错误显示在外层，按钮始终与输入框对齐 */}
+        <Form.Item
+          name={name}
+          noStyle
+          normalize={normalizeCode}
+          validateTrigger="onBlur"
+          rules={[{ pattern: /^\d{6}$/, message: t('register.code_invalid') }]}
+        >
+          <Input
+            className="min-w-0 flex-1"
+            size="large"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            onChange={() => form.setFields([{ name, errors: [] }])}
+            required
+          />
+        </Form.Item>
+        {button}
+      </div>
+    </Form.Item>
   );
 }

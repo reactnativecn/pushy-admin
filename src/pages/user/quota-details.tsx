@@ -70,15 +70,15 @@ export function QuotaDetailsPanel({
   const displayRemaining =
     typeof remainingChecks === 'number' ? remainingChecks : dailyQuota;
   const panelClassName = quotaWarning.isExceeded
-    ? 'border-red-300 shadow-[0_0_0_3px_rgba(239,68,68,0.10)]'
+    ? 'border-red-300'
     : quotaWarning.isLow
-      ? 'border-amber-300 shadow-[0_0_0_3px_rgba(245,158,11,0.12)]'
-      : 'border-slate-200';
+      ? 'border-amber-300'
+      : 'border-border-secondary';
   const headerClassName = quotaWarning.isExceeded
     ? 'border-red-100 bg-red-50'
     : quotaWarning.isLow
       ? 'border-amber-100 bg-amber-50'
-      : 'border-slate-100 bg-gradient-to-br from-slate-50 to-container';
+      : 'border-border-secondary';
   const remainingClassName = quotaWarning.isExceeded
     ? 'text-red-700'
     : quotaWarning.isLow
@@ -102,7 +102,7 @@ export function QuotaDetailsPanel({
     >
       <div
         className={cn(
-          'grid items-stretch gap-4 border-b p-4 lg:grid-cols-2',
+          'grid items-stretch gap-x-10 gap-y-6 border-b p-5 lg:grid-cols-2',
           headerClassName,
         )}
       >
@@ -113,16 +113,14 @@ export function QuotaDetailsPanel({
                 <WarningOutlined
                   className={cn(
                     'mt-0.5 shrink-0 text-lg',
-                    quotaWarning.isExceeded
-                      ? 'animate-pulse text-red-600'
-                      : 'text-amber-500',
+                    quotaWarning.isExceeded ? 'text-red-600' : 'text-amber-500',
                   )}
                 />
               )}
               <div>
-                <div className="font-medium text-slate-900">
+                <h2 className="m-0 font-medium text-[15px]">
                   {t('user.daily_check_title')}
-                </div>
+                </h2>
                 <div className="mt-0.5 text-slate-500 text-xs">
                   {t('user.daily_check_desc')}
                 </div>
@@ -139,12 +137,12 @@ export function QuotaDetailsPanel({
           </div>
           <div className="mt-4">
             <div>
-              <div className="text-[11px] text-gray-500">
+              <div className="text-gray-500 text-xs">
                 {t('user.remaining_today')}
               </div>
               <div
                 className={cn(
-                  'mt-1 font-semibold text-2xl leading-none tabular-nums',
+                  'mt-1 font-semibold text-3xl leading-tight tabular-nums',
                   remainingClassName,
                 )}
               >
@@ -210,10 +208,10 @@ export function QuotaDetailsPanel({
         />
       </div>
 
-      <div className="divide-y divide-slate-100">
+      <div className="divide-y divide-border-secondary">
         {rows.map((row) => (
           <div
-            className="grid gap-3 px-4 py-3 md:grid-cols-[minmax(140px,0.9fr)_minmax(180px,1fr)_minmax(180px,1.2fr)] md:items-center"
+            className="grid gap-3 px-5 py-3.5 md:grid-cols-[minmax(140px,0.9fr)_minmax(180px,1fr)_minmax(180px,1.2fr)] md:items-center"
             key={row.key}
           >
             <div>
@@ -225,7 +223,7 @@ export function QuotaDetailsPanel({
               </div>
               <div className="mt-0.5 text-slate-500 text-xs">{row.note}</div>
             </div>
-            <div className="font-semibold tabular-nums">{row.value}</div>
+            <div className="tabular-nums">{row.value}</div>
             <Progress
               percent={row.percent}
               showInfo={false}
@@ -236,15 +234,13 @@ export function QuotaDetailsPanel({
         ))}
       </div>
 
-      <div className="border-slate-100 border-t bg-slate-50/70 px-4 py-3">
-        <div className="mb-2 font-medium text-slate-700 text-xs">
-          {t('user.spec_limits')}
-        </div>
+      <div className="border-border-secondary border-t px-5 py-4">
+        <div className="mb-3 font-medium text-sm">{t('user.spec_limits')}</div>
         <div className="grid gap-2 sm:grid-cols-3">
           {sizeLimits.map((item) => (
             <div key={item.label}>
-              <div className="text-[11px] text-slate-500">{item.label}</div>
-              <div className="mt-0.5 font-medium">{item.value}</div>
+              <div className="text-slate-500 text-xs">{item.label}</div>
+              <div className="mt-0.5 tabular-nums">{item.value}</div>
             </div>
           ))}
         </div>
@@ -278,8 +274,8 @@ function MiniQuotaBars({
     });
 
   return (
-    <div className="flex h-full min-h-[150px] flex-col rounded-lg border border-slate-200/70 bg-container/70 p-3">
-      <div className="mb-1 flex items-center justify-between text-[11px] text-gray-500">
+    <div className="flex h-full min-h-[150px] flex-col">
+      <div className="mb-1 flex items-center justify-between text-gray-500 text-xs">
         <span>{title}</span>
       </div>
       {bars.length > 0 ? (
@@ -297,7 +293,7 @@ function MiniQuotaBars({
                   )
                 : 0;
             const barClassName = quotaWarning.isExceeded
-              ? 'bg-red-500 shadow-[0_0_0_1px_rgba(239,68,68,0.24)] hover:bg-red-600'
+              ? 'bg-red-500 hover:bg-red-600'
               : quotaWarning.isLow
                 ? 'bg-amber-500 hover:bg-amber-600'
                 : 'bg-primary hover:bg-primary-hover';
@@ -319,7 +315,7 @@ function MiniQuotaBars({
                     />
                   </Tooltip>
                 </div>
-                <span className="mt-1 text-[10px] text-gray-400 tabular-nums">
+                <span className="mt-1 text-[11px] text-gray-400 tabular-nums">
                   {bar.dateLabel}
                 </span>
               </div>
@@ -327,7 +323,7 @@ function MiniQuotaBars({
           })}
         </div>
       ) : (
-        <div className="mt-2 flex flex-1 items-center justify-center rounded bg-container text-gray-400 text-xs">
+        <div className="mt-2 flex flex-1 items-center justify-center text-gray-400 text-xs">
           {t('user.no_7day_details')}
         </div>
       )}

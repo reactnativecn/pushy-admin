@@ -15,7 +15,6 @@ import {
 } from '@tanstack/react-query';
 import {
   Button,
-  Card,
   DatePicker,
   Dropdown,
   Form,
@@ -24,16 +23,16 @@ import {
   Modal,
   Select,
   Space,
-  Spin,
   Table,
   Tag,
   Tooltip,
-  Typography,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { PageContainer } from '@/components/page-container';
+import { TablePanel } from '@/components/table-panel';
 import { UserDetailDrawer } from '@/components/user-detail-drawer';
 import JsonEditor from '@/pages/manage/components/json-editor';
 import { adminApi } from '@/services/admin-api';
@@ -63,8 +62,6 @@ import {
   statusMeta,
   USER_STATUS_VALUES,
 } from './admin-users.logic';
-
-const { Title } = Typography;
 
 export const Component = () => {
   const { t } = useTranslation();
@@ -314,6 +311,7 @@ export const Component = () => {
     },
     {
       title: t('admin_users.col_name'),
+      width: 130,
       dataIndex: 'name',
       key: 'name',
       sorter: true,
@@ -472,18 +470,34 @@ export const Component = () => {
   ];
 
   return (
-    <div className="page-section">
-      <Card>
-        <div className="mb-4 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div>
-            <Title level={4} className="m-0!">
-              {t('admin_users.title')}
-            </Title>
-            <div className="text-sm text-gray-500">
-              {t('admin_users.description')}
-            </div>
-          </div>
-          <Space wrap>
+    <PageContainer
+      title={t('admin_users.title')}
+      description={t('admin_users.description')}
+      extra={
+        canWrite &&
+        statusFilter === 'dormant' && (
+          <Button
+            danger
+            icon={<DeleteOutlined />}
+            onClick={() => setBulkOpen(true)}
+          >
+            {t('admin_users.bulk_cleanup')}
+          </Button>
+        )
+      }
+    >
+      <TablePanel
+        toolbar={
+          <>
+            <Input
+              placeholder={t('admin_users.search_placeholder')}
+              prefix={<SearchOutlined />}
+              value={searchInput}
+              onChange={(event) => setSearchInput(event.target.value)}
+              allowClear
+              className="w-full md:w-72"
+            />
+
             {domainFilter && (
               <Tag
                 closable
@@ -498,40 +512,22 @@ export const Component = () => {
                 {t('admin_users.domain_filter', { domain: domainFilter })}
               </Tag>
             )}
-            {canWrite && statusFilter === 'dormant' && (
-              <Button
-                danger
-                icon={<DeleteOutlined />}
-                onClick={() => setBulkOpen(true)}
-              >
-                {t('admin_users.bulk_cleanup')}
-              </Button>
-            )}
-            <Input
-              placeholder={t('admin_users.search_placeholder')}
-              prefix={<SearchOutlined />}
-              value={searchInput}
-              onChange={(event) => setSearchInput(event.target.value)}
-              allowClear
-              className="w-full md:w-72"
-            />
-          </Space>
-        </div>
-
-        <Spin spinning={isLoading}>
-          <Table
-            dataSource={data?.data || []}
-            columns={columns}
-            rowKey="id"
-            size={isMobile ? 'small' : 'middle'}
-            onChange={handleTableChange}
-            pagination={getTablePagination(tableState, total, (count) =>
-              t('admin_users.users_count', { count }),
-            )}
-            scroll={{ x: 760 }}
-          />
-        </Spin>
-      </Card>
+          </>
+        }
+      >
+        <Table
+          loading={isLoading}
+          dataSource={data?.data || []}
+          columns={columns}
+          rowKey="id"
+          size={isMobile ? 'small' : 'middle'}
+          onChange={handleTableChange}
+          pagination={getTablePagination(tableState, total, (count) =>
+            t('admin_users.users_count', { count }),
+          )}
+          scroll={{ x: isMobile ? 760 : 1080 }}
+        />
+      </TablePanel>
 
       <Modal
         title={t('admin_users.edit_title', { email: editingUser?.email })}
@@ -742,6 +738,6 @@ export const Component = () => {
           )}
         </Space>
       </Modal>
-    </div>
+    </PageContainer>
   );
 };

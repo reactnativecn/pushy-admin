@@ -88,48 +88,17 @@ export const formatShare = (percent: number | null | undefined) =>
     ? `${percent.toFixed(1)}%`
     : '-';
 
-/** 单个指标块：标题 → 大数字 → 一句补充说明。 */
-export const StatTile = ({
-  label,
-  value,
-  hint,
-  tone,
-  live,
-}: {
-  label: ReactNode;
-  value: ReactNode;
-  hint?: ReactNode;
-  tone?: 'warning' | 'error';
-  live?: boolean;
-}) => {
+/** 今日仍在增长的指标，标签后带一个"实时"标记。 */
+export const LiveLabel = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation();
   return (
-    <div
-      className={cn(
-        'min-w-0 rounded border px-3 py-2',
-        tone === 'error'
-          ? 'border-red-200 bg-red-50'
-          : tone === 'warning'
-            ? 'border-amber-200 bg-amber-50'
-            : 'border-gray-100 bg-gray-50',
-      )}
-    >
-      <div className="flex items-center gap-2 text-xs text-gray-500">
-        <span>{label}</span>
-        {live && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-green-200 bg-green-50 px-1.5 text-[10px] text-green-700">
-            <span className="inline-block h-1.5 w-1.5 rounded-full bg-green-500" />
-            {t('app_insights.live')}
-          </span>
-        )}
-      </div>
-      <div className="mt-1 text-2xl font-semibold leading-none tabular-nums text-gray-900">
-        {value}
-      </div>
-      {hint !== undefined && (
-        <div className="mt-1 truncate text-[11px] text-gray-500">{hint}</div>
-      )}
-    </div>
+    <>
+      <span>{children}</span>
+      <span className="inline-flex items-center gap-1 text-[11px] text-text-tertiary">
+        <span className="inline-block h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        {t('app_insights.live')}
+      </span>
+    </>
   );
 };
 
@@ -246,7 +215,7 @@ export const BarList = ({
       {top.map((item, index) => (
         <li
           key={item.key}
-          className="grid grid-cols-[1.5rem_minmax(6rem,11rem)_minmax(0,1fr)_4.5rem_3.5rem] items-center gap-2 py-1 text-sm"
+          className="grid grid-cols-[1.5rem_minmax(6rem,14rem)_minmax(0,1fr)_4.5rem_3.5rem] items-center gap-2 py-1 text-sm"
         >
           <span className="text-xs text-gray-400 tabular-nums">
             {index + 1}
@@ -254,10 +223,10 @@ export const BarList = ({
           <span className="truncate" title={item.title}>
             {item.label}
           </span>
-          <span className="h-2 overflow-hidden rounded bg-gray-100">
+          <span className="h-1.5 overflow-hidden rounded-full bg-gray-100">
             <span
               className={cn(
-                'block h-full rounded',
+                'block h-full rounded-full',
                 item.alert
                   ? 'bg-red-500'
                   : item.muted
@@ -278,7 +247,7 @@ export const BarList = ({
         </li>
       ))}
       {rest.length > 0 && (
-        <li className="grid grid-cols-[1.5rem_minmax(6rem,11rem)_minmax(0,1fr)_4.5rem_3.5rem] items-center gap-2 py-1 text-sm text-gray-500">
+        <li className="grid grid-cols-[1.5rem_minmax(6rem,14rem)_minmax(0,1fr)_4.5rem_3.5rem] items-center gap-2 py-1 text-sm text-gray-500">
           <span />
           <span className="truncate">
             {restLabel ? restLabel(rest.length) : `+${rest.length}`}

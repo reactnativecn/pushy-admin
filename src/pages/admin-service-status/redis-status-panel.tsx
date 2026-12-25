@@ -1,15 +1,6 @@
 import { ThunderboltOutlined } from '@ant-design/icons';
 import { useQuery } from '@tanstack/react-query';
-import {
-  Alert,
-  Card,
-  Progress,
-  Space,
-  Table,
-  Tag,
-  theme,
-  Typography,
-} from 'antd';
+import { Alert, Progress, Space, Table, Tag, theme, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
 import type { ReactNode } from 'react';
@@ -27,6 +18,7 @@ import {
   usageRatio,
 } from './redis-status-panel.logic';
 import { StatCard, StatusSection } from './status-section';
+import { SubSection } from './sub-section';
 
 const { Text } = Typography;
 
@@ -223,7 +215,7 @@ export const RedisStatusPanel = () => {
           </StatCard>
         </div>
         <div className="mb-4 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Card size="small" title={t('redis_status.keyspace')}>
+          <SubSection divider title={t('redis_status.keyspace')}>
             {snapshot.keyspace.length > 0 ? (
               <Table
                 columns={keyspaceColumns}
@@ -236,9 +228,9 @@ export const RedisStatusPanel = () => {
             ) : (
               <Text type="secondary">{t('redis_status.keyspace_empty')}</Text>
             )}
-          </Card>
-          <Card
-            size="small"
+          </SubSection>
+          <SubSection
+            divider
             title={t('redis_status.error_replies', {
               count: formatCount(stats.errorReplies),
             })}
@@ -257,7 +249,7 @@ export const RedisStatusPanel = () => {
             <Text className="mt-2 block text-xs" type="secondary">
               {t('redis_status.error_note')}
             </Text>
-          </Card>
+          </SubSection>
         </div>
       </>
     );
@@ -266,8 +258,8 @@ export const RedisStatusPanel = () => {
   const nodeCard = (node: RedisStatusSnapshot['node']) => {
     const { pool } = node;
     return (
-      <Card
-        size="small"
+      <SubSection
+        divider
         title={
           node.hostname
             ? `${t('redis_status.node')} · ${node.hostname}`
@@ -311,7 +303,7 @@ export const RedisStatusPanel = () => {
             ))}
           </Space>
         </Space>
-      </Card>
+      </SubSection>
     );
   };
 

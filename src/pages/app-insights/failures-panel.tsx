@@ -2,6 +2,7 @@ import { Card, Select, Spin, Table, Tag } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Stat, StatGroup } from '@/components/stat-group';
 import { formatInteger } from '@/utils/format';
 import {
   type DimensionRow,
@@ -25,7 +26,6 @@ import {
   InsightsError,
   LoadingOrEmpty,
   Question,
-  StatTile,
   useAppEventBreakdown,
   useAppFailureDevices,
   useCarrierLabel,
@@ -268,13 +268,13 @@ export const FailuresPanel = ({
         />
       </div>
       <Spin spinning={breakdown.isLoading}>
-        <div className="grid gap-2 md:grid-cols-4">
-          <StatTile
+        <StatGroup className="grid-cols-2 lg:grid-cols-4">
+          <Stat
             label={t('app_insights.failure_events', { days })}
             value={formatInteger(hasAvailableDays ? summary.failures : null)}
             hint={t('app_insights.failure_events_hint')}
           />
-          <StatTile
+          <Stat
             label={t('app_insights.failure_devices', { days })}
             value={formatInteger(devices.failures)}
             hint={t(
@@ -283,7 +283,7 @@ export const FailuresPanel = ({
                 : 'app_insights.failure_devices_hint',
             )}
           />
-          <StatTile
+          <Stat
             label={t('app_insights.top_reason')}
             value={topReason ? reasonLabel(topReason.reason) : '-'}
             hint={
@@ -294,7 +294,7 @@ export const FailuresPanel = ({
                 : emptyText
             }
           />
-          <StatTile
+          <Stat
             label={t('app_insights.worst_os')}
             value={highest?.key ?? '-'}
             hint={
@@ -312,7 +312,7 @@ export const FailuresPanel = ({
               )
             }
           />
-        </div>
+        </StatGroup>
       </Spin>
       <Card size="small" title={t('app_insights.reasons_title')}>
         <LoadingOrEmpty
