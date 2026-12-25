@@ -14,12 +14,7 @@ import type { PhoneVerification } from '@/types';
 import { useLocalStorageCooldown, useUserInfo } from '@/utils/hooks';
 import { userKeys } from '@/utils/query-keys';
 import { queryClient } from '@/utils/queryClient';
-import { useStoredPreference } from '@/utils/stored-preference';
-import {
-  dismissPhoneReminder,
-  phoneReminderDismissal,
-  shouldRemindPhone,
-} from './phone-binding.logic';
+import { shouldRemindPhone } from './phone-binding.logic';
 
 interface BindPhoneValues {
   phone: string;
@@ -210,11 +205,10 @@ export function PhoneSetting({ status }: { status: PhoneVerification }) {
   );
 }
 
-/** 服务端要求提醒的账户在每个页面顶部看到，关掉后过几天再出现。 */
+/** 服务端要求提醒的账户在每个页面顶部看到，绑定之前不能关闭。 */
 export function PhoneReminderBanner() {
   const { t } = useTranslation();
   const { user } = useUserInfo();
-  const dismissal = useStoredPreference(phoneReminderDismissal);
   const [open, setOpen] = useState(false);
   // 打开时的状态：之后刷新读不到或不再提醒，填到一半的表单也不能消失
   const [opened, setOpened] = useState<PhoneVerification | null>(null);
@@ -225,10 +219,11 @@ export function PhoneReminderBanner() {
   }
   return (
     <>
-      {shouldRemindPhone(user, dismissal) && (
+      {shouldRemindPhone(user) && (
         <Alert
           banner
-          type="info"
+          className="mb-4"
+          type="warning"
           title={t('user.phone_reminder')}
           action={
             <Button
@@ -242,7 +237,6 @@ export function PhoneReminderBanner() {
               {t('user.bind_phone')}
             </Button>
           }
-          closable={{ onClose: () => dismissPhoneReminder(user.id) }}
         />
       )}
       <BindPhoneModal
