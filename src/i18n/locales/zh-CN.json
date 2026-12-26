@@ -1098,6 +1098,7 @@
     "direct_ok": "已取得",
     "direct_failed": "直连失败",
     "direct_unsupported": "客户端运行环境不支持",
+    "direct_skipped": "精简记录：账号不在审计名单中，未保存直连 IP、机器信息和命令结果",
     "detail": "详情",
     "detail_title": "审计记录 #{{id}}",
     "filter_same": "筛选相同",

@@ -1098,6 +1098,7 @@
     "direct_ok": "Recorded",
     "direct_failed": "Direct connection failed",
     "direct_unsupported": "Not supported by the client runtime",
+    "direct_skipped": "Brief record: the account is not on the audit list, so no direct IP, machine details or result are kept",
     "detail": "Details",
     "detail_title": "Audit record #{{id}}",
     "filter_same": "Filter by this",

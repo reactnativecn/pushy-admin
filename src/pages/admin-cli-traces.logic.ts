@@ -87,6 +87,7 @@ export const DIRECT_STATUS_LABEL_KEY = {
   ok: 'admin_cli_traces.direct_ok',
   failed: 'admin_cli_traces.direct_failed',
   unsupported: 'admin_cli_traces.direct_unsupported',
+  skipped: 'admin_cli_traces.direct_skipped',
 } as const satisfies Record<CliTraceDirectStatus, string>;
 
 export const formatAddress = (ip: string, region: string): string =>

@@ -413,7 +413,7 @@ export interface AppTransfer {
 }
 
 export type CliTraceDirectStatus =
-  'not_needed' | 'pending' | 'ok' | 'failed' | 'unsupported';
+  'not_needed' | 'pending' | 'ok' | 'failed' | 'unsupported' | 'skipped';
 
 /** A deleted account (GET /admin/deletion-records), kept for one year */
 export interface DeletedAccountRecord {
