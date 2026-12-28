@@ -178,7 +178,7 @@
     "phone_notice_restore": "暂停后，您仍可登录控制台绑定手机号，完成后服务自动恢复。",
     "phone_notice_limits": "注意事项",
     "phone_notice_limit_number": "仅支持中国大陆手机号，绑定后暂不支持更改，请使用长期有效的号码。",
-    "phone_notice_limit_contact": "如果没有中国大陆手机号，请在截止日期前联系 <mail>hi@charmlot.com</mail>。",
+    "phone_notice_limit_contact": "如有疑问，请联系 <mail>hi@charmlot.com</mail>。",
     "delete_account_cancelled": "已撤回注销，账户将继续保留",
     "go_account": "返回账户设置",
     "go_login": "重新登录",
