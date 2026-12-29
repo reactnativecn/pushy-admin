@@ -538,6 +538,12 @@ export const adminApi = {
         phone?: string | null;
         phoneVerifiedAt?: string | null;
         phoneExemptedAt?: string | null;
+        /** 最近一次过期的带自定义配额的套餐；旧服务端没有这一项 */
+        expiredPlan?: {
+          tier: string;
+          tierExpiresAt: string;
+          quota: Quota;
+        } | null;
       };
       activity: {
         lastOperationAt: string | null;

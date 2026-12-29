@@ -962,6 +962,7 @@
     "status_dormant": "休眠",
     "col_created": "注册时间",
     "last_operation": "最近操作时间",
+    "expired_plan": "过期前的定制配置",
     "dormant_marked_at": "系统标记休眠时间",
     "phone_verified": "{{phone}}（{{time}} 验证）",
     "phone_exempted": "未绑定，已豁免（{{time}}）",
