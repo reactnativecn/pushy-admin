@@ -425,6 +425,18 @@ export const adminApi = {
       '/admin/email-domains/unblock',
       { domain, restoreUsers },
     ),
+  previewEmailDomainPurge: (domains: string[]) =>
+    request<{ matched: number; sample: string[] }>(
+      'post',
+      '/admin/email-domains/purge',
+      { domains, dryRun: true },
+    ),
+  purgeEmailDomains: (domains: string[]) =>
+    request<{ deleted: number; failed: number; remaining: number }>(
+      'post',
+      '/admin/email-domains/purge',
+      { domains, dryRun: false },
+    ),
   suspendUser: (id: number) =>
     request<{ id: number; suspended: boolean }>(
       'post',

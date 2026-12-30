@@ -1041,7 +1041,17 @@
     "unblock_desc": "Addresses at this domain can register and receive mail again. Individual addresses that mail servers rejected stay blacklisted.",
     "restore_users": "Also restore the users suspended by this domain block",
     "restore_users_hint": "Users suspended individually are not affected. Restored users have to sign in again.",
-    "unblock_done": "Unblocked {{domain}}; users restored: {{count}}"
+    "unblock_done": "Unblocked {{domain}}; users restored: {{count}}",
+    "purge": "Delete Users (domains: {{count}})",
+    "purge_title": "Permanently delete users: {{count}}?",
+    "purge_desc": "Permanently deletes the suspended users at the selected domains, with all their apps, native packages and releases. This cannot be undone. Paid users and administrators are skipped, and the domains stay blocked.",
+    "purge_domains": "Domains: {{domains}}",
+    "purge_sample": "Users to delete (up to 20 shown): {{emails}}",
+    "purge_progress": "Deleting: {{count}} of {{total}} done. Keep this page open",
+    "purge_confirm": "Delete Permanently",
+    "purge_none": "The selected domains have no users to delete. Paid users and administrators are never deleted",
+    "purge_done": "Users deleted: {{count}}",
+    "purge_partial": "Users deleted: {{count}}; not deleted: {{remaining}}. Try again later"
   },
   "admin_deletion_records": {
     "title": "Deletion records",

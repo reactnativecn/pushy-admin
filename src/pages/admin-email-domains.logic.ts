@@ -45,6 +45,29 @@ export const emptyDomain = (domain: string): AdminEmailDomain => ({
   disposable: false,
 });
 
+/** 可以清空用户的域名：已封禁，且名下有被封禁的用户 */
+export const purgeable = (
+  row: Pick<AdminEmailDomain, 'blocked' | 'protected' | 'suspended'>,
+) => row.blocked && !row.protected && row.suspended > 0;
+
+/**
+ * 服务端每次只删一小批，重复调用直到删完；某一批一个都没删掉时停下，避免死循环
+ */
+export const purgeAll = async (
+  purgeBatch: () => Promise<{ deleted: number; remaining: number }>,
+  onProgress?: (deleted: number) => void,
+) => {
+  let deleted = 0;
+  for (;;) {
+    const result = await purgeBatch();
+    deleted += result.deleted;
+    onProgress?.(deleted);
+    if (result.remaining <= 0 || result.deleted === 0) {
+      return { deleted, remaining: result.remaining };
+    }
+  }
+};
+
 export const blockReasonLabel = (
   reason: string | undefined,
   t: (key: string) => string,

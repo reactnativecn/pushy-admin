@@ -1041,7 +1041,17 @@
     "unblock_desc": "该域名的邮箱可以重新注册并接收邮件。曾被邮件服务器拒收的单个地址仍在黑名单中。",
     "restore_users": "同时恢复因封禁该域名而被封禁的用户",
     "restore_users_hint": "单独封禁的用户不受影响。恢复后需要重新登录。",
-    "unblock_done": "已解封域名 {{domain}}，恢复 {{count}} 个用户"
+    "unblock_done": "已解封域名 {{domain}}，恢复 {{count}} 个用户",
+    "purge": "清空用户（{{count}} 个域名）",
+    "purge_title": "永久删除 {{count}} 个用户？",
+    "purge_desc": "将永久删除所选域名下已被封禁的用户，包括名下全部应用、原生包与热更版本，此操作不可恢复。付费用户和管理员会跳过，域名继续封禁。",
+    "purge_domains": "域名：{{domains}}",
+    "purge_sample": "将删除的用户（最多列出 20 个）：{{emails}}",
+    "purge_progress": "正在删除，已完成 {{count}} / {{total}}，请不要关闭页面",
+    "purge_confirm": "永久删除",
+    "purge_none": "所选域名下没有可删除的用户，付费用户和管理员不会被删除",
+    "purge_done": "已删除 {{count}} 个用户",
+    "purge_partial": "已删除 {{count}} 个用户，还有 {{remaining}} 个未能删除，请稍后重试"
   },
   "admin_deletion_records": {
     "title": "删除记录",
