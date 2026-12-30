@@ -250,13 +250,17 @@ export const UserDetailDrawer = ({
                           ? 'default'
                           : 'warning'
                   }
-                  text={
+                  text={[
                     statusMeta(
                       detail.user.status,
                       translate,
                       detail.user.suspended,
-                    ).label
-                  }
+                    ).label,
+                    detail.user.updatesStopped &&
+                      translate('admin_users.updates_stopped_label'),
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 />
               </Descriptions.Item>
               <Descriptions.Item label={translate('admin_users.col_tier')}>

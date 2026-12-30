@@ -1,9 +1,10 @@
 import { PlusOutlined, RightOutlined, SearchOutlined } from '@ant-design/icons';
-import { Button, Empty, Input, Spin, Tag } from 'antd';
+import { Button, Empty, Input, Spin } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 import { AppDrawerLayout } from '@/components/app-drawer';
+import { AppStatusTag } from '@/components/app-status-tag';
 import { openCreateAppModal } from '@/components/open-create-app-modal';
 import { PageHeader } from '@/components/page-container';
 import PlatformIcon, { PLATFORM_LABELS } from '@/components/platform-icon';
@@ -139,7 +140,6 @@ export const Component = () => {
 
 function AppRow({ app }: { app: AppItem }) {
   const { t } = useTranslation();
-  const isPaused = app.status === 'paused';
 
   return (
     <Link
@@ -151,7 +151,7 @@ function AppRow({ app }: { app: AppItem }) {
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 items-center gap-2">
           <span className="truncate font-medium">{app.name}</span>
-          {isPaused && <Tag className="m-0 shrink-0">{t('apps.paused')}</Tag>}
+          <AppStatusTag app={app} pausedLabel={t('apps.paused')} />
         </div>
         <div className="mt-0.5 text-text-tertiary text-xs">
           {PLATFORM_LABELS[app.platform]}

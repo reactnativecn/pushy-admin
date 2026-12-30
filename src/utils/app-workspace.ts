@@ -9,6 +9,7 @@ export interface AppDrawerItem {
   name: string;
   platform: 'android' | 'ios' | 'harmony';
   status?: string | null;
+  blocked?: boolean;
   appKey?: string | null;
   checkCount?: number;
   downloadUrl?: string | null;

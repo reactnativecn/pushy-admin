@@ -437,10 +437,12 @@ export const adminApi = {
       '/admin/email-domains/purge',
       { domains, dryRun: false },
     ),
-  suspendUser: (id: number) =>
-    request<{ id: number; suspended: boolean }>(
+  // 对已封禁的用户调用时，只改变是否停止热更新
+  suspendUser: (id: number, stopUpdates: boolean) =>
+    request<{ id: number; suspended: boolean; updatesStopped: boolean }>(
       'post',
       `/admin/users/${id}/suspend`,
+      { stopUpdates },
     ),
   unsuspendUser: (id: number) =>
     request<{ id: number; suspended: boolean }>(
@@ -526,6 +528,10 @@ export const adminApi = {
       query ? `/admin/apps?${query}` : '/admin/apps',
     );
   },
+  blockApp: (id: number, reason: string) =>
+    request<AdminApp>('post', `/admin/apps/${id}/block`, { reason }),
+  unblockApp: (id: number) =>
+    request<AdminApp>('post', `/admin/apps/${id}/unblock`),
   // admin version management
   searchVersions: (params?: { search?: string; appId?: number }) => {
     const queryParams = new URLSearchParams();

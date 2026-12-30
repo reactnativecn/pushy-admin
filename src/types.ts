@@ -44,6 +44,8 @@ export interface AdminUser {
   name: string;
   status: 'normal' | 'unverified' | 'dormant' | 'suspended' | null;
   suspended?: boolean;
+  /** 封禁时同时停止了名下应用的热更新 */
+  updatesStopped?: boolean;
   tier: Tier;
   tierExpiresAt?: string | null;
   quota?: Quota | null;
@@ -87,6 +89,9 @@ export interface AdminApp {
   ignoreBuildTime: 'enabled' | 'disabled' | null;
   createdAt?: string;
   updatedAt?: string;
+  /** 平台停用的时间和原因，没有停用时为 null；与用户自己的暂停（status）无关 */
+  blockedAt?: string | null;
+  blockReason?: string | null;
 }
 
 export interface AdminVersion {
@@ -121,6 +126,8 @@ export interface App {
   name: string;
   platform: 'android' | 'ios' | 'harmony';
   status?: 'normal' | 'paused' | null;
+  /** 被平台停用：不下发更新，也不能上传、发布和转移，用户无法自行恢复 */
+  blocked?: boolean;
   ignoreBuildTime?: 'enabled' | 'disabled' | null;
   checkCount?: number;
   downloadUrl?: string | null;

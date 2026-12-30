@@ -4,6 +4,8 @@ import {
   EditOutlined,
   EllipsisOutlined,
   EyeOutlined,
+  PauseCircleOutlined,
+  PlayCircleOutlined,
   SearchOutlined,
   StopOutlined,
 } from '@ant-design/icons';
@@ -15,6 +17,7 @@ import {
 } from '@tanstack/react-query';
 import {
   Button,
+  Checkbox,
   DatePicker,
   Dropdown,
   Form,
@@ -185,8 +188,18 @@ export const Component = () => {
   });
 
   const suspensionMutation = useMutation({
-    mutationFn: ({ id, suspend }: { id: number; suspend: boolean }) =>
-      suspend ? adminApi.suspendUser(id) : adminApi.unsuspendUser(id),
+    mutationFn: ({
+      id,
+      suspend,
+      stopUpdates,
+    }: {
+      id: number;
+      suspend: boolean;
+      stopUpdates: boolean;
+    }) =>
+      suspend
+        ? adminApi.suspendUser(id, stopUpdates)
+        : adminApi.unsuspendUser(id),
     onSuccess: (_, { suspend }) => {
       message.success(
         t(suspend ? 'admin_users.suspended' : 'admin_users.unsuspended'),
@@ -195,8 +208,43 @@ export const Component = () => {
     },
   });
 
+  const stopUpdatesMutation = useMutation({
+    mutationFn: ({ id, stop }: { id: number; stop: boolean }) =>
+      adminApi.suspendUser(id, stop),
+    onSuccess: (_, { stop }) => {
+      message.success(
+        t(stop ? 'admin_users.updates_stopped' : 'admin_users.updates_resumed'),
+      );
+      queryClient.invalidateQueries({ queryKey: adminKeys.users() });
+    },
+  });
+
+  const handleStopUpdates = (record: AdminUser) => {
+    const stop = !record.updatesStopped;
+    Modal.confirm({
+      title: t(
+        stop
+          ? 'admin_users.stop_updates_confirm_title'
+          : 'admin_users.resume_updates_confirm_title',
+        { email: record.email },
+      ),
+      content: t(
+        stop
+          ? 'admin_users.stop_updates_hint'
+          : 'admin_users.resume_updates_confirm_desc',
+      ),
+      okText: t(
+        stop ? 'admin_users.stop_updates' : 'admin_users.resume_updates',
+      ),
+      okButtonProps: { danger: stop },
+      cancelText: t('admin_users.cancel'),
+      onOk: () => stopUpdatesMutation.mutateAsync({ id: record.id, stop }),
+    });
+  };
+
   const handleSuspension = (record: AdminUser) => {
     const suspend = !record.suspended;
+    let stopUpdates = false;
     Modal.confirm({
       title: t(
         suspend
@@ -204,15 +252,30 @@ export const Component = () => {
           : 'admin_users.unsuspend_confirm_title',
         { email: record.email },
       ),
-      content: t(
-        suspend
-          ? 'admin_users.suspend_confirm_desc'
-          : 'admin_users.unsuspend_confirm_desc',
+      content: suspend ? (
+        <Space direction="vertical" size="middle">
+          <span>{t('admin_users.suspend_confirm_desc')}</span>
+          <div>
+            <Checkbox
+              onChange={(event) => {
+                stopUpdates = event.target.checked;
+              }}
+            >
+              {t('admin_users.suspend_stop_updates')}
+            </Checkbox>
+            <div className="mt-1 ml-6 text-text-tertiary text-xs">
+              {t('admin_users.stop_updates_hint')}
+            </div>
+          </div>
+        </Space>
+      ) : (
+        t('admin_users.unsuspend_confirm_desc')
       ),
       okText: t(suspend ? 'admin_users.suspend' : 'admin_users.unsuspend'),
       okButtonProps: { danger: suspend },
       cancelText: t('admin_users.cancel'),
-      onOk: () => suspensionMutation.mutateAsync({ id: record.id, suspend }),
+      onOk: () =>
+        suspensionMutation.mutateAsync({ id: record.id, suspend, stopUpdates }),
     });
   };
 
@@ -356,7 +419,16 @@ export const Component = () => {
       filteredValue: statusFilter ? [statusFilter] : null,
       render: (status: string | null, record: AdminUser) => {
         const meta = statusMeta(status, t, record.suspended);
-        return <span className={meta.cls}>{meta.label}</span>;
+        return (
+          <>
+            <span className={meta.cls}>{meta.label}</span>
+            {record.updatesStopped && (
+              <div className="text-text-tertiary text-xs">
+                {t('admin_users.updates_stopped_label')}
+              </div>
+            )}
+          </>
+        );
       },
     },
     {
@@ -453,6 +525,25 @@ export const Component = () => {
                       danger: !record.suspended,
                       onClick: () => handleSuspension(record),
                     },
+                    ...(record.suspended
+                      ? [
+                          {
+                            key: 'stop-updates',
+                            icon: record.updatesStopped ? (
+                              <PlayCircleOutlined />
+                            ) : (
+                              <PauseCircleOutlined />
+                            ),
+                            label: t(
+                              record.updatesStopped
+                                ? 'admin_users.resume_updates'
+                                : 'admin_users.stop_updates',
+                            ),
+                            danger: !record.updatesStopped,
+                            onClick: () => handleStopUpdates(record),
+                          },
+                        ]
+                      : []),
                     ...(record.status === 'dormant' ||
                     record.status === 'unverified' ||
                     record.status === 'suspended'

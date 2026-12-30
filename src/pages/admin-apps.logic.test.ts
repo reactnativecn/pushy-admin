@@ -42,6 +42,7 @@ describe('parsePlatformFilter / parseStatusFilter', () => {
 
     expect(parseStatusFilter('paused')).toBe('paused');
     expect(parseStatusFilter('normal')).toBe('normal');
+    expect(parseStatusFilter('blocked')).toBe('blocked');
     expect(parseStatusFilter('deleted')).toBeUndefined();
     expect(parseStatusFilter(null)).toBeUndefined();
   });

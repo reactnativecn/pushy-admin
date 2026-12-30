@@ -7,10 +7,11 @@ import {
   SearchOutlined,
   SettingOutlined,
 } from '@ant-design/icons';
-import { Button, Dropdown, Empty, Input, type MenuProps, Tag } from 'antd';
+import { Button, Dropdown, Empty, Input, type MenuProps } from 'antd';
 import type { ReactNode } from 'react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppStatusTag } from '@/components/app-status-tag';
 import {
   manageAppDrawerCollapsedPreference,
   type ManageAppDrawerPlacement,
@@ -359,9 +360,7 @@ function AppDrawerRow({
             >
               {app.name}
             </span>
-            {app.status === 'paused' && (
-              <Tag className="m-0 shrink-0">{t('app_drawer.paused')}</Tag>
-            )}
+            <AppStatusTag app={app} pausedLabel={t('app_drawer.paused')} />
           </span>
           <span className="block truncate text-text-tertiary text-xs tabular-nums">
             {formatCheckCount(app, t)}

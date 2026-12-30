@@ -15,7 +15,7 @@ export const SORTABLE_COLUMNS = new Set([
 ]);
 
 const PLATFORM_VALUES = ['ios', 'android', 'harmony'];
-const STATUS_VALUES = ['normal', 'paused'];
+const STATUS_VALUES = ['normal', 'paused', 'blocked'];
 
 // 表头筛选列,值同步到同名 URL 参数
 export const FILTER_KEYS = ['platform', 'status', 'userId'] as const;

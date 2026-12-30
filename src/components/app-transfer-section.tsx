@@ -37,9 +37,12 @@ type TransferFormValues = { email: string; confirmName: string };
 export function AppTransferSection({
   appId,
   appName,
+  blocked,
 }: {
   appId: number;
   appName: string;
+  /** 被平台停用的应用不能转移 */
+  blocked?: boolean;
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -94,7 +97,11 @@ export function AppTransferSection({
           <Typography.Text type="secondary">
             {t('app_transfer.section_hint')}
           </Typography.Text>
-          <Button icon={<SwapOutlined />} onClick={() => setOpen(true)}>
+          <Button
+            icon={<SwapOutlined />}
+            disabled={blocked}
+            onClick={() => setOpen(true)}
+          >
             {t('app_transfer.transfer_button')}
           </Button>
         </Space>

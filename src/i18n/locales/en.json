@@ -991,10 +991,20 @@
     "suspended": "User suspended",
     "unsuspended": "User unsuspended",
     "suspend_confirm_title": "Suspend {{email}}?",
-    "suspend_confirm_desc": "Sign-in and all API access are refused at once and existing sessions end for good. Activating or registering again will not restore the account. Its apps and releases are kept.",
+    "suspend_confirm_desc": "Sign-in and all API access are refused at once and existing sessions end for good. Activating or registering again will not restore the account. Its apps and releases are kept. Hot updates keep being served unless you stop them below.",
     "unsuspend_confirm_title": "Unsuspend {{email}}?",
-    "unsuspend_confirm_desc": "The account returns to its state before the suspension: an activated account works again and its API tokens resume, but it must sign in again; one that was never activated still has to activate by email.",
-    "domain_filter": "Domain: {{domain}}"
+    "unsuspend_confirm_desc": "The account returns to its state before the suspension: an activated account works again and its API tokens resume, but it must sign in again; one that was never activated still has to activate by email. Hot updates stopped by the suspension resume.",
+    "domain_filter": "Domain: {{domain}}",
+    "suspend_stop_updates": "Also stop hot updates",
+    "stop_updates_hint": "None of the user's apps are served updates any more, within about 20 seconds. The apps still open, and updates already installed on devices cannot be taken back.",
+    "stop_updates": "Stop Hot Updates",
+    "resume_updates": "Resume Hot Updates",
+    "stop_updates_confirm_title": "Stop hot updates for the apps of {{email}}?",
+    "resume_updates_confirm_title": "Resume hot updates for the apps of {{email}}?",
+    "resume_updates_confirm_desc": "The user's apps are served their published updates again, within about 20 seconds. The account stays suspended.",
+    "updates_stopped": "Hot updates stopped",
+    "updates_resumed": "Hot updates resumed",
+    "updates_stopped_label": "Updates stopped"
   },
   "admin_email_domains": {
     "disposable": "Disposable",
@@ -1168,7 +1178,18 @@
     "filter_confirm": "Filter",
     "filter_reset": "Reset",
     "view_user_detail": "View User Details",
-    "no_owner": "No Owner"
+    "no_owner": "No Owner",
+    "status_blocked": "Blocked",
+    "block": "Block",
+    "unblock": "Unblock",
+    "block_title": "Block App: {{name}}",
+    "block_desc": "Stops serving this app's updates at once and refuses uploads, publishing, transfers and deletion. The owner cannot lift it, and the account cannot be deleted until you do. Other apps of the account are not affected. The app still opens, and updates already installed on devices cannot be taken back.",
+    "block_reason": "Reason and basis (required, only administrators see it)",
+    "unblock_title": "Unblock {{name}}?",
+    "unblock_desc": "Updates, uploads, publishing, transfers and deletion work again. The owner's own pause setting stays as it was.",
+    "blocked_detail": "Blocked {{time}}. Reason: {{reason}}",
+    "app_blocked": "App blocked",
+    "app_unblocked": "App unblocked"
   },
   "admin_custom_orders": {
     "title": "Payment Links",
@@ -1855,5 +1876,9 @@
     "loading": "Loading editor...",
     "load_failed": "Failed to load the JSON editor",
     "reload": "Reload editor"
+  },
+  "app_status": {
+    "blocked": "Blocked",
+    "blocked_hint": "This app has been blocked by the platform: it is served no updates and cannot be uploaded to, published, transferred or deleted. Contact support if you have questions."
   }
 }

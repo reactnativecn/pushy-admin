@@ -13,6 +13,7 @@ import { Button, Drawer, Empty, Input, Popover, Tag } from 'antd';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLocation } from 'react-router-dom';
+import { AppStatusTag } from '@/components/app-status-tag';
 import { rootRouterPath, router } from '@/router';
 import {
   getRecentAppIds,
@@ -155,9 +156,7 @@ export function AppSwitcher({ compact }: { compact: boolean }) {
         )}
         <span className="flex min-w-0 flex-1 items-center gap-2 text-left">
           <span className="truncate">{triggerLabel}</span>
-          {currentApp?.status === 'paused' && (
-            <Tag className="m-0 shrink-0">{t('nav.paused')}</Tag>
-          )}
+          <AppStatusTag app={currentApp} pausedLabel={t('nav.paused')} />
         </span>
         {canOpenAppList && (
           <DownOutlined className="ml-auto shrink-0 text-xs" />
@@ -271,9 +270,9 @@ function AppSwitcherContent({
               >
                 <PlatformIcon platform={app.platform} className="text-xs!" />
                 <span className="truncate">{app.name}</span>
-                {app.status === 'paused' && (
+                {(app.blocked || app.status === 'paused') && (
                   <span className="shrink-0 text-[10px] text-gray-400">
-                    {t('nav.paused')}
+                    {t(app.blocked ? 'app_status.blocked' : 'nav.paused')}
                   </span>
                 )}
               </button>
@@ -376,9 +375,7 @@ function AppRow({
           <span className="min-w-0 flex-1">
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate font-medium">{app.name}</span>
-              {app.status === 'paused' && (
-                <Tag className="m-0">{t('nav.paused')}</Tag>
-              )}
+              <AppStatusTag app={app} pausedLabel={t('nav.paused')} />
             </span>
             <span className="mt-0.5 flex min-w-0 items-center gap-2 text-gray-500 text-xs">
               <span>{PLATFORM_LABELS[app.platform]}</span>

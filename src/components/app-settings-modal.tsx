@@ -199,8 +199,13 @@ function AppSettingsModalContent({
         <AppTransferSection
           appId={appId}
           appName={app?.name ?? initialApp.name ?? ''}
+          blocked={app?.blocked}
         />
-        <Form.Item label={t('app_settings_modal.delete_app')} layout="vertical">
+        <Form.Item
+          label={t('app_settings_modal.delete_app')}
+          layout="vertical"
+          extra={app?.blocked ? t('app_status.blocked_hint') : undefined}
+        >
           <Button
             icon={<DeleteOutlined />}
             onClick={() => {
@@ -216,6 +221,7 @@ function AppSettingsModalContent({
               });
             }}
             danger
+            disabled={app?.blocked}
           >
             {t('app_settings_modal.delete_button')}
           </Button>

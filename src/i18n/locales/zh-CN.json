@@ -991,10 +991,20 @@
     "suspended": "已封禁该用户",
     "unsuspended": "已解封该用户",
     "suspend_confirm_title": "封禁用户 {{email}}?",
-    "suspend_confirm_desc": "立即拒绝该账号的登录和全部接口访问，现有登录会话永久失效，无法通过激活或重新注册恢复。应用和发版数据保留。",
+    "suspend_confirm_desc": "立即拒绝该账号的登录和全部接口访问，现有登录会话永久失效，无法通过激活或重新注册恢复。应用和发版数据保留，热更新默认继续下发。",
     "unsuspend_confirm_title": "解封用户 {{email}}?",
-    "unsuspend_confirm_desc": "恢复到封禁前的状态：已激活的账号恢复正常，API token 重新可用，但需要重新登录；未激活的账号仍需通过邮件激活。",
-    "domain_filter": "域名: {{domain}}"
+    "unsuspend_confirm_desc": "恢复到封禁前的状态：已激活的账号恢复正常，API token 重新可用，但需要重新登录；未激活的账号仍需通过邮件激活。封禁时停止的热更新同时恢复。",
+    "domain_filter": "域名: {{domain}}",
+    "suspend_stop_updates": "同时停止热更新",
+    "stop_updates_hint": "名下所有应用不再下发更新，约 20 秒生效。App 仍能打开，已经装到设备上的更新无法撤回。",
+    "stop_updates": "停止热更新",
+    "resume_updates": "恢复热更新",
+    "stop_updates_confirm_title": "停止 {{email}} 名下应用的热更新？",
+    "resume_updates_confirm_title": "恢复 {{email}} 名下应用的热更新？",
+    "resume_updates_confirm_desc": "名下应用重新下发已发布的更新，约 20 秒生效。账号仍处于封禁状态。",
+    "updates_stopped": "已停止热更新",
+    "updates_resumed": "已恢复热更新",
+    "updates_stopped_label": "已停止热更新"
   },
   "admin_email_domains": {
     "disposable": "一次性邮箱",
@@ -1168,7 +1178,18 @@
     "filter_confirm": "筛选",
     "filter_reset": "重置",
     "view_user_detail": "查看用户详情",
-    "no_owner": "无归属用户"
+    "no_owner": "无归属用户",
+    "status_blocked": "平台停用",
+    "block": "停用",
+    "unblock": "解除停用",
+    "block_title": "停用应用：{{name}}",
+    "block_desc": "立即停止下发该应用的更新，并禁止上传、发布、转移和删除，用户无法自行恢复，解除停用前账户也不能注销。账户下的其他应用不受影响。App 仍能打开，已经装到设备上的更新无法撤回。",
+    "block_reason": "停用原因和依据（必填，仅管理员可见）",
+    "unblock_title": "解除停用：{{name}}？",
+    "unblock_desc": "恢复下发、上传、发布、转移和删除。用户自己设置的暂停状态保持不变。",
+    "blocked_detail": "{{time}} 停用，原因：{{reason}}",
+    "app_blocked": "已停用该应用",
+    "app_unblocked": "已解除停用"
   },
   "admin_custom_orders": {
     "title": "收款链接",
@@ -1855,5 +1876,9 @@
     "loading": "加载编辑器...",
     "load_failed": "JSON 编辑器组件加载失败",
     "reload": "重新加载编辑器"
+  },
+  "app_status": {
+    "blocked": "平台停用",
+    "blocked_hint": "该应用已被平台停用：不下发更新，也不能上传、发布、转移和删除。如有疑问请联系客服。"
   }
 }

@@ -1,9 +1,11 @@
 import {
+  CheckCircleOutlined,
   CopyOutlined,
   EditOutlined,
   LineChartOutlined,
   LinkOutlined,
   SearchOutlined,
+  StopOutlined,
 } from '@ant-design/icons';
 import {
   keepPreviousData,
@@ -20,6 +22,7 @@ import {
   Select,
   Space,
   Table,
+  Tooltip,
 } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { useState } from 'react';
@@ -78,6 +81,8 @@ export const Component = () => {
   const [viewingUserId, setViewingUserId] = useState<number | null>(null);
   const [editingApp, setEditingApp] = useState<AdminApp | null>(null);
   const [form] = Form.useForm();
+  const [blockingApp, setBlockingApp] = useState<AdminApp | null>(null);
+  const [blockReason, setBlockReason] = useState('');
 
   const platformFilter = parsePlatformFilter(searchParams.get('platform'));
   const statusFilter = parseStatusFilter(searchParams.get('status'));
@@ -119,6 +124,38 @@ export const Component = () => {
       queryClient.invalidateQueries({ queryKey: adminKeys.apps() });
     },
   });
+
+  const blockMutation = useMutation({
+    // reason 为 null 时解除停用
+    mutationFn: ({ id, reason }: { id: number; reason: string | null }) =>
+      reason === null ? adminApi.unblockApp(id) : adminApi.blockApp(id, reason),
+    onSuccess: (_, { reason }) => {
+      message.success(
+        t(
+          reason === null
+            ? 'admin_apps.app_unblocked'
+            : 'admin_apps.app_blocked',
+        ),
+      );
+      setBlockingApp(null);
+      queryClient.invalidateQueries({ queryKey: adminKeys.apps() });
+    },
+  });
+
+  const handleBlock = (record: AdminApp) => {
+    if (!record.blockedAt) {
+      setBlockReason('');
+      setBlockingApp(record);
+      return;
+    }
+    Modal.confirm({
+      title: t('admin_apps.unblock_title', { name: record.name }),
+      content: t('admin_apps.unblock_desc'),
+      okText: t('admin_apps.unblock'),
+      cancelText: t('admin_apps.cancel'),
+      onOk: () => blockMutation.mutateAsync({ id: record.id, reason: null }),
+    });
+  };
 
   const handleEdit = (record: AdminApp) => {
     setEditingApp(record);
@@ -340,10 +377,22 @@ export const Component = () => {
       filters: [
         { text: t('admin_apps.status_normal'), value: 'normal' },
         { text: t('admin_apps.status_paused'), value: 'paused' },
+        { text: t('admin_apps.status_blocked'), value: 'blocked' },
       ],
       filteredValue: statusFilter ? [statusFilter] : null,
-      render: (status: string | null) =>
-        status === 'paused' ? (
+      render: (status: string | null, record: AdminApp) =>
+        record.blockedAt ? (
+          <Tooltip
+            title={t('admin_apps.blocked_detail', {
+              time: formatDateTime(record.blockedAt),
+              reason: record.blockReason || '-',
+            })}
+          >
+            <span className="text-red-500">
+              {t('admin_apps.status_blocked')}
+            </span>
+          </Tooltip>
+        ) : status === 'paused' ? (
           <span className="text-orange-500">
             {t('admin_apps.status_paused')}
           </span>
@@ -386,7 +435,7 @@ export const Component = () => {
     {
       title: t('admin_apps.col_actions'),
       key: 'action',
-      width: isMobile ? 136 : 220,
+      width: isMobile ? 136 : 300,
       render: (_value, record) => (
         <Space size={[12, 4]} wrap={isMobile}>
           <Link to={rootRouterPath.versions(String(record.id))}>
@@ -414,15 +463,31 @@ export const Component = () => {
             </Button>
           </Link>
           {canWrite && (
-            <Button
-              type="link"
-              size="small"
-              className="px-0"
-              icon={<EditOutlined />}
-              onClick={() => handleEdit(record)}
-            >
-              {t('admin_apps.edit')}
-            </Button>
+            <>
+              <Button
+                type="link"
+                size="small"
+                className="px-0"
+                icon={<EditOutlined />}
+                onClick={() => handleEdit(record)}
+              >
+                {t('admin_apps.edit')}
+              </Button>
+              <Button
+                type="link"
+                size="small"
+                className="px-0"
+                danger={!record.blockedAt}
+                icon={
+                  record.blockedAt ? <CheckCircleOutlined /> : <StopOutlined />
+                }
+                onClick={() => handleBlock(record)}
+              >
+                {t(
+                  record.blockedAt ? 'admin_apps.unblock' : 'admin_apps.block',
+                )}
+              </Button>
+            </>
           )}
         </Space>
       ),
@@ -456,7 +521,7 @@ export const Component = () => {
           pagination={getTablePagination(tableState, total, (count) =>
             t('admin_apps.apps_count', { count }),
           )}
-          scroll={{ x: 1000 }}
+          scroll={{ x: 1080 }}
         />
       </TablePanel>
 
@@ -467,6 +532,36 @@ export const Component = () => {
         isMobile={isMobile}
         zIndex={1050}
       />
+
+      <Modal
+        title={t('admin_apps.block_title', { name: blockingApp?.name ?? '' })}
+        open={blockingApp !== null}
+        width={modalWidth}
+        onCancel={() => setBlockingApp(null)}
+        okText={t('admin_apps.block')}
+        cancelText={t('admin_apps.cancel')}
+        okButtonProps={{ danger: true, disabled: !blockReason.trim() }}
+        confirmLoading={blockMutation.isPending}
+        onOk={() =>
+          blockingApp &&
+          blockMutation.mutate({
+            id: blockingApp.id,
+            reason: blockReason.trim(),
+          })
+        }
+      >
+        <p className="mb-3">{t('admin_apps.block_desc')}</p>
+        <Input.TextArea
+          className="mb-6"
+          aria-label={t('admin_apps.block_reason')}
+          placeholder={t('admin_apps.block_reason')}
+          value={blockReason}
+          onChange={(event) => setBlockReason(event.target.value)}
+          maxLength={500}
+          showCount
+          rows={4}
+        />
+      </Modal>
 
       <Modal
         title={t('admin_apps.edit_title', { name: editingApp?.name ?? '' })}

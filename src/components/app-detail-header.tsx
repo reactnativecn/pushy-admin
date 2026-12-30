@@ -1,7 +1,8 @@
 import { SettingOutlined } from '@ant-design/icons';
-import { Button, Tag } from 'antd';
+import { Button } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AppStatusTag } from '@/components/app-status-tag';
 import { FEATURES } from '@/utils/features';
 import { cn } from '@/utils/helper';
 import PlatformIcon from './platform-icon';
@@ -51,9 +52,7 @@ export function AppDetailHeader({
           <h1 className="m-0 truncate font-semibold text-text text-xl">
             {app?.name || fallbackName}
           </h1>
-          {app?.status === 'paused' && (
-            <Tag className="m-0 shrink-0">{t('app_detail_header.paused')}</Tag>
-          )}
+          <AppStatusTag app={app} pausedLabel={t('app_detail_header.paused')} />
         </div>
         {onSettingsClick && (
           <Button
