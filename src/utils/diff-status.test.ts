@@ -112,6 +112,12 @@ describe('describeDiffFailure', () => {
     }
   });
 
+  test('unusable entry names have their own wording', () => {
+    expect(describeDiffFailure({ kind: 'archive_entry_name' }).key).toBe(
+      'diff_status.reason.entry_name',
+    );
+  });
+
   test('missing files and retries have their own wording', () => {
     for (const kind of [
       'not_generated',
@@ -157,6 +163,7 @@ describe('describeDiffFailure', () => {
       'archive_entries',
       'archive_depth',
       'archive_compression_ratio',
+      'archive_entry_name',
       'source_missing',
       'target_missing',
       'target_deleted',

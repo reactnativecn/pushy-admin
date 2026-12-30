@@ -125,6 +125,9 @@ export function describeDiffFailure(failure?: DiffFailure): DiffFailureReason {
   if (ARCHIVE_STRUCTURE_KINDS.has(kind)) {
     return reason('archive_structure');
   }
+  if (kind === 'archive_entry_name') {
+    return reason('entry_name');
+  }
   if (MISSING_KINDS.has(kind)) {
     return reason(kind);
   }
