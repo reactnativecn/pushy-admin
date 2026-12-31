@@ -64,7 +64,9 @@ function useLeafRules(
   if (required && schema.type !== 'boolean') {
     rules.push({
       required: true,
-      whitespace: schema.type === 'string',
+      // Even `whitespace: false` makes the validator treat the value as a
+      // string and reject numbers, so only string fields may carry the key.
+      ...(schema.type === 'string' && { whitespace: true }),
       message: t('admin_config.rule_required', { field: label }),
     });
   }
