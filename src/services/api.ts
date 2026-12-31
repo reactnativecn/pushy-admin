@@ -116,6 +116,13 @@ export interface AppGeoDay {
   regions: Record<string, number>;
 }
 
+/** 本人名下全部应用近 days 天的请求里，来自中国大陆以外的占比（0–100） */
+export interface OverseasShare {
+  suggestCresc: boolean;
+  percent: number;
+  days: number;
+}
+
 export interface AppGeoResponse {
   days: AppGeoDay[];
   retentionDays: number;
@@ -263,6 +270,11 @@ export const api = {
       { suppressErrorToast: true },
     ),
   me: () => request<User>('get', '/user/me'),
+  // 只用来决定要不要显示一条推荐横幅，读不到就不显示，不弹错误提示
+  overseasShare: () =>
+    request<OverseasShare>('get', '/user/overseas', undefined, {
+      suppressErrorToast: true,
+    }),
   // 不鉴权、也不弹错误提示：页脚少一个版本号不值得打扰任何人。
   serverStatus: () =>
     request<ServerStatus>('get', '/status', undefined, {

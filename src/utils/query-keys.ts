@@ -23,6 +23,7 @@ export const bindingKeys = {
 
 export const userKeys = {
   info: () => ['userInfo'] as const,
+  overseas: (userId: number | undefined) => ['userOverseas', userId] as const,
   orderBillingConfig: () => ['orderBillingConfig'] as const,
   orderQuotes: (parts: ReadonlyArray<string | number | undefined>) =>
     ['orderQuotes', ...parts] as const,

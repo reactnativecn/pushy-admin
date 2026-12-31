@@ -2,7 +2,7 @@ import { useMutation } from '@tanstack/react-query';
 import { Button, Form, Input, message, Modal } from 'antd';
 import { type ReactNode, useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { AGREEMENT_URL } from '@/constants/links';
+import { AGREEMENT_URL, CRESC_URL } from '@/constants/links';
 import {
   registerEmailCooldownStorageKey,
   registerSmsCooldownStorageKey,
@@ -17,8 +17,6 @@ import type { CaptchaConfig } from '@/services/aliyun-captcha';
 import { api } from '@/services/api';
 import { useLocalStorageCooldown } from '@/utils/hooks';
 import { useCaptcha } from './use-captcha';
-
-const CRESC_URL = 'https://cresc.dev';
 
 // 服务端给 10 分钟，这里提前一点作废，免得刚好过期时被拒
 const CAPTCHA_PASS_LIFETIME_MS = 9 * 60_000;
