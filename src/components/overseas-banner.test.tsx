@@ -50,7 +50,7 @@ function show(overseasShare: () => Promise<unknown>, extra = {}) {
 
 const suggested = async () => ({ suggestCresc: true, percent: 93, days: 7 });
 
-test('points mostly overseas accounts to Cresc and stays closed for 7 days', async () => {
+test('points mostly overseas accounts to Cresc and stays closed for 30 days', async () => {
   const { container } = show(suggested);
   await waitFor(() => expect(container.textContent).toContain('93%'));
   expect(container.querySelector('a')?.getAttribute('href')).toBe(
@@ -66,14 +66,20 @@ test('points mostly overseas accounts to Cresc and stays closed for 7 days', asy
   expect(again.container.textContent).toBe('');
   expect(again.load).not.toHaveBeenCalled();
 
-  cleanup();
-  queryClient.clear();
-  window.localStorage.setItem(
-    'overseas-notice-dismissed-1',
-    String(Date.now() - 8 * 86_400_000),
-  );
-  const later = show(suggested);
-  await waitFor(() => expect(later.container.textContent).toContain('93%'));
+  const reopenAfter = (days: number) => {
+    cleanup();
+    queryClient.clear();
+    window.localStorage.setItem(
+      'overseas-notice-dismissed-1',
+      String(Date.now() - days * 86_400_000),
+    );
+    return show(suggested).container;
+  };
+  const early = reopenAfter(29);
+  await settle();
+  expect(early.textContent).toBe('');
+  const later = reopenAfter(31);
+  await waitFor(() => expect(later.textContent).toContain('93%'));
 });
 
 test('stays hidden when not suggested, unavailable or being deleted', async () => {

@@ -8,7 +8,7 @@ import { useUserInfo } from '@/utils/hooks';
 import { userKeys } from '@/utils/query-keys';
 import { safeStorage } from '@/utils/storage';
 
-const SNOOZE_DAYS = 7;
+const SNOOZE_DAYS = 30;
 const SNOOZE_MS = SNOOZE_DAYS * 86_400_000;
 
 // 同一浏览器可能登录多个账户，各自记录
@@ -19,7 +19,7 @@ const isSnoozed = (userId: number) =>
 
 /**
  * 用户主要在中国大陆以外的账户，推荐改用 Cresc。是否推荐由服务端判断，
- * 只看本人名下的应用，不随工作空间变化；关闭后 7 天内不再出现。
+ * 只看本人名下的应用，不随工作空间变化；关闭后 30 天内不再出现。
  */
 export function OverseasBanner() {
   const { t } = useTranslation();
