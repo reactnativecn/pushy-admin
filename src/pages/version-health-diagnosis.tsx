@@ -11,6 +11,7 @@ import {
   type Finding,
   findingKey,
   type FindingSeverity,
+  isUnchecked,
   readFindings,
   type RollbackDiagnosisVersion,
 } from './version-health-diagnosis.logic';
@@ -228,6 +229,12 @@ const describeFinding = (
         }),
         next: t('version_health.cause_js_partial_next'),
       };
+    case 'JS_ERRORS_NOT_READ':
+      return {
+        title: t('version_health.cause_js_unread_title'),
+        summary: t('version_health.cause_js_unread_summary'),
+        next: t('version_health.cause_js_unread_next'),
+      };
     case 'NO_JS_ERROR_RECEIVED':
       return {
         title: t('version_health.cause_no_js_title'),
@@ -288,11 +295,13 @@ export const RollbackCauses = ({
                         {content.title}
                       </span>
                     </StatusText>
-                    <span className="text-text-tertiary text-xs">
-                      {finding.certainty === 'likely'
-                        ? t('version_health.cause_likely')
-                        : t('version_health.cause_possible')}
-                    </span>
+                    {!isUnchecked(finding) && (
+                      <span className="text-text-tertiary text-xs">
+                        {finding.certainty === 'likely'
+                          ? t('version_health.cause_likely')
+                          : t('version_health.cause_possible')}
+                      </span>
+                    )}
                   </div>
                   <div className="mt-1 space-y-1 pl-3.5">
                     <div className="max-w-3xl">{content.summary}</div>

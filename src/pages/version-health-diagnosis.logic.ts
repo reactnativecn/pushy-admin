@@ -81,6 +81,8 @@ interface FindingParams {
     totalIsMinimum: boolean;
   };
   JS_ERRORS_NOT_FULLY_CHECKED: { checked: number };
+  /** The server failed to read them this time */
+  JS_ERRORS_NOT_READ: Record<string, never>;
   NO_JS_ERROR_RECEIVED: Record<string, never>;
 }
 
@@ -204,6 +206,7 @@ const PARAM_READERS: {
     const checked = number(params.checked);
     return checked !== null && checked > 0 ? { checked } : null;
   },
+  JS_ERRORS_NOT_READ: () => ({}),
   NO_JS_ERROR_RECEIVED: () => ({}),
 };
 
@@ -212,6 +215,10 @@ const SEVERITY_RANK: Record<FindingSeverity, number> = {
   warning: 1,
   info: 2,
 };
+
+/** These tell what was not checked; calling them likely or possible makes no sense */
+export const isUnchecked = ({ code }: Finding) =>
+  code === 'JS_ERRORS_NOT_READ' || code === 'JS_ERRORS_NOT_FULLY_CHECKED';
 
 /** A code can repeat with other evidence, such as another dimension */
 export const findingKey = ({ code, params }: Finding) =>

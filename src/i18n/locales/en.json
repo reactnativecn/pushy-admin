@@ -1732,6 +1732,9 @@
     "cause_js_partial_title": "JavaScript errors were only partly checked",
     "cause_js_partial_summary": "None of the newest {{checked}} JavaScript error issues of this version is fatal. Older ones in this period were not checked, so it is not known whether any of them is fatal.",
     "cause_js_partial_next": "set the time range of this page to end today, set the JavaScript error list below to “Fatal” and look for this version. If it has any, first fix those that happen before markSuccess is called.",
+    "cause_js_unread_title": "JavaScript errors could not be read",
+    "cause_js_unread_summary": "The JavaScript errors of this version could not be read this time, so it is not known whether any of them is fatal. The rest of the analysis is not affected.",
+    "cause_js_unread_next": "reload the page later. You can also set the time range of this page to end today, set the JavaScript error list below to “Fatal” and look for this version.",
     "cause_no_js_title": "No fatal JavaScript error was received",
     "cause_no_js_summary": "This does not mean there was none, and it does not point to native code either: if the app exits suddenly, its error report can be lost.",
     "cause_no_js_next": "install the same native package on a device, apply this update, restart twice and check the device log. Also check that markSuccess is called once the app has started."

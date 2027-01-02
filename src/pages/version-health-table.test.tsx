@@ -99,6 +99,7 @@ test('an elevated row opens to its causes, likely ones first', async () => {
   expect(causes[0]).toContain(copy.cause_bundle_title);
   expect(causes[0]).toContain('update 96, native package 99');
   expect(causes[1]).toContain(copy.cause_js_partial_title);
+  expect(causes[1]).not.toContain(copy.cause_possible);
   expect(causes[1]).toContain('newest 500 JavaScript error issues');
   expect(causes[2]).toContain(copy.cause_concentrated_title);
   expect(causes[2]).toContain('100.0% here, 0.0% on the rest');
@@ -115,6 +116,27 @@ test('the more severe of equally possible causes comes first', async () => {
   expect(causes[1]).toContain('2 more not listed');
   expect(causes[2]).toContain('system android 36');
   expect(causes[2]).toContain('75.8% here, 33.3% on the rest');
+});
+
+test('unread JavaScript errors are not told as no clues', async () => {
+  show(
+    withFindings([
+      {
+        code: 'JS_ERRORS_NOT_READ',
+        severity: 'info',
+        certainty: 'possible',
+        params: {},
+      },
+    ]),
+  );
+  await open('2.5.0', '6.0.0');
+  const causes = causeTexts();
+  expect(causes).toHaveLength(1);
+  expect(causes[0]).toContain(copy.cause_js_unread_title);
+  expect(causes[0]).toContain(copy.cause_js_unread_next);
+  // It is no cause, so it is not rated as one
+  expect(causes[0]).not.toContain(copy.cause_possible);
+  expect(screen.queryByText(copy.cause_none)).toBeNull();
 });
 
 test('a higher rollback rate is never told as a count or a majority', async () => {

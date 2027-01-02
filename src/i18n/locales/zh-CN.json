@@ -1732,6 +1732,9 @@
     "cause_js_partial_title": "JavaScript 错误只检查了一部分",
     "cause_js_partial_summary": "这个版本最新的 {{checked}} 个 JavaScript 报错都是已捕获的。同一时间段内更早的报错没有检查，其中有没有未捕获的还不清楚。",
     "cause_js_partial_next": "先把页面的时间范围设为截至今天，再在下方的 JavaScript 报错列表中选择“未捕获”，查看有没有这个版本的错误。如果有，优先修复在调用 markSuccess 之前发生的错误。",
+    "cause_js_unread_title": "JavaScript 错误读取失败",
+    "cause_js_unread_summary": "这次没能读取这个版本的 JavaScript 报错，所以不清楚其中有没有未捕获的。其他分析不受影响。",
+    "cause_js_unread_next": "稍后刷新页面重试。也可以先把页面的时间范围设为截至今天，再在下方的 JavaScript 报错列表中选择“未捕获”，查看有没有这个版本的错误。",
     "cause_no_js_title": "没有收到未捕获的 JavaScript 错误",
     "cause_no_js_summary": "这不能说明没有发生过 JavaScript 错误，也不能说明问题出在原生代码：应用突然退出时，错误上报可能会丢失。",
     "cause_no_js_next": "在真机上安装同一个原生包，更新到这个版本后重启两次，并查看设备日志。同时确认应用启动后调用了 markSuccess。"
