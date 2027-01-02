@@ -102,7 +102,7 @@ export const LiveLabel = ({ children }: { children: ReactNode }) => {
   );
 };
 
-/** 表头名 + 虚线下划线，悬停看口径说明。 */
+/** 表头名 + 虚线下划线，悬停或键盘聚焦时显示口径说明。 */
 export const HeaderHint = ({
   label,
   hint,
@@ -110,8 +110,12 @@ export const HeaderHint = ({
   label: ReactNode;
   hint: ReactNode;
 }) => (
-  <Tooltip title={hint}>
-    <span className="cursor-help underline decoration-dotted underline-offset-4">
+  <Tooltip title={hint} trigger={['hover', 'focus']}>
+    <span
+      // Keyboard users reach the definition too
+      tabIndex={0}
+      className="cursor-help underline decoration-dotted underline-offset-4"
+    >
       {label}
     </span>
   </Tooltip>
