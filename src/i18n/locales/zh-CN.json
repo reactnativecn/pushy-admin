@@ -1402,6 +1402,23 @@
     "chart_error": "图表渲染异常",
     "line_chart_error": "折线图渲染异常"
   },
+  "quota_nudge": {
+    "title": "最近连续 {{days}} 天，每日更新检查次数都超过上限的 {{percent}}%",
+    "usage": "当前上限 {{limit}} 次 / 日，近 {{window}} 天最高 {{peak}} 次。",
+    "consequence": "当天用量超过上限后，检查更新不再下发新版本，次日零点（北京时间）恢复。",
+    "suggest": "能容纳近期峰值的选择：{{first}}。",
+    "suggest_either": "能容纳近期峰值的选择：{{first}}；或{{second}}。",
+    "option_buy": "升级到{{tier}}，上限 {{limit}} 次 / 日（按月 {{monthly}}，按年 {{amount}}）",
+    "option_upgrade": "升级到{{tier}}，上限 {{limit}} 次 / 日（按剩余有效期补差价 {{amount}}）",
+    "option_addon": "加购 {{quota}} 次 / 日，上限增至 {{limit}} 次 / 日（每月 {{monthly}}，本次按剩余有效期补 {{amount}}）",
+    "contact": "目前可自助购买的额度不足以容纳近期峰值，如需调整，请联系 hi@charmlot.com。",
+    "see_account": "可在账户页查看可选的套餐和加购额度。",
+    "day_usage": "{{date}}：{{used}} 次",
+    "today_usage": "{{date}}（今天，截至目前）：{{used}} 次",
+    "comma": "，",
+    "snooze": "{{days}} 天内不再提醒",
+    "action": "查看套餐与额度"
+  },
   "daily_check_quota": {
     "tier": "套餐：",
     "expires": "到期：",

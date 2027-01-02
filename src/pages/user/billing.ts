@@ -3,7 +3,7 @@ import { message } from 'antd';
 import dayjs from 'dayjs';
 import i18n from '@/i18n';
 import { api } from '@/services/api';
-import type { Quota, Tier } from '@/types';
+import type { Quota, Tier, User } from '@/types';
 import { isValidExternalUrl } from '@/utils/helper';
 import { userKeys } from '@/utils/query-keys';
 import { type products, quotas } from '../../constants/quotas';
@@ -43,7 +43,7 @@ const checkUpdateAddonEligibleTiers = new Set<Tier>([
 ]);
 
 export function useOrderBillingConfig() {
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: userKeys.orderBillingConfig(),
     queryFn: async () => {
       try {
@@ -55,7 +55,25 @@ export function useOrderBillingConfig() {
     retry: false,
     staleTime: 5 * 60_000,
   });
-  return { checkUpdateAddon: data?.checkUpdateAddon };
+  return { checkUpdateAddon: data?.checkUpdateAddon, isLoading };
+}
+
+/** 本人账户的续费、升级和加购报价；套餐或额度变化后重新获取。 */
+export function useOrderQuotes(user: User | null | undefined) {
+  return useQuery({
+    queryKey: userKeys.orderQuotes([
+      user?.tier,
+      user?.tierExpiresAt,
+      user?.quota?.pv,
+      user?.quota?.price,
+      user?.quota?.monthlyRenewalPrice,
+      user?.quota?.checkUpdateAddonUnits,
+    ]),
+    queryFn: () => api.getOrderQuotes(),
+    enabled: !!user,
+    retry: false,
+    staleTime: 30_000,
+  });
 }
 
 export function formatMoney(value: number) {

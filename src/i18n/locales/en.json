@@ -1402,6 +1402,23 @@
     "chart_error": "Chart failed to render",
     "line_chart_error": "Line chart failed to render"
   },
+  "quota_nudge": {
+    "title": "Daily update checks have been above {{percent}}% of your limit for {{days}} days in a row",
+    "usage": "Current limit: {{limit}} checks/day. Highest in the last {{window}} days: {{peak}}.",
+    "consequence": "Once a day's usage passes the limit, update checks stop delivering new versions until midnight Beijing time.",
+    "suggest": "Enough for your recent peak: {{first}}.",
+    "suggest_either": "Enough for your recent peak: {{first}}; or {{second}}.",
+    "option_buy": "upgrade to {{tier}} for {{limit}} checks/day ({{monthly}} monthly or {{amount}} yearly)",
+    "option_upgrade": "upgrade to {{tier}} for {{limit}} checks/day ({{amount}} prorated for your remaining term)",
+    "option_addon": "add {{quota}} checks/day for a limit of {{limit}} ({{monthly}}/month, {{amount}} now, prorated for your remaining term)",
+    "contact": "The quota you can buy online isn't enough for your recent peak. Contact hi@charmlot.com to adjust it.",
+    "see_account": "See available plans and add-ons on the account page.",
+    "day_usage": "{{date}}: {{used}} checks",
+    "today_usage": "{{date}} (today so far): {{used}} checks",
+    "comma": ", ",
+    "snooze": "Hide for {{days}} days",
+    "action": "View plans and quota"
+  },
   "daily_check_quota": {
     "tier": "Plan:",
     "expires": "Expires:",

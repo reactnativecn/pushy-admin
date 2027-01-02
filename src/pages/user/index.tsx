@@ -1,5 +1,5 @@
 import { LogoutOutlined } from '@ant-design/icons';
-import { useQueries, useQuery } from '@tanstack/react-query';
+import { useQueries } from '@tanstack/react-query';
 import { Button, message, Popover, Spin } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +16,7 @@ import {
   EmailChangeButton,
   PasswordChangeButton,
 } from './account-security';
+import { useOrderQuotes } from './billing';
 import {
   RenewalPurchaseButton,
   UpgradePurchaseControls,
@@ -56,20 +57,7 @@ function UserPanel() {
       staleTime: 60_000,
     })),
   });
-  const orderQuotesQuery = useQuery({
-    queryKey: userKeys.orderQuotes([
-      user?.tier,
-      user?.tierExpiresAt,
-      user?.quota?.pv,
-      user?.quota?.price,
-      user?.quota?.monthlyRenewalPrice,
-      user?.quota?.checkUpdateAddonUnits,
-    ]),
-    queryFn: () => api.getOrderQuotes(),
-    enabled: !!user,
-    retry: false,
-    staleTime: 30_000,
-  });
+  const orderQuotesQuery = useOrderQuotes(user);
 
   if (!user) {
     return (

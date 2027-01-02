@@ -7,6 +7,7 @@ import { AccountDeletionBanner } from './account-deletion-banner';
 import Footer from './footer';
 import { OverseasBanner } from './overseas-banner';
 import { PhoneReminderBanner } from './phone-binding';
+import { QuotaNudgeBanner } from './quota-nudge-banner';
 import TopNavigation from './top-navigation';
 
 interface Style {
@@ -55,6 +56,7 @@ const MainLayout = () => {
           {showAuthenticatedChrome && <AccountDeletionBanner />}
           {showAuthenticatedChrome && <PhoneReminderBanner />}
           {showAuthenticatedChrome && <OverseasBanner />}
+          {showAuthenticatedChrome && <QuotaNudgeBanner />}
           <div className="flex-1">
             <Outlet />
           </div>
