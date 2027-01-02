@@ -212,3 +212,19 @@ a.ant-typography:hover .ant-typography {
     }
   }
 }
+
+/* json-diff-kit ships light row colours only; under the light dark-mode text
+   they are unreadable. Unlayered so it can outrank the library's own rules. */
+.dark .json-diff-viewer tr .line-add {
+  background: rgb(46 160 67 / 30%);
+}
+.dark .json-diff-viewer tr .line-remove {
+  background: rgb(248 81 73 / 30%);
+}
+.dark .json-diff-viewer tr .line-modify {
+  background: rgb(210 153 34 / 30%);
+}
+.dark .json-diff-viewer pre .inline-diff-add,
+.dark .json-diff-viewer pre .inline-diff-remove {
+  background: rgb(255 255 255 / 15%);
+}
