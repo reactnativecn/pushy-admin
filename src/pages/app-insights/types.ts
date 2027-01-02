@@ -1,3 +1,4 @@
+import type { BlockedEventType } from '@/constants/blocked-events';
 import type { ReleaseInsights } from './release-insights-types';
 
 // Additive v2 observation contract; optional fields support rolling deploys.
@@ -80,7 +81,7 @@ export const CLIENT_EVENT_TYPES = [
 export type ClientEventType = (typeof CLIENT_EVENT_TYPES)[number];
 
 export interface EventOSCount {
-  type: ClientEventType;
+  type: ClientEventType | BlockedEventType;
   hash: string;
   name: string | null;
   os: string;
@@ -90,7 +91,7 @@ export interface EventOSCount {
 }
 
 export interface EventReasonCount {
-  type: ClientEventType;
+  type: ClientEventType | BlockedEventType;
   hash: string;
   name: string | null;
   reason: string;
@@ -99,7 +100,7 @@ export interface EventReasonCount {
 }
 
 export interface EventCarrierCount {
-  type: ClientEventType;
+  type: ClientEventType | BlockedEventType;
   carrier: string;
   count: number;
 }

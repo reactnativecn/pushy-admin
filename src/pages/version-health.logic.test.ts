@@ -41,6 +41,7 @@ describe('parseEventCategory', () => {
   test('rejects unknown types, missing versions and bad encoding', () => {
     expect(parseEventCategory('rollback')).toBeNull();
     expect(parseEventCategory(category('other', 'v1'))).toBeNull();
+    expect(parseEventCategory(category('served_full', 'v1'))).toBeNull();
     expect(parseEventCategory(category('rollback', ''))).toBeNull();
     expect(
       parseEventCategory(category('rollback', 'v1', '%E0%A4%A')),
@@ -105,6 +106,8 @@ describe('buildVersionHealth', () => {
       total: 8,
     });
 
+    expect(rows.map((row) => row.blocked)).toEqual([0, 0]);
+
     // 按时间升序；同一时间内保持首次出现的顺序
     expect(trendData).toEqual([
       { time: '2026-01-01T00:00:00Z', value: 2, category: 'dl-fail' },
@@ -112,6 +115,51 @@ describe('buildVersionHealth', () => {
       { time: '2026-01-01T00:00:00Z', value: 1, category: 'rollback' },
       { time: '2026-01-02T00:00:00Z', value: 1, category: 'rollback' },
       { time: '2026-01-02T00:00:00Z', value: 3, category: 'marked' },
+    ]);
+  });
+
+  test('blocked updates are counted apart from rates, totals and the trend', () => {
+    const time = '2026-01-01T00:00:00Z';
+    const { rows, trendData } = buildVersionHealth(
+      {
+        dict: [
+          category('rollback', 'v1', '1.0'),
+          category('mark_success', 'v1', '1.0'),
+          category('blocked_incompatible', 'v1', '1.0'),
+          category('incompatible_bundle', 'v1', '1.0'),
+          category('blocked_incompatible', 'v1', '2.0'),
+        ],
+        data: [
+          {
+            time,
+            data: [
+              [0, 1],
+              [1, 9],
+              [2, 500],
+              [3, 7],
+              [4, 40],
+            ],
+          },
+        ],
+      },
+      labels,
+    );
+    expect(rows[0]).toMatchObject({
+      packageVersion: '1.0',
+      blocked: 507,
+      rollbackRate: 0.1,
+      downloadFailRate: null,
+      total: 10,
+    });
+    expect(rows[1]).toMatchObject({
+      packageVersion: '2.0',
+      blocked: 40,
+      rollbackRate: null,
+      total: 0,
+    });
+    expect(trendData).toEqual([
+      { time, value: 1, category: 'rollback' },
+      { time, value: 9, category: 'marked' },
     ]);
   });
 });

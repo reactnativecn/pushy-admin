@@ -3,7 +3,9 @@ import {
   buildFunnelRows,
   buildPackageRows,
   computeFunnelRates,
+  eventReportTotal,
   lagShares,
+  rankFunnelRows,
   versionTotals,
 } from './funnel.logic';
 import type {
@@ -163,6 +165,31 @@ describe('independent version observations', () => {
     expect(
       computeFunnelRates(events({ markSuccess: 90, rollback: 10 })).health,
     ).toBe('critical');
+  });
+  it('leaves blocked updates out of report totals, rates and the ranking', () => {
+    const blocked = {
+      ...events({ markSuccess: 9, rollback: 1 }),
+      blockedIncompatible: 900,
+    };
+    expect(eventReportTotal(blocked)).toBe(10);
+    expect(computeFunnelRates(blocked)).toEqual(
+      computeFunnelRates(events({ markSuccess: 9, rollback: 1 })),
+    );
+    const ranked = rankFunnelRows(
+      buildFunnelRows(
+        response({
+          versions: [
+            { ...version(), hash: 'mostly-blocked', events: blocked },
+            {
+              ...version(),
+              hash: 'active',
+              events: events({ markSuccess: 50 }),
+            },
+          ],
+        }),
+      ),
+    );
+    expect(ranked.map((row) => row.hash)).toEqual(['active', 'mostly-blocked']);
   });
   it('keeps lag reports distinct and discards invalid values', () => {
     const result = lagShares({ lt1h: 30, '6h-24h': 10, gt7d: Number.NaN });

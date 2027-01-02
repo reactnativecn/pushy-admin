@@ -19,6 +19,45 @@ const breakdown = (
 });
 
 describe('diagnostic report shares, not attempt failure rates', () => {
+  it('counts blocked updates apart and ignores unknown types', () => {
+    const at = { hash: 'v1', name: 'V1' };
+    const result = summarizeBreakdown([
+      breakdown({
+        byOS: [
+          { ...at, type: 'download_fail', os: 'ios', count: 1 },
+          { ...at, type: 'download_success', os: 'ios', count: 9 },
+          { ...at, type: 'blocked_incompatible', os: 'ios', count: 500 },
+          { ...at, type: 'incompatible_bundle', os: 'ios', count: 7 },
+          { ...at, type: 'future_type' as any, os: 'harmony', count: 3 },
+        ],
+        byCarrier: [
+          { type: 'mark_success', carrier: '移动', count: 4 },
+          { type: 'incompatible_bundle', carrier: '移动', count: 7 },
+          { type: 'future_type' as any, carrier: '电信', count: 3 },
+        ],
+        byReason: [
+          { ...at, type: 'incompatible_bundle', reason: 'other', count: 7 },
+        ],
+      }),
+    ]);
+    expect(result.failures).toBe(0);
+    expect(result.reasons).toEqual([]);
+    expect(result.os).toHaveLength(1);
+    expect(result.os[0]).toMatchObject({
+      key: 'ios',
+      blocked: 507,
+      total: 10,
+      failureRate: 0.1,
+      failureSamples: 10,
+      rollbackRate: null,
+    });
+    expect(result.carriers).toHaveLength(1);
+    expect(result.carriers[0]).toMatchObject({
+      key: '移动',
+      blocked: 7,
+      total: 4,
+    });
+  });
   it('keeps a patch failure followed by success as two reports', () => {
     const result = summarizeBreakdown([
       breakdown({

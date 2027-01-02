@@ -689,7 +689,8 @@
     "rollback_warning": "回滚率偏高",
     "rollback_high": "回滚率过高",
     "insufficient_samples": "样本不足（{{count}} / {{minimum}}）",
-    "rollback_only": "回滚率 = 回滚 ÷ (激活 + 回滚)。上报满 10 次后，≥1% 提示偏高，≥5% 提示过高。",
+    "blocked_breakdown_hint": "热更包无法在已安装的原生包上运行时，设备拒绝安装的次数。这不算失败，也不计入任何比率。由服务端拦截的不会记录系统和运营商，所以不在这里，全部次数请看「健康度」页。",
+    "rollback_only": "回滚率 = 回滚 ÷（激活 + 回滚）。回滚表示新版本首次启动后没有被确认启动成功，不一定是崩溃。上报满 10 次后，≥1% 提示偏高，≥5% 提示过高。",
     "totals_unattributed": "含无法对应到版本的数据：下发 {{offers}} 次，上报 {{reports}} 次。",
     "no_ranked_os": "暂无足够数据",
     "breakdown_unavailable": "暂时无法获取失败数据",
@@ -1686,7 +1687,10 @@
     "error_symbolicating": "正在使用该热更版本的 sourcemap 还原源码位置…",
     "error_no_source_map": "该热更版本没有归档 sourcemap，当前显示原始堆栈。",
     "error_symbolication_failed": "sourcemap 符号化失败，当前显示原始堆栈。",
-    "error_symbolicated": "已还原 {{mapped}} / {{total}} 个堆栈帧"
+    "error_symbolicated": "已还原 {{mapped}} / {{total}} 个堆栈帧",
+    "rollback_hint": "新版本首次启动后没有被确认启动成功（markSuccess），下次启动时就退回了上一个版本。这不一定是崩溃。",
+    "blocked": "不兼容已拦截",
+    "blocked_hint": "热更包无法在已安装的原生包上运行时，由服务端不下发或由设备拒绝安装的次数。系统已经处理，设备会继续使用当前版本。这不算失败，也不计入任何比率。同一台设备可能计多次。"
   },
   "admin_endpoint": {
     "title": "切换 API 端点",

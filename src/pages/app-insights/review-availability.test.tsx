@@ -145,3 +145,25 @@ test('Chinese availability distinguishes legacy missing buckets from an empty fi
     screen.queryByText(i18n.t('app_insights.breakdown_unavailable')),
   ).toBeNull();
 });
+test('blocked updates have their own platform column outside the failure colour', () => {
+  const at = { hash: 'v1', name: 'V1', os: 'android 36' };
+  show([
+    day({
+      status: 'observed',
+      byOS: [
+        { ...at, type: 'download_fail', count: 3 },
+        { ...at, type: 'download_success', count: 9 },
+        { ...at, type: 'blocked_incompatible', count: 500 },
+        { ...at, type: 'incompatible_bundle', count: 7 },
+      ],
+    }),
+  ]);
+  expect(
+    screen.getAllByText(i18n.t('version_health.blocked')).length,
+  ).toBeGreaterThan(0);
+  expect(screen.getByText('507').closest('.text-red-500')).toBeNull();
+  expect(screen.getByText('3').className).toContain('text-red-500');
+  // The failure rate still divides by the download reports alone
+  expect(screen.getAllByText('25.0%').length).toBeGreaterThan(0);
+  expect(failureTileValue()).toBe('0');
+});

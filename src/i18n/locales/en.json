@@ -689,7 +689,8 @@
     "rollback_warning": "Elevated rollback rate",
     "rollback_high": "High rollback rate",
     "insufficient_samples": "Too few samples ({{count}} / {{minimum}})",
-    "rollback_only": "Rollback rate = rollbacks ÷ (activations + rollbacks). After 10 reports, ≥1% is flagged elevated and ≥5% high.",
+    "blocked_breakdown_hint": "How many times a device refused an update that cannot run on its installed native package. This is not a failure and is not part of any rate. Updates held back by the server have no system or carrier recorded, so they are not counted here; see the Version Health tab for the full count.",
+    "rollback_only": "Rollback rate = rollbacks ÷ (activations + rollbacks). A rollback means the new version was not confirmed as started successfully after its first launch, which is not necessarily a crash. After 10 reports, ≥1% is flagged elevated and ≥5% high.",
     "totals_unattributed": "Includes data not tied to a version: {{offers}} deliveries, {{reports}} reports.",
     "no_ranked_os": "Not enough data",
     "breakdown_unavailable": "Failure data is unavailable right now",
@@ -1686,7 +1687,10 @@
     "error_symbolicating": "Restoring source locations from this release's source map…",
     "error_no_source_map": "This release has no archived source map; showing the raw stack.",
     "error_symbolication_failed": "Source-map symbolication failed; showing the raw stack.",
-    "error_symbolicated": "Mapped {{mapped}} of {{total}} stack frame(s)"
+    "error_symbolicated": "Mapped {{mapped}} of {{total}} stack frame(s)",
+    "rollback_hint": "The new version was not confirmed as started successfully (markSuccess) after its first launch, so the next launch went back to the previous version. This is not necessarily a crash.",
+    "blocked": "Blocked as incompatible",
+    "blocked_hint": "How many times an update that cannot run on the installed native package was held back by the server or refused by the device. The system has already handled it and the device keeps its current version. This is not a failure and is not part of any rate. One device can be counted more than once."
   },
   "admin_endpoint": {
     "title": "Switch API Endpoint",

@@ -17,6 +17,14 @@ import {
   type VersionFunnelResponse,
 } from './types';
 
+const EVENT_KEYS = [
+  'downloadSuccess',
+  'downloadFail',
+  'patchFail',
+  'markSuccess',
+  'rollback',
+] as const;
+
 export const servedTotal = (served: ServedCounts | undefined) =>
   served
     ? countOf(served.hdiff) +
@@ -100,11 +108,14 @@ export const buildFunnelRows = (
     };
   });
 
+/** Sums the report columns on screen; other counters a server may add stay out. */
+export const eventReportTotal = (events: FunnelEventCounts) =>
+  EVENT_KEYS.reduce((sum, key) => sum + countOf(events[key]), 0);
+
 /** Order only the returned candidates, without mutating cached API data. */
 export const rankFunnelRows = (rows: readonly FunnelRow[]): FunnelRow[] => {
   const volume = (row: FunnelRow) =>
-    row.servedTotal +
-    Object.values(row.events).reduce((sum, value) => sum + countOf(value), 0);
+    row.servedTotal + eventReportTotal(row.events);
   return [...rows].sort(
     (left, right) =>
       volume(right) - volume(left) ||
@@ -134,13 +145,6 @@ export interface PackageRow extends FunnelRates {
 }
 
 const SERVED_KEYS = ['hdiff', 'pdiff', 'full', 'fullPending', 'exp'] as const;
-const EVENT_KEYS = [
-  'downloadSuccess',
-  'downloadFail',
-  'patchFail',
-  'markSuccess',
-  'rollback',
-] as const;
 
 export const buildPackageRows = (
   versions: readonly FunnelRow[],

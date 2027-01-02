@@ -1,4 +1,8 @@
 /** 版本健康页的纯逻辑：解析事件分类、按版本汇总、生成趋势折线数据 */
+import {
+  type BlockedEventType,
+  isBlockedEventType,
+} from '@/constants/blocked-events';
 
 // 分类字符串形如 `type␟version␟encodeURIComponent(packageVersion)`，旧数据没有第三段
 export const CATEGORY_SEPARATOR = '\u001f';
@@ -23,6 +27,8 @@ export interface VersionHealthRow {
   version: string;
   packageVersion: string;
   counts: Record<EventType, number>;
+  /** Updates kept away from this package as incompatible; in no rate or total */
+  blocked: number;
   rollbackRate: number | null;
   downloadFailRate: number | null;
   total: number;
@@ -41,7 +47,7 @@ export interface AppEventsMetrics {
 
 /** 解析一条分类；类型未知、缺版本或包版本解码失败时返回 null */
 export function parseEventCategory(raw: string): {
-  type: EventType;
+  type: EventType | BlockedEventType;
   version: string;
   packageVersion: string;
 } | null {
@@ -50,12 +56,12 @@ export function parseEventCategory(raw: string): {
     return null;
   }
   const secondSeparator = raw.indexOf(CATEGORY_SEPARATOR, firstSeparator + 1);
-  const type = raw.slice(0, firstSeparator) as EventType;
+  const type = raw.slice(0, firstSeparator) as EventType | BlockedEventType;
   const version = raw.slice(
     firstSeparator + 1,
     secondSeparator < 0 ? undefined : secondSeparator,
   );
-  if (!EVENT_TYPES.includes(type) || !version) {
+  if ((!isBlockedEventType(type) && !EVENT_TYPES.includes(type)) || !version) {
     return null;
   }
   if (secondSeparator < 0) {
@@ -84,6 +90,7 @@ const emptyCounts = (): Record<EventType, number> => ({
 /**
  * 把接口返回的分桶数据汇总成表格行（按 版本 + 原生包版本）和趋势点（按 时间 + 事件类型）。
  * 表格按回滚率降序、总数降序；没有启动样本的版本排在最后。
+ * 被拦截的次数只按行统计：同一台设备每次检查都可能计一次，放进趋势图会把其它折线压平。
  */
 export function buildVersionHealth(
   metrics: AppEventsMetrics | undefined,
@@ -95,6 +102,7 @@ export function buildVersionHealth(
       version: string;
       packageVersion: string;
       counts: Record<EventType, number>;
+      blocked: number;
     }
   >();
   const trendTotals = new Map<string, Map<EventType, number>>();
@@ -112,8 +120,13 @@ export function buildVersionHealth(
             version: parsed.version,
             packageVersion: parsed.packageVersion,
             counts: emptyCounts(),
+            blocked: 0,
           };
           versionCounts.set(rowKey, versionEntry);
+        }
+        if (isBlockedEventType(parsed.type)) {
+          versionEntry.blocked += count;
+          continue;
         }
         versionEntry.counts[parsed.type] += count;
 
@@ -131,13 +144,14 @@ export function buildVersionHealth(
   }
 
   const rows: VersionHealthRow[] = [...versionCounts.values()].map(
-    ({ version, packageVersion, counts }) => {
+    ({ version, packageVersion, counts, blocked }) => {
       const startSamples = counts.rollback + counts.mark_success;
       const downloadSamples = counts.download_fail + counts.download_success;
       return {
         version,
         packageVersion,
         counts,
+        blocked,
         rollbackRate: startSamples > 0 ? counts.rollback / startSamples : null,
         downloadFailRate:
           downloadSamples > 0 ? counts.download_fail / downloadSamples : null,
