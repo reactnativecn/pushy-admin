@@ -1,3 +1,7 @@
+import type {
+  ClientErrorIssueDetail,
+  ClientErrorIssueSummary,
+} from '@/services/api';
 import type { App } from '@/types';
 
 const SEPARATOR = '\u001f';
@@ -7,11 +11,15 @@ const EVENT_TYPES = [
   'patch_fail',
   'rollback',
   'mark_success',
+  'blocked_incompatible',
+  'incompatible_bundle',
 ] as const;
 const RELEASES = [
   { version: '2.4.1', packageVersion: '5.2.0' },
   { version: '2.4.1', packageVersion: '5.1.0' },
   { version: '2.4.0', packageVersion: '5.2.0' },
+  { version: '2.5.0', packageVersion: '6.0.0' },
+  { version: '2.4.0', packageVersion: '6.0.0' },
 ] as const;
 
 const apps: App[] = [
@@ -35,7 +43,8 @@ const dict = RELEASES.flatMap(({ version, packageVersion }) =>
 function appendCounts(
   data: Array<[number, number]>,
   releaseIndex: number,
-  counts: [number, number, number, number, number],
+  // In EVENT_TYPES order; trailing types may be left out
+  counts: number[],
 ) {
   counts.forEach((count, typeIndex) => {
     if (count > 0) {
@@ -49,19 +58,33 @@ function buildSeries() {
   now.setMinutes(0, 0, 0);
   return Array.from({ length: 24 }, (_, index) => {
     const data: Array<[number, number]> = [];
-    if (index >= 15) {
-      appendCounts(data, 0, [8, 1, 1, index > 20 ? 2 : 1, 6]);
+    if (index >= 14) {
+      appendCounts(data, 0, [
+        9,
+        index % 7 === 0 ? 1 : 0,
+        1,
+        index > 17 ? 4 : 0,
+        9,
+      ]);
     }
-    if (index >= 17) {
-      appendCounts(data, 1, [4, index % 5 === 0 ? 1 : 0, 1, 0, 5]);
+    if (index >= 18) {
+      appendCounts(data, 1, [
+        5,
+        0,
+        index % 3 === 0 ? 1 : 0,
+        index === 22 ? 1 : 0,
+        5,
+      ]);
     }
-    appendCounts(data, 2, [
-      10,
-      index % 9 === 0 ? 1 : 0,
-      0,
-      index === 6 ? 1 : 0,
-      11,
-    ]);
+    appendCounts(data, 2, [8, index % 11 === 0 ? 1 : 0, 0, 0, 9]);
+    if (index >= 12) {
+      appendCounts(data, 3, [8, 0, 0, 5, 3]);
+    }
+    // A bundle for another React Native version: it never starts, and most
+    // devices are no longer offered it
+    if (index >= 14) {
+      appendCounts(data, 4, [3, 0, 0, 3, 0, 14, 1]);
+    }
     return {
       time: new Date(now.getTime() - (23 - index) * 3_600_000).toISOString(),
       data,
@@ -79,6 +102,197 @@ const cstDate = (offset: number) =>
 const HASH_A = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
 const HASH_B = 'b2c3d4e5f60718293a4b5c6d7e8f901234567890';
 const HASH_DELETED = 'c3d4e5f60718293a4b5c6d7e8f90123456789abc';
+const HASH_C = 'd4e5f60718293a4b5c6d7e8f90123456789abcde';
+
+// The JavaScript errors behind the 2.5.0 rollbacks, newest first
+function buildErrorIssues(): ClientErrorIssueDetail[] {
+  const hoursAgo = (hours: number) =>
+    new Date(Date.now() - hours * 3_600_000).toISOString();
+  const common = {
+    versionId: 250,
+    hash: HASH_C,
+    versionName: '2.5.0',
+    packageVersion: '6.0.0',
+    sourceMapAvailable: false,
+    firstSeenAt: hoursAgo(11),
+    rnu: '10.63.0',
+    rn: '0.88.1',
+  };
+  return [
+    {
+      ...common,
+      id: 9001,
+      errorName: 'TypeError',
+      message: "Cannot read property 'locale' of undefined",
+      fatal: true,
+      occurrenceCount: 21,
+      os: 'android 36',
+      lastSeenAt: hoursAgo(1),
+      fingerprint: 'mock-fingerprint-9001',
+      rawStack:
+        "TypeError: Cannot read property 'locale' of undefined\n    at bootstrap (index.android.bundle:1:120431)\n    at anonymous (index.android.bundle:1:98122)",
+    },
+    {
+      ...common,
+      id: 9002,
+      errorName: 'Invariant Violation',
+      message: '"main" has not been registered',
+      fatal: true,
+      occurrenceCount: 6,
+      os: 'android 35',
+      lastSeenAt: hoursAgo(3),
+      fingerprint: 'mock-fingerprint-9002',
+      rawStack:
+        'Invariant Violation: "main" has not been registered\n    at runApplication (index.android.bundle:1:55210)',
+    },
+    {
+      ...common,
+      id: 9003,
+      errorName: 'ReferenceError',
+      message: "Property 'featureFlags' doesn't exist",
+      fatal: true,
+      occurrenceCount: 2,
+      os: 'android 36',
+      lastSeenAt: hoursAgo(5),
+      fingerprint: 'mock-fingerprint-9003',
+      rawStack:
+        "ReferenceError: Property 'featureFlags' doesn't exist\n    at setup (index.android.bundle:1:77104)",
+    },
+  ];
+}
+
+// Name, version in the native package, version in the 2.5.0 bundle; in the
+// server's order, probable native modules first.
+const DEPENDENCY_CHANGES: [string, string | null, string | null][] = [
+  ['@react-native-async-storage/async-storage', '2.1.0', '2.2.0'],
+  ['expo-image', '2.0.7', '2.4.0'],
+  ['react-native-gesture-handler', '2.24.0', '2.28.0'],
+  ['react-native-maps', '1.20.1', '1.26.0'],
+  ['react-native-mmkv', null, '4.1.0'],
+  ['react-native-screens', '4.10.0', '4.16.0'],
+  ['react-native-sound', '0.11.2', null],
+  ['axios', '1.8.4', '1.12.0'],
+  ['dayjs', '1.11.13', '1.11.18'],
+  ['lodash', '4.17.20', '4.17.21'],
+];
+
+/**
+ * Counts match buildSeries, and the findings follow the server's rules and
+ * order (pushy-go internal/rollbackdiagnosis): JavaScript errors belong to a
+ * version, so both packages of 2.4.1 show the same finding.
+ */
+function buildRollbackDiagnosis(days: number) {
+  const today = cstDate(0);
+  const rate = (rollbacks: number, activations: number) =>
+    rollbacks / (rollbacks + activations);
+  const possible = (code: string, severity: string, params: object = {}) => ({
+    code,
+    severity,
+    certainty: 'possible',
+    params,
+  });
+  // [rollbacks, activations] of the value and of all others together
+  const concentrated = (
+    dimension: 'package' | 'os',
+    value: string,
+    here: [number, number],
+    elsewhere: [number, number],
+  ) =>
+    possible('CONCENTRATED', 'info', {
+      dimension,
+      value,
+      count: here[0],
+      total: here[0] + elsewhere[0],
+      share: here[0] / (here[0] + elsewhere[0]),
+      basis: 'events',
+      rollbackRate: rate(...here),
+      rollbackRateElsewhere: rate(...elsewhere),
+    });
+  const version = (
+    hash: string,
+    name: string,
+    packageVersion: string,
+    rollbacks: number,
+    activations: number,
+    findings: object[],
+  ) => ({
+    hash,
+    name,
+    packageVersion,
+    rollbacks,
+    activations,
+    rollbackRate: rate(rollbacks, activations),
+    // At most 20 samples are kept per version and day
+    sampled: Math.min(rollbacks, 20),
+    findings,
+  });
+  return {
+    window: {
+      timezone: 'Asia/Shanghai',
+      startDate: cstDate(days - 1),
+      endDate: today,
+      startInclusive: `${cstDate(days - 1)}T00:00:00+08:00`,
+      endExclusive: `${cstDate(-1)}T00:00:00+08:00`,
+      today,
+      generatedAt: new Date().toISOString(),
+      partialDay: true,
+    },
+    versions: [
+      version(HASH_C, '2.5.0', '6.0.0', 60, 36, [
+        possible('JS_FATAL_ERRORS', 'error', {
+          issues: buildErrorIssues().map((issue) => ({
+            id: issue.id,
+            errorName: issue.errorName,
+            message: issue.message,
+            count: issue.occurrenceCount,
+          })),
+          total: 5,
+          totalIsMinimum: true,
+        }),
+        concentrated('os', 'android 36', [50, 16], [10, 20]),
+        possible('NATIVE_DEPS_CHANGED', 'warning', {
+          changes: DEPENDENCY_CHANGES.map(
+            ([name, packageVersion, bundleVersion]) => ({
+              name,
+              packageVersion,
+              bundleVersion,
+            }),
+          ),
+          total: 12,
+        }),
+      ]),
+      version(HASH_B, '2.4.0', '6.0.0', 30, 0, [
+        {
+          code: 'BUNDLE_FOR_OTHER_PACKAGE',
+          severity: 'error',
+          certainty: 'likely',
+          params: {
+            bundleBytecode: 96,
+            packageBytecode: 99,
+            bundleRN: '0.80.2',
+            packageRN: '0.88.1',
+          },
+        },
+        possible('JS_ERRORS_NOT_FULLY_CHECKED', 'info', { checked: 500 }),
+        concentrated('package', '6.0.0', [30, 0], [0, 216]),
+      ]),
+      version(HASH_A, '2.4.1', '5.2.0', 24, 90, [
+        possible('SDK_FALSE_ROLLBACK', 'warning', {
+          sdkVersion: '10.58.1',
+          fixedIn: '10.62.3',
+        }),
+        possible('NO_JS_ERROR_RECEIVED', 'info'),
+        concentrated('package', '5.2.0', [24, 90], [1, 30]),
+      ]),
+      version(HASH_A, '2.4.1', '5.1.0', 1, 30, [
+        possible('NO_JS_ERROR_RECEIVED', 'info'),
+        // Newer than this console, which leaves it out
+        possible('FUTURE_CODE', 'info'),
+      ]),
+    ],
+    truncated: false,
+  };
+}
 
 function buildTrafficDays(days: number) {
   return Array.from({ length: days }, (_, offset) => {
@@ -222,6 +436,13 @@ function buildBreakdownDays(days: number) {
           os: 'harmony',
           count: n(40),
         },
+        {
+          type: 'incompatible_bundle',
+          hash: HASH_B,
+          name: '2.4.0',
+          os: 'android',
+          count: n(12),
+        },
       ],
       byReason: [
         {
@@ -276,6 +497,7 @@ function buildBreakdownDays(days: number) {
         { type: 'download_fail', carrier: '联通', count: n(10) },
         { type: 'mark_success', carrier: '电信', count: n(1_350) },
         { type: 'rollback', carrier: '电信', count: n(6) },
+        { type: 'incompatible_bundle', carrier: '移动', count: n(12) },
       ],
     };
   });
@@ -467,6 +689,19 @@ export function getVersionHealthDevMock(method: string, path: string) {
       ],
       retentionDays: 35,
     };
+  }
+  if (path.startsWith('/metrics/app/rollback-diagnosis?')) {
+    return buildRollbackDiagnosis(daysParam(path));
+  }
+  const errorPath = /^\/app\/\d+\/errors(?:\/(\d+)$|\?(.*)$)/.exec(path);
+  if (errorPath) {
+    const issues = buildErrorIssues();
+    if (errorPath[1]) {
+      return issues.find((issue) => issue.id === Number(errorPath[1])) ?? null;
+    }
+    const data: ClientErrorIssueSummary[] =
+      new URLSearchParams(errorPath[2]).get('fatal') === 'false' ? [] : issues;
+    return { data, count: data.length };
   }
   if (path.startsWith('/metrics/app/events?')) {
     return { dict, data: buildSeries() };

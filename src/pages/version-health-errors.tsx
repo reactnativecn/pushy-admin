@@ -24,6 +24,204 @@ const PAGE_SIZE = 20;
 
 type FatalFilter = 'all' | 'fatal' | 'handled';
 
+/** Details of one error issue, opened from the issue list or a rollback cause */
+export function ClientErrorDrawer({
+  appId,
+  issueId,
+  onClose,
+}: {
+  appId?: number;
+  issueId?: number;
+  onClose: () => void;
+}) {
+  const { t } = useTranslation();
+
+  const detailQuery = useQuery({
+    queryKey: clientErrorKeys.detail(appId, issueId),
+    queryFn: () => api.getClientError(appId!, issueId!),
+    enabled: appId !== undefined && issueId !== undefined,
+  });
+
+  // 符号化在服务端完成（归档的 sourcemap 在无 CORS 的 CDN 上，浏览器拿不到，
+  // 页面也只需要渲染结果）；这里只取回展示内容。失败不重试：常见失败是
+  // 版本没归档 map（404）或存储暂不可用（502），重试不会变好。
+  const symbolicationQuery = useQuery({
+    queryKey: clientErrorKeys.symbolicated(appId, issueId),
+    queryFn: () => api.getSymbolicatedError(appId!, issueId!),
+    enabled:
+      appId !== undefined &&
+      issueId !== undefined &&
+      detailQuery.data?.sourceMapAvailable === true,
+    retry: false,
+    staleTime: 5 * 60 * 1000,
+  });
+  const symbolicated = symbolicationQuery.data;
+
+  const detail = detailQuery.data;
+  const displayedStack = symbolicated?.stack ?? detail?.rawStack;
+
+  return (
+    <Drawer
+      title={t('version_health.error_detail_title')}
+      width={760}
+      open={issueId !== undefined}
+      loading={detailQuery.isLoading}
+      onClose={onClose}
+    >
+      {detail && (
+        <Space direction="vertical" size="large" className="w-full">
+          <Descriptions
+            bordered
+            size="small"
+            column={1}
+            items={[
+              {
+                key: 'message',
+                label: t('version_health.error_message'),
+                children: (
+                  <Text>{`${detail.errorName}: ${detail.message}`}</Text>
+                ),
+              },
+              {
+                key: 'version',
+                label: t('version_health.column_version'),
+                children: `${detail.versionName || '-'} (${detail.hash})`,
+              },
+              {
+                key: 'environment',
+                label: t('version_health.error_environment'),
+                children: [
+                  detail.packageVersion && `App ${detail.packageVersion}`,
+                  detail.rnu && `RNU ${detail.rnu}`,
+                  detail.rn && `RN ${detail.rn}`,
+                  detail.os,
+                ]
+                  .filter(Boolean)
+                  .join(' · '),
+              },
+              {
+                key: 'time',
+                label: t('version_health.error_seen'),
+                children: `${formatDateTime(detail.firstSeenAt, { seconds: true })} – ${formatDateTime(detail.lastSeenAt, { seconds: true })} · ${t('version_health.error_total', { count: detail.occurrenceCount })}`,
+              },
+              {
+                key: 'fingerprint',
+                label: 'Fingerprint',
+                children: (
+                  <Paragraph copyable className="!mb-0 font-mono text-xs">
+                    {detail.fingerprint}
+                  </Paragraph>
+                ),
+              },
+            ]}
+          />
+
+          {symbolicationQuery.isLoading && detail.sourceMapAvailable && (
+            <Alert
+              type="info"
+              showIcon
+              message={t('version_health.error_symbolicating')}
+            />
+          )}
+          {!detail.sourceMapAvailable && (
+            <Alert
+              type="warning"
+              showIcon
+              message={t('version_health.error_no_source_map')}
+            />
+          )}
+          {symbolicationQuery.isError && (
+            <Alert
+              type="warning"
+              showIcon
+              message={t('version_health.error_symbolication_failed')}
+              description={
+                symbolicationQuery.error instanceof Error
+                  ? symbolicationQuery.error.message
+                  : undefined
+              }
+            />
+          )}
+          {symbolicated && (
+            <Alert
+              type={symbolicated.mappedFrames > 0 ? 'success' : 'warning'}
+              showIcon
+              message={t('version_health.error_symbolicated', {
+                mapped: symbolicated.mappedFrames,
+                total: symbolicated.totalFrames,
+              })}
+            />
+          )}
+
+          <section>
+            <div className="mb-2 font-medium">
+              {t('version_health.error_stack')}
+            </div>
+            <CodeBlock className="max-h-[28rem]">
+              {displayedStack || '-'}
+            </CodeBlock>
+          </section>
+
+          {symbolicated && symbolicated.stack !== detail.rawStack && (
+            <Collapse
+              size="small"
+              items={[
+                {
+                  key: 'raw-stack',
+                  label: t('version_health.error_raw_stack'),
+                  children: (
+                    <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all text-xs">
+                      {detail.rawStack}
+                    </pre>
+                  ),
+                },
+              ]}
+            />
+          )}
+
+          {symbolicated?.firstSnippet && (
+            <section>
+              <div className="mb-2 font-medium">
+                {t('version_health.error_source_context')}
+              </div>
+              <CodeBlock wrap={false}>
+                {symbolicated.firstSnippet.lines
+                  .map(
+                    (line) =>
+                      `${line.number === symbolicated.firstSnippet?.line ? '>' : ' '} ${String(line.number).padStart(4)} | ${line.text}`,
+                  )
+                  .join('\n')}
+              </CodeBlock>
+            </section>
+          )}
+
+          {detail.componentStack && (
+            <section>
+              <div className="mb-2 font-medium">
+                {t('version_health.error_component_stack')}
+              </div>
+              <CodeBlock className="max-h-64">
+                {detail.componentStack}
+              </CodeBlock>
+            </section>
+          )}
+
+          {detail.context && Object.keys(detail.context).length > 0 && (
+            <section>
+              <div className="mb-2 font-medium">
+                {t('version_health.error_context')}
+              </div>
+              <CodeBlock className="max-h-64">
+                {JSON.stringify(detail.context, null, 2)}
+              </CodeBlock>
+            </section>
+          )}
+        </Space>
+      )}
+    </Drawer>
+  );
+}
+
 export function VersionHealthErrors({
   appId,
   start,
@@ -53,27 +251,6 @@ export function VersionHealthErrors({
       }),
     enabled: appId !== undefined,
   });
-
-  const detailQuery = useQuery({
-    queryKey: clientErrorKeys.detail(appId, selectedIssueId),
-    queryFn: () => api.getClientError(appId!, selectedIssueId!),
-    enabled: appId !== undefined && selectedIssueId !== undefined,
-  });
-
-  // 符号化在服务端完成（归档的 sourcemap 在无 CORS 的 CDN 上，浏览器拿不到，
-  // 页面也只需要渲染结果）；这里只取回展示内容。失败不重试：常见失败是
-  // 版本没归档 map（404）或存储暂不可用（502），重试不会变好。
-  const symbolicationQuery = useQuery({
-    queryKey: clientErrorKeys.symbolicated(appId, selectedIssueId),
-    queryFn: () => api.getSymbolicatedError(appId!, selectedIssueId!),
-    enabled:
-      appId !== undefined &&
-      selectedIssueId !== undefined &&
-      detailQuery.data?.sourceMapAvailable === true,
-    retry: false,
-    staleTime: 5 * 60 * 1000,
-  });
-  const symbolicated = symbolicationQuery.data;
 
   const columns = useMemo<TableColumnsType<ClientErrorIssueSummary>>(
     () => [
@@ -133,9 +310,6 @@ export function VersionHealthErrors({
     [t],
   );
 
-  const detail = detailQuery.data;
-  const displayedStack = symbolicated?.stack ?? detail?.rawStack;
-
   return (
     <>
       <TablePanel
@@ -181,164 +355,11 @@ export function VersionHealthErrors({
         />
       </TablePanel>
 
-      <Drawer
-        title={t('version_health.error_detail_title')}
-        width={760}
-        open={selectedIssueId !== undefined}
-        loading={detailQuery.isLoading}
+      <ClientErrorDrawer
+        appId={appId}
+        issueId={selectedIssueId}
         onClose={() => setSelectedIssueId(undefined)}
-      >
-        {detail && (
-          <Space direction="vertical" size="large" className="w-full">
-            <Descriptions
-              bordered
-              size="small"
-              column={1}
-              items={[
-                {
-                  key: 'message',
-                  label: t('version_health.error_message'),
-                  children: (
-                    <Text>{`${detail.errorName}: ${detail.message}`}</Text>
-                  ),
-                },
-                {
-                  key: 'version',
-                  label: t('version_health.column_version'),
-                  children: `${detail.versionName || '-'} (${detail.hash})`,
-                },
-                {
-                  key: 'environment',
-                  label: t('version_health.error_environment'),
-                  children: [
-                    detail.packageVersion && `App ${detail.packageVersion}`,
-                    detail.rnu && `RNU ${detail.rnu}`,
-                    detail.rn && `RN ${detail.rn}`,
-                    detail.os,
-                  ]
-                    .filter(Boolean)
-                    .join(' · '),
-                },
-                {
-                  key: 'time',
-                  label: t('version_health.error_seen'),
-                  children: `${formatDateTime(detail.firstSeenAt, { seconds: true })} – ${formatDateTime(detail.lastSeenAt, { seconds: true })} · ${t('version_health.error_total', { count: detail.occurrenceCount })}`,
-                },
-                {
-                  key: 'fingerprint',
-                  label: 'Fingerprint',
-                  children: (
-                    <Paragraph copyable className="!mb-0 font-mono text-xs">
-                      {detail.fingerprint}
-                    </Paragraph>
-                  ),
-                },
-              ]}
-            />
-
-            {symbolicationQuery.isLoading && detail.sourceMapAvailable && (
-              <Alert
-                type="info"
-                showIcon
-                message={t('version_health.error_symbolicating')}
-              />
-            )}
-            {!detail.sourceMapAvailable && (
-              <Alert
-                type="warning"
-                showIcon
-                message={t('version_health.error_no_source_map')}
-              />
-            )}
-            {symbolicationQuery.isError && (
-              <Alert
-                type="warning"
-                showIcon
-                message={t('version_health.error_symbolication_failed')}
-                description={
-                  symbolicationQuery.error instanceof Error
-                    ? symbolicationQuery.error.message
-                    : undefined
-                }
-              />
-            )}
-            {symbolicated && (
-              <Alert
-                type={symbolicated.mappedFrames > 0 ? 'success' : 'warning'}
-                showIcon
-                message={t('version_health.error_symbolicated', {
-                  mapped: symbolicated.mappedFrames,
-                  total: symbolicated.totalFrames,
-                })}
-              />
-            )}
-
-            <section>
-              <div className="mb-2 font-medium">
-                {t('version_health.error_stack')}
-              </div>
-              <CodeBlock className="max-h-[28rem]">
-                {displayedStack || '-'}
-              </CodeBlock>
-            </section>
-
-            {symbolicated && symbolicated.stack !== detail.rawStack && (
-              <Collapse
-                size="small"
-                items={[
-                  {
-                    key: 'raw-stack',
-                    label: t('version_health.error_raw_stack'),
-                    children: (
-                      <pre className="max-h-72 overflow-auto whitespace-pre-wrap break-all text-xs">
-                        {detail.rawStack}
-                      </pre>
-                    ),
-                  },
-                ]}
-              />
-            )}
-
-            {symbolicated?.firstSnippet && (
-              <section>
-                <div className="mb-2 font-medium">
-                  {t('version_health.error_source_context')}
-                </div>
-                <CodeBlock wrap={false}>
-                  {symbolicated.firstSnippet.lines
-                    .map(
-                      (line) =>
-                        `${line.number === symbolicated.firstSnippet?.line ? '>' : ' '} ${String(line.number).padStart(4)} | ${line.text}`,
-                    )
-                    .join('\n')}
-                </CodeBlock>
-              </section>
-            )}
-
-            {detail.componentStack && (
-              <section>
-                <div className="mb-2 font-medium">
-                  {t('version_health.error_component_stack')}
-                </div>
-                <CodeBlock className="max-h-64">
-                  {detail.componentStack}
-                </CodeBlock>
-              </section>
-            )}
-
-            {detail.context && Object.keys(detail.context).length > 0 && (
-              <section>
-                <div className="mb-2 font-medium">
-                  {t('version_health.error_context')}
-                </div>
-                <CodeBlock className="max-h-64">
-                  {JSON.stringify(detail.context, null, 2)}
-                </CodeBlock>
-              </section>
-            )}
-          </Space>
-        )}
-      </Drawer>
+      />
     </>
   );
 }

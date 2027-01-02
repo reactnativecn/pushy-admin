@@ -81,6 +81,8 @@ export const metricsKeys = {
   ) => ['appFailureDevices', appKey, days, hash ?? null] as const,
   appVersionFunnel: (appKey: string | undefined, days: number) =>
     ['appVersionFunnel', appKey, days] as const,
+  rollbackDiagnosis: (appKey: string | undefined, days: number) =>
+    ['rollbackDiagnosis', appKey, days] as const,
   packageWarnings: (
     appId: number,
     appKey: string | undefined,

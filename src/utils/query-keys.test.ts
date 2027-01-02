@@ -154,6 +154,11 @@ describe('domain key factories', () => {
       'a',
       'b',
     ]);
+    expect(metricsKeys.rollbackDiagnosis('k', 7)).toEqual([
+      'rollbackDiagnosis',
+      'k',
+      7,
+    ]);
     expect(metricsKeys.packageWarnings(3, 'k', 'a', 'b')).toEqual([
       'packageMetricWarnings',
       3,

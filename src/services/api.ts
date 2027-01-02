@@ -4,6 +4,7 @@ import type {
   AppTrafficResponse,
   VersionFunnelResponse,
 } from '@/pages/app-insights/types';
+import type { RollbackDiagnosisResponse } from '@/pages/version-health-diagnosis.logic';
 import type {
   AccountMember,
   ApiToken,
@@ -588,6 +589,14 @@ export const api = {
     request<VersionFunnelResponse>(
       'get',
       `/metrics/app/versions?appKey=${encodeURIComponent(params.appKey)}&days=${params.days}`,
+      undefined,
+      { suppressErrorToast: true },
+    ),
+  // 回滚率偏高的可能原因。旧服务端返回 404，此时页面不显示原因。
+  getRollbackDiagnosis: (params: { appKey: string; days: number }) =>
+    request<RollbackDiagnosisResponse>(
+      'get',
+      `/metrics/app/rollback-diagnosis?appKey=${encodeURIComponent(params.appKey)}&days=${params.days}`,
       undefined,
       { suppressErrorToast: true },
     ),

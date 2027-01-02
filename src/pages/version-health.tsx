@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Card, DatePicker, Spin, Table } from 'antd';
+import { Card, DatePicker, Spin } from 'antd';
 import type { Dayjs } from 'dayjs';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
@@ -7,27 +7,19 @@ import { useTranslation } from 'react-i18next';
 import { AppDetailHeader } from '@/components/app-detail-header';
 import { AppDrawerLayout } from '@/components/app-drawer';
 import { AsyncLine } from '@/components/lazy-chart';
-import { StatusText } from '@/components/status-text';
-import { TablePanel } from '@/components/table-panel';
 import { useAppSettingsModal } from '@/components/use-app-settings-modal';
 import { RANGE_PRESET_LABEL_KEY } from '@/constants/i18n-keys';
 import { appViewPath, rootRouterPath, router } from '@/router';
 import { api } from '@/services/api';
 import { rememberRecentApp } from '@/utils/app-preferences';
 import { buildTimeSeriesLineConfig, getRangePresets } from '@/utils/charts';
-import { formatPercent } from '@/utils/format';
 import { useWorkspacePermissions } from '@/utils/hooks';
 import { metricsKeys } from '@/utils/query-keys';
 import { useSelectedAppFromUrl } from '@/utils/selected-app';
 import { useThemeMode } from '@/utils/theme-mode';
 import { VersionHealthErrors } from './version-health-errors';
-import {
-  buildVersionHealth,
-  EVENT_TYPES,
-  type EventType,
-  FAIL_TYPES,
-  type VersionHealthRow,
-} from './version-health.logic';
+import { VersionHealthTable } from './version-health-table';
+import { buildVersionHealth, type EventType } from './version-health.logic';
 
 const { RangePicker } = DatePicker;
 
@@ -88,64 +80,6 @@ export const Component = () => {
     sharedTooltip: false,
   });
 
-  const columns = [
-    {
-      title: t('version_health.column_version'),
-      dataIndex: 'version',
-      key: 'version',
-      ellipsis: true,
-      width: 140,
-    },
-    {
-      title: t('version_health.column_package_version'),
-      dataIndex: 'packageVersion',
-      key: 'packageVersion',
-      ellipsis: true,
-      width: 140,
-      render: (packageVersion: string) =>
-        packageVersion === 'unknown'
-          ? t('version_health.unknown_package_version')
-          : packageVersion,
-    },
-    ...EVENT_TYPES.map((type) => ({
-      title: eventTypeLabels[type],
-      key: type,
-      align: 'right' as const,
-      width: 110,
-      render: (_: unknown, row: VersionHealthRow) => {
-        const count = row.counts[type];
-        if (count > 0 && FAIL_TYPES.has(type)) {
-          return <span className="text-red-500">{count}</span>;
-        }
-        return count;
-      },
-    })),
-    {
-      title: t('version_health.column_rollback_rate'),
-      key: 'rollbackRate',
-      align: 'right' as const,
-      width: 120,
-      render: (_: unknown, row: VersionHealthRow) => {
-        const label = formatPercent(row.rollbackRate);
-        if (row.rollbackRate !== null && row.rollbackRate >= 0.5) {
-          return <StatusText tone="error">{label}</StatusText>;
-        }
-        if (row.rollbackRate !== null && row.rollbackRate >= 0.1) {
-          return <StatusText tone="warning">{label}</StatusText>;
-        }
-        return label;
-      },
-    },
-    {
-      title: t('version_health.column_download_fail_rate'),
-      key: 'downloadFailRate',
-      align: 'right' as const,
-      width: 130,
-      render: (_: unknown, row: VersionHealthRow) =>
-        formatPercent(row.downloadFailRate),
-    },
-  ];
-
   return (
     <AppDrawerLayout
       apps={selectableApps}
@@ -205,17 +139,15 @@ export const Component = () => {
           </div>
         ) : (
           <div className="flex flex-col gap-4">
-            <TablePanel title={t('version_health.table_title')}>
-              <Table
-                size="small"
-                rowKey={(row) => `${row.version}:${row.packageVersion}`}
-                columns={columns}
-                dataSource={rows}
-                pagination={false}
-                locale={{ emptyText: t('version_health.no_data') }}
-                scroll={{ x: 'max-content' }}
-              />
-            </TablePanel>
+            <VersionHealthTable
+              key={selectedAppKey}
+              appKey={selectedAppKey}
+              appId={selectedApp?.id}
+              start={dateRange[0].toISOString()}
+              end={dateRange[1].toISOString()}
+              rows={rows}
+              eventTypeLabels={eventTypeLabels}
+            />
             <Card title={t('version_health.trend_title')} size="small">
               {trendData.length > 0 ? (
                 <AsyncLine {...lineConfig} />
